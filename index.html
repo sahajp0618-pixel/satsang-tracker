@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Satsang Tracker</title>
+<style>
+:root{
+  --k50:#FFF7ED;--k100:#FFEBD3;--k200:#FED3A5;--k300:#FCB36D;--k400:#F68D35;--k500:#E8701A;
+  --k600:#C85712;--k700:#A04012;--k800:#803416;--k900:#692D15;--k950:#3A1408;
+  --t50:#EFF7F2;--t100:#D8EDE0;--t200:#B2DAC3;--t400:#5A9E78;--t600:#2F6B4F;--t700:#26573F;--t900:#173526;
+  --ink:#2B1A12;--ink2:#5C4A40;--muted:#6E5E55;--line:#E6E1DC;--surface:#FAFAF9;--card:#FFFFFF;
+  --r1:6px;--r2:10px;--r3:16px;
+  --sh1:0 1px 2px rgb(43 26 18/.06),0 1px 3px rgb(43 26 18/.10);
+  --sh2:0 4px 6px -1px rgb(43 26 18/.08),0 10px 15px -3px rgb(43 26 18/.10);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+  --z-bar:10;--z-toast:20;--z-overlay:30;
+}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;background:var(--surface);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.015em;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.6rem}h2{font-size:1.35rem}h3{font-size:1.08rem}
+p{text-wrap:pretty;margin:0 0 .6em;max-width:68ch}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--k400);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--mono);font-size:.86em}
+.muted{color:var(--muted)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+@media(min-width:1400px){.wrap{max-width:1200px;padding:0 40px}}
+
+/* top bar */
+header.bar{position:sticky;top:0;z-index:var(--z-bar);background:rgb(250 250 249/.96);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar-in{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:1.15rem}
+.brand .rule{width:18px;height:4px;border-radius:2px;background:var(--k500)}
+.bar-in .spacer{flex:1}
+.brand{white-space:nowrap}
+@media(max-width:600px){.hello{display:none}}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--surface)}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{border:0;background:none;padding:12px 14px;min-height:44px;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-weight:500}
+nav.tabs button[aria-selected=true]{color:var(--k800);border-bottom-color:var(--k500)}
+nav.tabs button:hover{color:var(--ink)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r2);border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;transition:background .15s ease-out,border-color .15s ease-out,transform .15s ease-out}
+.btn:hover{border-color:var(--k300);background:var(--k50)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--k700);border-color:var(--k700);color:#fff}
+.btn.primary:hover{background:var(--k800)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:.92rem}
+.btn svg{width:18px;height:18px}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+main{padding:28px 0 80px}
+section.view{display:none}
+section.view.on{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh1);padding:22px}
+.stack>*+*{margin-top:18px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grid2{display:grid;gap:18px}
+@media(min-width:820px){.grid2{grid-template-columns:1.25fr 1fr}}
+.kicker{display:flex;align-items:center;gap:10px;color:var(--k800);font-weight:600;font-size:.92rem}
+.kicker::before{content:"";width:18px;height:3px;border-radius:2px;background:var(--k500)}
+
+/* today */
+.daynav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daynav h1{min-width:0}
+.practice{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.practice:first-child{border-top:0}
+.practice .name{flex:1;min-width:0}
+.practice .name b{font-weight:600}
+.practice .name small{display:block;color:var(--muted);font-size:.86rem}
+.check{width:44px;height:44px;border-radius:var(--r2);border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;transition:background .15s ease-out,border-color .15s ease-out}
+.check svg{width:22px;height:22px;stroke:#fff;stroke-width:2.5;fill:none;opacity:0;transform:scale(.6);transition:opacity .15s ease-out,transform .2s ease-out}
+.check[aria-pressed=true]{background:var(--t600);border-color:var(--t600)}
+.check[aria-pressed=true] svg{opacity:1;transform:scale(1)}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.stepper button{width:44px;height:44px;border:0;background:var(--card);cursor:pointer;font-size:1.2rem}
+.stepper button:hover{background:var(--k50)}
+.stepper{flex:none}
+.stepper input[type=number]{width:58px;min-height:44px;border-radius:0;padding:0;height:44px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-family:var(--mono)}
+.met{font-family:var(--mono);font-size:.8rem;color:var(--t700)}
+textarea,input[type=text],input[type=number],input[type=password],input[type=time],select{border:1px solid #CFC7C0;border-radius:var(--r1);padding:10px 12px;background:#fff;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+.ringwrap{display:flex;align-items:center;gap:18px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r2);background:var(--k50);border:1px solid var(--k200);color:var(--k950)}
+.banner.tulsi{background:var(--t50);border-color:var(--t200);color:var(--t900)}
+.banner .icon{flex:none;margin-top:3px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);padding:16px 18px}
+.stat .v{font-family:var(--serif);font-size:1.9rem;font-weight:700;line-height:1.1}
+.stat .l{color:var(--muted);font-size:.9rem}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.hbar{display:grid;grid-template-columns:minmax(110px,180px) 1fr 48px;gap:10px;align-items:center;padding:5px 0}
+.hbar .track{height:10px;border-radius:5px;background:var(--t50);overflow:hidden}
+.hbar .fill{height:100%;background:var(--t600);border-radius:5px}
+.hbar .pct{font-family:var(--mono);font-size:.82rem;text-align:right}
+.summary p{max-width:72ch}
+
+/* vachanamrut */
+.vsec{border-top:1px solid var(--line);padding:16px 0}
+.vsec:first-of-type{border-top:0}
+.vsec header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:44px;height:44px;padding:0 6px;border-radius:var(--r1);border:1px solid var(--line);background:var(--card);font-family:var(--mono);font-size:.82rem;cursor:pointer;position:relative}
+.chip:hover{border-color:var(--k300)}
+.chip.read{background:var(--t600);border-color:var(--t600);color:#fff}
+.chip.year{box-shadow:inset 0 0 0 2px var(--k400)}
+.chip .n{position:absolute;top:-6px;right:-6px;background:var(--k700);color:#fff;border-radius:9px;font-size:.66rem;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+.vdetail{margin-top:12px}
+
+/* lists */
+.item{padding:14px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.tag{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:2px 8px;border-radius:var(--r1);background:var(--k50);color:var(--k900);border:1px solid var(--k200)}
+.tag.ok{background:var(--t50);color:var(--t900);border-color:var(--t200)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th,table.t td{text-align:left;padding:8px 6px;border-top:1px solid var(--line)}
+table.t th{font-weight:600;color:var(--ink2);border-top:0}
+table.t td.num{font-family:var(--mono);text-align:right}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;z-index:var(--z-toast);background:var(--ink);color:#fff;padding:12px 16px;border-radius:var(--r2);box-shadow:var(--sh2);display:flex;gap:14px;align-items:center;transition:opacity .2s ease-out,transform .2s ease-out;pointer-events:none;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{background:none;border:0;color:var(--k300);font-weight:700;cursor:pointer;min-height:36px}
+
+/* lock + onboarding */
+.center{min-height:100vh;display:grid;place-items:center;padding:24px}
+.card-narrow{max-width:440px;width:100%}
+
+/* recap */
+#recap{position:fixed;inset:0;z-index:var(--z-overlay);display:none;background:#140904;color:#fff;overflow:hidden}
+#recap.on{display:block}
+#recap .bars{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;z-index:3}
+#recap .bars i{flex:1;height:3px;border-radius:2px;background:rgb(255 255 255/.28);overflow:hidden}
+#recap .bars i b{display:block;height:100%;width:0;background:#fff}
+#recap .close{position:absolute;top:calc(22px + env(safe-area-inset-top));right:12px;z-index:4;background:rgb(0 0 0/.25);border:0;color:#fff;width:44px;height:44px;border-radius:22px;cursor:pointer}
+#recap .tapL,#recap .tapR{position:absolute;top:0;bottom:0;z-index:2;background:none;border:0;cursor:pointer}
+#recap .tapL{left:0;width:30%}#recap .tapR{right:0;width:70%}
+#recap.final .tapR{display:none}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:80px 28px 60px;opacity:0;pointer-events:none;transition:opacity .35s ease-out}
+.slide.on{opacity:1;pointer-events:auto}
+.slide .in{max-width:560px;margin:0 auto;width:100%;position:relative;z-index:1}
+.slide .eyebrow{font-family:var(--mono);font-size:.85rem;opacity:.85;margin-bottom:14px}
+.slide .big{font-family:var(--serif);font-weight:700;font-size:clamp(3.2rem,16vw,6rem);line-height:1;letter-spacing:-.03em}
+.slide .title{font-family:var(--serif);font-weight:700;font-size:clamp(1.8rem,7vw,2.8rem);line-height:1.1;letter-spacing:-.02em}
+.slide .sub{font-size:1.1rem;opacity:.92;margin-top:16px;max-width:30ch}
+.slide .shape{position:absolute;border-radius:50%;opacity:.9;z-index:0}
+.s-kesar{background:var(--k600)}.s-ink{background:#1F120C}.s-tulsi{background:var(--t700)}.s-gold{background:#D9A21B;color:#2B1A12}.s-maroon{background:#6D1F1A}.s-cream{background:#F7EFE4;color:#2B1A12}
+.on .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.on .rise.d1{animation-delay:.15s}.on .rise.d2{animation-delay:.3s}.on .rise.d3{animation-delay:.45s}.on .rise.d4{animation-delay:.6s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.on .spin{animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.on .pop{animation:pop .7s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:.9}}
+.on .grow{animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.rbars{display:flex;align-items:flex-end;gap:6px;height:180px;margin-top:24px}
+.rbars div{flex:1;background:rgb(255 255 255/.35);border-radius:4px 4px 0 0;position:relative}
+.rbars div.top{background:#fff}
+.rbars span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:.7rem;opacity:.85}
+.rlist{margin-top:22px;font-size:1.15rem}
+.rlist div{display:flex;gap:14px;padding:8px 0;border-top:1px solid rgb(255 255 255/.25)}
+.rlist div b{font-family:var(--mono);opacity:.8;width:1.6em}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;margin-top:22px}
+.rgrid .v{font-family:var(--serif);font-size:2.2rem;font-weight:700;line-height:1}
+.rgrid .l{font-size:.9rem;opacity:.85}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
+<div id="recap" role="dialog" aria-modal="true" aria-label="Year recap"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V8M7 13l5-5 5 5M5 4h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
+</svg>
+
+<script>
+"use strict";
+/* ---------- storage ---------- */
+const KEY = "satsangTracker.v1";
+const VACH_SECTIONS = [
+  {id:"G1",name:"Gadhada I",n:78},{id:"S",name:"Sarangpur",n:18},{id:"K",name:"Kariyani",n:12},
+  {id:"L",name:"Loya",n:18},{id:"P",name:"Panchala",n:7},{id:"G2",name:"Gadhada II",n:67},
+  {id:"V",name:"Vartal",n:20},{id:"A",name:"Amdavad",n:3},{id:"G3",name:"Gadhada III",n:39},
+  {id:"X",name:"Additional",items:["Amdavad 4","Amdavad 5","Amdavad 6","Amdavad 7","Amdavad 8","Ashlali 1","Jetalpur 1","Jetalpur 2","Jetalpur 3","Jetalpur 4","Jetalpur 5"]}
+];
+const VACH_LIST = [];
+VACH_SECTIONS.forEach(s=>{
+  if(s.items) s.items.forEach((lab,i)=>VACH_LIST.push({id:`X-${i+1}`,sec:s.id,label:lab,short:lab}));
+  else for(let i=1;i<=s.n;i++) VACH_LIST.push({id:`${s.id}-${i}`,sec:s.id,label:`${s.name}-${i}`,short:String(i)});
+});
+const VACH_BY_ID = Object.fromEntries(VACH_LIST.map(v=>[v.id,v]));
+
+const DEFAULT_PRACTICES = [
+  {id:"puja",name:"Morning puja",type:"check",core:true},
+  {id:"mansi",name:"Mansi puja",type:"count",target:5,core:true},
+  {id:"mala",name:"Malas",type:"count",target:1},
+  {id:"dandvat",name:"Dandvats",type:"count",target:5},
+  {id:"pradakshina",name:"Pradakshinas",type:"count",target:5},
+  {id:"reading",name:"Shastra reading",type:"minutes",target:15},
+  {id:"kirtan",name:"Kirtan / bhajan",type:"minutes",target:15},
+  {id:"gharsabha",name:"Ghar sabha",type:"check"},
+  {id:"darshan",name:"Mandir darshan",type:"check"},
+  {id:"niyam",name:"Niyams kept",type:"check"}
+];
+
+function blankState(){
+  return {version:1,profile:null,practices:DEFAULT_PRACTICES.map(p=>({...p,active:true})),days:{},vach:{},mukhpath:[],
+    kirtan:{keywords:["BAPS","Swaminarayan","Akshar"],plays:[],importedAt:null,files:0},
+    settings:{lastBackup:null,pinHash:null}};
+}
+let S;
+try{ S = JSON.parse(localStorage.getItem(KEY)) || blankState(); }catch(e){ S = blankState(); }
+let storageOK = true;
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; }
+  catch(e){ storageOK = false; toast("Couldn't save — browser storage is full or blocked. Export a backup now."); }
+}
+
+/* ---------- date helpers ---------- */
+const pad = n=>String(n).padStart(2,"0");
+const keyOf = d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey = k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d);};
+const todayKey = ()=>keyOf(new Date());
+const addDays = (k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d);};
+const fmtLong = k=>parseKey(k).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+const fmtShort = k=>parseKey(k).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const nf = n=>Number(n||0).toLocaleString();
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = ()=>Math.random().toString(36).slice(2,10);
+const ic = (id,cls="icon")=>`<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+/* ---------- scoring ---------- */
+const active = ()=>S.practices.filter(p=>p.active);
+function met(p,v){
+  if(p.type==="check") return !!v;
+  const n = Number(v)||0;
+  return p.target ? n>=p.target : n>0;
+}
+function dayScore(k){
+  const d = S.days[k]; const ps = active();
+  if(!d || !ps.length) return 0;
+  return ps.filter(p=>met(p,d[p.id])).length/ps.length;
+}
+function dayLogged(k){ const d=S.days[k]; return !!d && active().some(p=>{const v=d[p.id];return p.type==="check"?!!v:(Number(v)||0)>0;}); }
+function coreDone(k){
+  const core = active().filter(p=>p.core); const d=S.days[k];
+  if(!d) return false;
+  if(!core.length) return dayScore(k)>=.5;
+  return core.every(p=>met(p,d[p.id]));
+}
+function streaks(){
+  let cur=0, k=todayKey();
+  if(!coreDone(k)) k=addDays(k,-1);
+  while(coreDone(k)){cur++;k=addDays(k,-1);}
+  const keys = Object.keys(S.days).filter(coreDone).sort();
+  let best=0,run=0,prev=null;
+  keys.forEach(x=>{run = (prev && addDays(prev,1)===x)? run+1 : 1; best=Math.max(best,run); prev=x;});
+  return {cur,best:Math.max(best,cur)};
+}
+function rangeKeys(startKey,endKey){const out=[];let k=startKey;while(k<=endKey){out.push(k);k=addDays(k,1);}return out;}
+function yearStats(y){
+  const start=`${y}-01-01`, end = (y===new Date().getFullYear())? todayKey() : `${y}-12-31`;
+  const keys = rangeKeys(start,end);
+  const logged = keys.filter(dayLogged), full = keys.filter(k=>dayScore(k)===1);
+  const totals = {}; active().forEach(p=>totals[p.id]=0);
+  keys.forEach(k=>{const d=S.days[k]; if(!d) return; active().forEach(p=>{const v=d[p.id]; totals[p.id]+= p.type==="check"?(v?1:0):(Number(v)||0);});});
+  const months = Array(12).fill(0).map((_,m)=>{const mk=keys.filter(k=>parseKey(k).getMonth()===m);return mk.length? mk.reduce((a,k)=>a+dayScore(k),0)/mk.length : 0;});
+  let best=0,run=0,prev=null;
+  keys.filter(coreDone).forEach(x=>{run=(prev&&addDays(prev,1)===x)?run+1:1;best=Math.max(best,run);prev=x;});
+  const vReads = Object.entries(S.vach).flatMap(([id,ds])=>ds.filter(d=>d.startsWith(String(y))).map(d=>({id,d}))).sort((a,b)=>a.d<b.d?-1:1);
+  const spot = S.kirtan.plays.filter(p=>p.ts.startsWith(String(y)));
+  const spotMin = Math.round(spot.reduce((a,p)=>a+p.ms,0)/60000);
+  const manualMin = totals.kirtan||0;
+  const top = {}; spot.forEach(p=>{const t=`${p.track} — ${p.artist}`; top[t]=(top[t]||0)+1;});
+  const topK = Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const memo = S.mukhpath.filter(m=>m.status==="memorized" && (m.memorizedOn||"").startsWith(String(y))).length;
+  return {keys,logged,full,totals,months,bestStreak:best,vReads,spotMin,manualMin,topK,memo};
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg,actionLabel,action){
+  const t=document.getElementById("toast"),b=document.getElementById("toastBtn");
+  document.getElementById("toastMsg").textContent=msg;
+  if(actionLabel){b.hidden=false;b.textContent=actionLabel;b.onclick=()=>{action();t.classList.remove("on");};} else b.hidden=true;
+  t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),actionLabel?6000:3200);
+}
+
+/* ---------- PIN (local only) ---------- */
+async function hashPin(pin){
+  if(window.crypto && crypto.subtle){
+    const buf = await crypto.subtle.digest("SHA-256",new TextEncoder().encode("satsang:"+pin));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  let h=0; for(const c of "satsang:"+pin) h=(h*31+c.charCodeAt(0))|0; return "x"+h;
+}
+let unlocked = false;
+
+/* ---------- routing ---------- */
+const TABS = [["today","Today"],["insights","Insights"],["vach","Vachanamrut"],["mukhpath","Mukhpath"],["kirtan","Kirtan"],["settings","Settings"]];
+let tab = (location.hash||"#today").slice(1); if(!TABS.some(t=>t[0]===tab)) tab="today";
+let viewDay = todayKey();
+let openVach = null;
+
+function render(){
+  const app=document.getElementById("app");
+  if(!S.profile){ app.innerHTML = onboardingHTML(); bindOnboarding(); return; }
+  if(S.settings.pinHash && !unlocked){ app.innerHTML = lockHTML(); bindLock(); return; }
+  const y = new Date().getFullYear(), isDec = new Date().getMonth()===11;
+  app.innerHTML = `
+  <header class="bar"><div class="wrap bar-in">
+    <div class="brand"><span class="rule"></span>Satsang Tracker</div>
+    <span class="muted hello" style="font-size:.95rem">Jai Swaminarayan, ${esc(S.profile.name)}</span>
+    <span class="spacer"></span>
+    <button class="btn ${isDec?"primary":""} sm" id="openRecap">${ic("play")}${y} recap${isDec?"":" (preview)"}</button>
+  </div>
+  <nav class="tabs wrap" role="tablist" aria-label="Sections">${TABS.map(([id,l])=>`<button role="tab" data-tab="${id}" aria-selected="${tab===id}">${l}</button>`).join("")}</nav>
+  </header>
+  <main class="wrap"><section class="view on" aria-live="polite">${({today:todayHTML,insights:insightsHTML,vach:vachHTML,mukhpath:mukhHTML,kirtan:kirtanHTML,settings:settingsHTML})[tab]()}</section></main>`;
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;history.replaceState(null,"","#"+tab);render();window.scrollTo(0,0);});
+  document.getElementById("openRecap").onclick=()=>openRecap(y);
+  ({today:bindToday,insights:()=>{},vach:bindVach,mukhpath:bindMukh,kirtan:bindKirtan,settings:bindSettings})[tab]();
+}
+
+/* ---------- onboarding / lock ---------- */
+function onboardingHTML(){
+  return `<div class="center"><div class="panel card-narrow stack">
+    <div class="kicker">Welcome</div>
+    <h1>Set up your Satsang Tracker</h1>
+    <p class="muted">Everything stays on this computer, in this browser. Nothing is uploaded anywhere.</p>
+    <div><label class="f" for="obName">Your name</label><input type="text" id="obName" autocomplete="given-name" maxlength="40"></div>
+    <div><label class="f" for="obPin">PIN (optional)</label><input type="password" id="obPin" inputmode="numeric" maxlength="12" aria-describedby="pinHelp">
+      <small id="pinHelp" class="muted">Keeps casual eyes out on a shared computer. It is not real encryption.</small></div>
+    <p id="obErr" class="muted" role="alert"></p>
+    <button class="btn primary" id="obGo">Start tracking</button>
+    <button class="btn ghost" id="obImport">${ic("up")}I have a backup file</button>
+    <input type="file" id="obFile" accept="application/json,.json" hidden>
+  </div></div>`;
+}
+function bindOnboarding(){
+  const go=async()=>{
+    const name=document.getElementById("obName").value.trim();
+    if(!name){document.getElementById("obErr").textContent="Enter a name so the app knows what to call you.";document.getElementById("obName").focus();return;}
+    const pin=document.getElementById("obPin").value.trim();
+    S.profile={name,createdAt:todayKey()};
+    if(pin) S.settings.pinHash=await hashPin(pin);
+    unlocked=true; save(); render();
+  };
+  document.getElementById("obGo").onclick=go;
+  document.getElementById("obName").onkeydown=e=>{if(e.key==="Enter")go();};
+  document.getElementById("obImport").onclick=()=>document.getElementById("obFile").click();
+  document.getElementById("obFile").onchange=e=>importBackup(e.target.files[0]);
+}
+function lockHTML(){
+  return `<div class="center"><div class="panel card-narrow stack">
+    <div class="kicker">${ic("lock")}Locked</div><h1>Enter your PIN</h1>
+    <div><label class="f" for="pin">PIN</label><input type="password" id="pin" inputmode="numeric" autofocus></div>
+    <p id="pinErr" role="alert" style="color:var(--k800)"></p>
+    <button class="btn primary" id="pinGo">Unlock</button></div></div>`;
+}
+function bindLock(){
+  const go=async()=>{
+    if(await hashPin(document.getElementById("pin").value.trim())===S.settings.pinHash){unlocked=true;render();}
+    else{document.getElementById("pinErr").textContent="That PIN doesn't match. Try again.";}
+  };
+  document.getElementById("pinGo").onclick=go;
+  document.getElementById("pin").onkeydown=e=>{if(e.key==="Enter")go();};
+}
+
+/* ---------- TODAY ---------- */
+function ringSVG(frac,size=96,stroke=9,color="var(--t600)",bg="var(--t50)",label){
+  const r=(size-stroke)/2,c=2*Math.PI*r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${label||Math.round(frac*100)+"% complete"}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${bg}" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .4s ease-out"/>
+    <text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" style="font:700 ${size/4.2}px var(--serif);fill:var(--ink)">${Math.round(frac*100)}%</text></svg>`;
+}
+function banners(){
+  const out=[]; const t=todayKey();
+  if(viewDay===t && !dayLogged(t)) out.push(`<div class="banner">${ic("bell")}<div>Nothing logged yet today. Start with your morning puja.</div></div>`);
+  const due = S.mukhpath.filter(m=>isDue(m)).length;
+  if(due) out.push(`<div class="banner tulsi">${ic("bell")}<div>${due} mukhpath ${due===1?"item is":"items are"} due for review. <a href="#mukhpath" data-go="mukhpath">Review now</a></div></div>`);
+  const lb=S.settings.lastBackup; const daysSince = lb? Math.round((parseKey(t)-parseKey(lb))/864e5) : null;
+  if(Object.keys(S.days).length>=5 && (lb===null || daysSince>=14)) out.push(`<div class="banner">${ic("down")}<div>${lb?`Last backup was ${daysSince} days ago.`:"You haven't backed up yet."} Your data lives only in this browser. <a href="#settings" data-go="settings">Export a backup</a></div></div>`);
+  if(!storageOK) out.push(`<div class="banner">${ic("x")}<div>The last change could not be saved. Export a backup from Settings.</div></div>`);
+  return out.join("");
+}
+function todayHTML(){
+  const d=S.days[viewDay]||{}, ps=active(), score=dayScore(viewDay), isToday=viewDay===todayKey();
+  const st=streaks();
+  return `<div class="stack">
+  ${banners()}
+  <div class="daynav">
+    <button class="btn sm" id="prevDay" aria-label="Previous day">${ic("left")}</button>
+    <h1>${isToday?"Today":esc(fmtLong(viewDay))}</h1>
+    <button class="btn sm" id="nextDay" aria-label="Next day" ${isToday?"disabled":""}>${ic("right")}</button>
+    ${isToday?`<span class="muted">${esc(fmtLong(viewDay))}</span>`:`<button class="btn ghost sm" id="goToday">Back to today</button>`}
+  </div>
+  <div class="grid2">
+    <div class="panel"><div id="plist">${ps.map(p=>practiceRow(p,d[p.id])).join("")}</div></div>
+    <div class="stack">
+      <div class="panel ringwrap">${ringSVG(score)}<div><h3>${score===1?"Full ahnik":"Ahnik progress"}</h3>
+        <p class="muted" style="margin:0">${ps.filter(p=>met(p,d[p.id])).length} of ${ps.length} done</p>
+        <p style="margin:6px 0 0"><span class="mono">${st.cur}</span> day streak · best <span class="mono">${st.best}</span></p></div></div>
+      <div class="panel"><label class="f" for="note">Reflection for the day</label>
+        <textarea id="note" placeholder="A prasang, a lesson, something you want to remember">${esc(d.note||"")}</textarea></div>
+    </div>
+  </div></div>`;
+}
+function practiceRow(p,v){
+  const ok=met(p,v);
+  const star = p.core? `<span title="Counts toward your streak" class="tag" style="margin-left:6px">streak</span>`:"";
+  const sub = p.type==="check"?"":(p.target?`Goal ${p.target}${p.type==="minutes"?" min":""}`:"");
+  let ctl;
+  if(p.type==="check") ctl=`<button class="check" data-pid="${p.id}" data-kind="check" aria-pressed="${!!v}" aria-label="${esc(p.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>`;
+  else { const step=p.type==="minutes"?5:1;
+    ctl=`<div class="stepper"><button data-pid="${p.id}" data-step="-${step}" aria-label="Less ${esc(p.name)}">−</button>
+      <input type="number" min="0" inputmode="numeric" data-pid="${p.id}" data-kind="num" value="${Number(v)||0}" aria-label="${esc(p.name)}${p.type==="minutes"?" in minutes":""}">
+      <button data-pid="${p.id}" data-step="${step}" aria-label="More ${esc(p.name)}">+</button></div>`; }
+  return `<div class="practice"><div class="name"><b>${esc(p.name)}</b>${star}<small>${sub}${ok&&p.type!=="check"?` · <span class="met">met</span>`:""}</small></div>${ctl}</div>`;
+}
+function setVal(pid,val){
+  S.days[viewDay]=S.days[viewDay]||{}; S.days[viewDay][pid]=val; save();
+}
+function bindToday(){
+  document.getElementById("prevDay").onclick=()=>{viewDay=addDays(viewDay,-1);render();};
+  document.getElementById("nextDay").onclick=()=>{if(viewDay<todayKey()){viewDay=addDays(viewDay,1);render();}};
+  const gt=document.getElementById("goToday"); if(gt) gt.onclick=()=>{viewDay=todayKey();render();};
+  document.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();tab=a.dataset.go;history.replaceState(null,"","#"+tab);render();});
+  const pl=document.getElementById("plist");
+  pl.onclick=e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    const pid=b.dataset.pid; if(!pid) return;
+    if(b.dataset.kind==="check"){ setVal(pid,!(S.days[viewDay]||{})[pid]); render(); }
+    else if(b.dataset.step){ const cur=Number((S.days[viewDay]||{})[pid])||0; setVal(pid,Math.max(0,cur+Number(b.dataset.step))); render(); refocus(`[data-pid="${pid}"][data-step="${b.dataset.step}"]`); }
+  };
+  pl.onchange=e=>{ const i=e.target; if(i.dataset.kind==="num"){ setVal(i.dataset.pid,Math.max(0,Math.round(Number(i.value)||0))); render(); } };
+  const note=document.getElementById("note");
+  note.oninput=()=>{ S.days[viewDay]=S.days[viewDay]||{}; S.days[viewDay].note=note.value; save(); };
+}
+function refocus(sel){const el=document.querySelector(sel); if(el) el.focus();}
+
+/* ---------- INSIGHTS ---------- */
+function heatmapSVG(y){
+  const start=new Date(y,0,1), cell=12, gap=3;
+  const off=start.getDay(); const days=[]; let d=new Date(start);
+  while(d.getFullYear()===y){days.push(keyOf(d));d.setDate(d.getDate()+1);}
+  const weeks=Math.ceil((days.length+off)/7), W=30+weeks*(cell+gap), H=22+7*(cell+gap);
+  const shade=f=>f===0?"#EEEAE6":f<.34?"var(--t100)":f<.67?"var(--t200)":f<1?"var(--t400)":"var(--t600)";
+  let out=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily completion heatmap for ${y}">`;
+  ["S","M","T","W","T","F","S"].forEach((l,i)=>{ if(i%2) out+=`<text x="0" y="${22+i*(cell+gap)+9}">${l}</text>`; });
+  let lastM=-1; const tk=todayKey();
+  days.forEach((k,i)=>{
+    const idx=i+off, wk=Math.floor(idx/7), dow=idx%7, x=30+wk*(cell+gap), yy=22+dow*(cell+gap);
+    const m=parseKey(k).getMonth(); if(m!==lastM && dow<=1){out+=`<text x="${x}" y="12">${MONTHS[m]}</text>`;lastM=m;}
+    const f= k>tk? -1 : dayScore(k);
+    out+=`<rect x="${x}" y="${yy}" width="${cell}" height="${cell}" rx="2" fill="${f<0?"#F6F4F2":shade(f)}"><title>${fmtShort(k)}: ${f<0?"—":Math.round(f*100)+"%"}</title></rect>`;
+  });
+  return out+"</svg>";
+}
+function last30SVG(){
+  const keys=rangeKeys(addDays(todayKey(),-29),todayKey()), W=600,H=170,pl=28,pb=22,bw=(W-pl)/30;
+  let out=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Completion for the last 30 days">`;
+  [0,.5,1].forEach(g=>{const y=8+(H-pb-8)*(1-g);out+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="#ECE7E2"/><text x="0" y="${y+3}">${g*100}%</text>`;});
+  keys.forEach((k,i)=>{const f=dayScore(k),h=(H-pb-8)*f,x=pl+i*bw+2;
+    out+=`<rect x="${x}" y="${H-pb-h}" width="${bw-4}" height="${Math.max(h,1)}" rx="2" fill="${f===1?"var(--t600)":"var(--t400)"}"><title>${fmtShort(k)}: ${Math.round(f*100)}%</title></rect>`;
+    if(i%7===0) out+=`<text x="${x}" y="${H-6}">${fmtShort(k)}</text>`;});
+  return out+"</svg>";
+}
+function insightsHTML(){
+  const y=new Date().getFullYear(), ys=yearStats(y), st=streaks();
+  const k30=rangeKeys(addDays(todayKey(),-29),todayKey());
+  const avg30=Math.round(k30.reduce((a,k)=>a+dayScore(k),0)/30*100);
+  const perP=active().map(p=>({p,pct:Math.round(k30.filter(k=>S.days[k]&&met(p,S.days[k][p.id])).length/30*100)}));
+  const dows=[0,1,2,3,4,5,6].map(i=>{const ks=Object.keys(S.days).filter(k=>parseKey(k).getDay()===i);return ks.length? ks.reduce((a,k)=>a+dayScore(k),0)/ks.length:0;});
+  const dn=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const bestD=dows.indexOf(Math.max(...dows)), worstD=dows.indexOf(Math.min(...dows));
+  const vTotal=Object.keys(S.vach).filter(id=>S.vach[id].length).length;
+  const strongest=[...perP].sort((a,b)=>b.pct-a.pct)[0], weakest=[...perP].sort((a,b)=>a.pct-b.pct)[0];
+  const m=new Date().getMonth(), mKeys=rangeKeys(`${y}-${pad(m+1)}-01`,todayKey());
+  const mFull=mKeys.filter(k=>dayScore(k)===1).length, mLogged=mKeys.filter(dayLogged).length;
+  const hasData=Object.keys(S.days).length>0;
+  return `<div class="stack">
+  <h1>Insights</h1>
+  <div class="stats">
+    <div class="stat"><div class="v">${st.cur}</div><div class="l">Current streak (days)</div></div>
+    <div class="stat"><div class="v">${st.best}</div><div class="l">Best streak</div></div>
+    <div class="stat"><div class="v">${ys.logged.length}</div><div class="l">Days logged in ${y}</div></div>
+    <div class="stat"><div class="v">${avg30}%</div><div class="l">Average, last 30 days</div></div>
+  </div>
+  <div class="panel summary"><h2>Summary</h2>
+    ${hasData?`<p>This month you logged ${mLogged} of ${mKeys.length} days and ${mFull?`completed your full ahnik on ${mFull} of them`:`haven't had a full-ahnik day yet`}.
+    Over the last 30 days your steadiest practice is <b>${esc(strongest.p.name)}</b> (${strongest.pct}%)${weakest.p.id!==strongest.p.id?` and the one that slips most is <b>${esc(weakest.p.name)}</b> (${weakest.pct}%)`:""}.</p>
+    <p>${dows.some(Boolean)?`Your strongest day is ${dn[bestD]}; ${dn[worstD]} is usually the hardest.`:""}
+    You have read ${vTotal} of 273 Vachanamruts so far${ys.vReads.length?`, ${ys.vReads.length} reading${ys.vReads.length===1?"":"s"} this year`:""}.</p>`
+    :`<p class="muted">Log a few days on the Today tab and your summary will appear here.</p>`}
+  </div>
+  <div class="panel chart"><h2 style="margin-bottom:10px">Last 30 days</h2>${last30SVG()}</div>
+  <div class="panel chart"><h2 style="margin-bottom:10px">${y} at a glance</h2>${heatmapSVG(y)}
+    <p class="muted" style="margin-top:8px;font-size:.88rem">Darker green means more of your ahnik was done that day.</p></div>
+  <div class="grid2">
+    <div class="panel"><h2 style="margin-bottom:8px">Each practice, last 30 days</h2>
+      ${perP.map(({p,pct})=>`<div class="hbar"><span>${esc(p.name)}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="pct">${pct}%</span></div>`).join("")}</div>
+    <div class="panel"><h2 style="margin-bottom:8px">${y} totals</h2>
+      <table class="t"><tbody>${active().map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${nf(ys.totals[p.id])}${p.type==="minutes"?" min":p.type==="check"?" days":""}</td></tr>`).join("")}
+      <tr><td>Kirtan from Spotify</td><td class="num">${nf(ys.spotMin)} min</td></tr></tbody></table></div>
+  </div></div>`;
+}
+
+/* ---------- VACHANAMRUT ---------- */
+function vachHTML(){
+  const y=String(new Date().getFullYear());
+  const readIds=Object.keys(S.vach).filter(id=>S.vach[id].length);
+  const nextUnread=VACH_LIST.find(v=>!(S.vach[v.id]||[]).length);
+  const yr=Object.values(S.vach).flat().filter(d=>d.startsWith(y)).length;
+  return `<div class="stack">
+  <div class="row" style="justify-content:space-between"><h1>Vachanamrut</h1></div>
+  <div class="panel ringwrap">${ringSVG(readIds.length/273,96,9,"var(--k600)","var(--k50)",`${readIds.length} of 273 read`)}
+    <div><h3>${readIds.length} of 273 read at least once</h3>
+    <p class="muted" style="margin:0">${yr} reading${yr===1?"":"s"} logged this year.${nextUnread?` Next unread: <b>${esc(nextUnread.label)}</b>.`:" You've read every one."}</p>
+    <p class="muted" style="margin:6px 0 0;font-size:.9rem">Tap a number to log a reading. Orange outline = read this year.</p></div></div>
+  <div class="panel">${VACH_SECTIONS.map(s=>{
+    const items=VACH_LIST.filter(v=>v.sec===s.id), done=items.filter(v=>(S.vach[v.id]||[]).length).length;
+    return `<div class="vsec"><header><h2>${esc(s.name)}</h2><span class="mono muted">${done}/${items.length}</span></header>
+    <div class="chips">${items.map(v=>{const r=S.vach[v.id]||[];const inY=r.some(d=>d.startsWith(y));
+      return `<button class="chip ${r.length?"read":""} ${inY?"year":""}" data-v="${v.id}" aria-label="${esc(v.label)}${r.length?`, read ${r.length} time${r.length>1?"s":""}`:", not read"}" aria-expanded="${openVach===v.id}">${esc(v.short)}${r.length>1?`<span class="n">${r.length}</span>`:""}</button>`;}).join("")}</div>
+    ${openVach && VACH_BY_ID[openVach].sec===s.id? vachDetail(openVach):""}</div>`;}).join("")}</div></div>`;
+}
+function vachDetail(id){
+  const v=VACH_BY_ID[id], r=S.vach[id]||[], t=todayKey();
+  return `<div class="vdetail banner tulsi" style="display:block"><div class="row" style="justify-content:space-between"><b>${esc(v.label)}</b>
+    <button class="btn ghost sm" data-vclose aria-label="Close">${ic("x")}</button></div>
+    <p style="margin:4px 0 10px">${r.length?`Read on ${r.map(fmtShort).join(", ")}`:"Not read yet."}</p>
+    <div class="row"><button class="btn primary sm" data-vread ${r.includes(t)?"disabled":""}>${r.includes(t)?"Logged today":"I read this today"}</button>
+    ${r.length?`<button class="btn sm" data-vundo>Remove last reading</button>`:""}</div></div>`;
+}
+function bindVach(){
+  document.querySelector("main").onclick=e=>{
+    const chip=e.target.closest("[data-v]");
+    if(chip){openVach= openVach===chip.dataset.v? null: chip.dataset.v; render(); refocus(`[data-v="${chip.dataset.v}"]`); return;}
+    if(e.target.closest("[data-vclose]")){const id=openVach;openVach=null;render();refocus(`[data-v="${id}"]`);return;}
+    if(e.target.closest("[data-vread]")){S.vach[openVach]=[...(S.vach[openVach]||[]),todayKey()].sort();save();toast(`${VACH_BY_ID[openVach].label} logged`);render();return;}
+    if(e.target.closest("[data-vundo]")){const id=openVach;const removed=S.vach[id].pop();if(!S.vach[id].length)delete S.vach[id];save();render();
+      toast("Reading removed","Undo",()=>{S.vach[id]=[...(S.vach[id]||[]),removed].sort();save();render();});}
+  };
+}
+
+/* ---------- MUKHPATH ---------- */
+const INTERVALS=[1,3,7,14,30,60];
+function nextDue(m){ const last=m.reviews[m.reviews.length-1]||m.added; return addDays(last, INTERVALS[Math.min(m.reviews.length,INTERVALS.length-1)]); }
+function isDue(m){ return nextDue(m)<=todayKey(); }
+function mukhHTML(){
+  const due=S.mukhpath.filter(isDue), rest=S.mukhpath.filter(m=>!isDue(m));
+  const memo=S.mukhpath.filter(m=>m.status==="memorized").length;
+  const item=m=>`<div class="item"><div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div style="min-width:0;flex:1"><b>${esc(m.title)}</b> ${m.source?`<span class="mono muted">${esc(m.source)}</span>`:""}
+      <div style="margin-top:4px"><span class="tag ${m.status==="memorized"?"ok":""}">${m.status==="memorized"?"memorized":"learning"}</span>
+      <span class="muted" style="font-size:.88rem;margin-left:8px">${m.reviews.length} review${m.reviews.length===1?"":"s"} · next ${isDue(m)?"today":esc(fmtShort(nextDue(m)))}</span></div>
+      ${m.text?`<details style="margin-top:8px"><summary>Show text</summary><p style="white-space:pre-wrap;margin-top:6px">${esc(m.text)}</p></details>`:""}</div>
+      <div class="row"><button class="btn sm" data-rev="${m.id}" ${m.reviews.includes(todayKey())?"disabled":""}>${m.reviews.includes(todayKey())?"Reviewed":"Reviewed today"}</button>
+      <button class="btn ghost sm" data-mem="${m.id}">${m.status==="memorized"?"Mark learning":"Mark memorized"}</button>
+      <button class="btn ghost sm" data-arch="${m.id}" aria-label="Archive ${esc(m.title)}">Archive</button></div></div></div>`;
+  return `<div class="stack"><h1>Mukhpath</h1>
+  <p class="muted">Track what you are memorizing: shloks, kirtans, Vachanamrut passages. Reviews are spaced out (1, 3, 7, 14, 30, then 60 days) so the ones you know well come up less often.</p>
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="v">${S.mukhpath.length}</div><div class="l">Items</div></div>
+    <div class="stat"><div class="v">${memo}</div><div class="l">Memorized</div></div><div class="stat"><div class="v">${due.length}</div><div class="l">Due today</div></div></div>
+  <div class="grid2">
+    <div class="panel"><h2>Due for review</h2>${due.length?due.map(item).join(""):`<p class="muted" style="margin-top:8px">Nothing due. ${S.mukhpath.length?"Come back tomorrow.":"Add your first item."}</p>`}
+      ${rest.length?`<h2 style="margin-top:18px">Everything else</h2>${rest.map(item).join("")}`:""}</div>
+    <form class="panel stack" id="mform"><h2>Add an item</h2>
+      <div><label class="f" for="mt">Title</label><input type="text" id="mt" required placeholder="e.g. Satsang Diksha shlok 1"></div>
+      <div><label class="f" for="ms">Source reference (optional)</label><input type="text" id="ms" placeholder="e.g. SD 1–10, Gadhada I-1"></div>
+      <div><label class="f" for="mx">Text (optional)</label><textarea id="mx" placeholder="Type it in from your own book so you can practise here"></textarea></div>
+      <p id="mErr" role="alert" style="color:var(--k800);margin:0"></p>
+      <button class="btn primary" type="submit">Add</button></form>
+  </div>
+  ${S.mukhpath_archived&&S.mukhpath_archived.length?`<details class="panel"><summary>${S.mukhpath_archived.length} archived</summary>${S.mukhpath_archived.map(m=>`<div class="item row" style="justify-content:space-between"><span>${esc(m.title)}</span><button class="btn sm" data-unarch="${m.id}">Restore</button></div>`).join("")}</details>`:""}
+  </div>`;
+}
+function bindMukh(){
+  document.getElementById("mform").onsubmit=e=>{e.preventDefault();
+    const t=document.getElementById("mt").value.trim(); if(!t){document.getElementById("mErr").textContent="Give the item a title.";return;}
+    S.mukhpath.push({id:uid(),title:t,source:document.getElementById("ms").value.trim(),text:document.getElementById("mx").value,status:"learning",reviews:[],added:addDays(todayKey(),-1)});
+    save();toast("Added — it's due today");render();};
+  document.querySelector("main").onclick=e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    const find=id=>S.mukhpath.find(m=>m.id===id);
+    if(b.dataset.rev){const m=find(b.dataset.rev);m.reviews.push(todayKey());save();render();}
+    else if(b.dataset.mem){const m=find(b.dataset.mem);m.status=m.status==="memorized"?"learning":"memorized";m.memorizedOn=m.status==="memorized"?todayKey():null;save();render();}
+    else if(b.dataset.arch){const i=S.mukhpath.findIndex(m=>m.id===b.dataset.arch);const [m]=S.mukhpath.splice(i,1);(S.mukhpath_archived=S.mukhpath_archived||[]).push(m);save();render();
+      toast("Archived","Undo",()=>{S.mukhpath_archived=S.mukhpath_archived.filter(x=>x.id!==m.id);S.mukhpath.splice(i,0,m);save();render();});}
+    else if(b.dataset.unarch){const i=S.mukhpath_archived.findIndex(m=>m.id===b.dataset.unarch);const [m]=S.mukhpath_archived.splice(i,1);S.mukhpath.push(m);save();render();}
+  };
+}
+
+/* ---------- KIRTAN ---------- */
+function kirtanHTML(){
+  const y=String(new Date().getFullYear()), plays=S.kirtan.plays, py=plays.filter(p=>p.ts.startsWith(y));
+  const mins=Math.round(py.reduce((a,p)=>a+p.ms,0)/60000);
+  const manual=Object.entries(S.days).filter(([k])=>k.startsWith(y)).reduce((a,[,d])=>a+(Number(d.kirtan)||0),0);
+  const tally=(f)=>{const o={};py.forEach(p=>{const k=f(p);o[k]=o[k]||{n:0,ms:0};o[k].n++;o[k].ms+=p.ms;});return Object.entries(o).sort((a,b)=>b[1].ms-a[1].ms).slice(0,10);};
+  const topT=tally(p=>`${p.track}|||${p.artist}`), topA=tally(p=>p.artist);
+  const byM=Array(12).fill(0); py.forEach(p=>byM[Number(p.ts.slice(5,7))-1]+=p.ms/60000);
+  const mx=Math.max(1,...byM), W=600,H=150;
+  const mchart=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spotify kirtan minutes per month">${byM.map((v,i)=>{const h=(H-24)*v/mx,x=i*(W/12)+4;return `<rect x="${x}" y="${H-20-h}" width="${W/12-8}" height="${Math.max(h,1)}" rx="3" fill="var(--k500)"><title>${MONTHS[i]}: ${Math.round(v)} min</title></rect><text x="${x}" y="${H-6}">${MONTHS[i]}</text>`;}).join("")}</svg>`;
+  return `<div class="stack"><h1>Kirtan</h1>
+  <div class="stats"><div class="stat"><div class="v">${nf(mins)}</div><div class="l">Spotify kirtan minutes, ${y}</div></div>
+    <div class="stat"><div class="v">${nf(py.length)}</div><div class="l">Spotify plays, ${y}</div></div>
+    <div class="stat"><div class="v">${nf(manual)}</div><div class="l">Minutes logged by hand, ${y}</div></div>
+    <div class="stat"><div class="v">${nf(mins+manual)}</div><div class="l">Total minutes</div></div></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel chart"><h2 style="margin-bottom:10px">Spotify kirtan by month</h2>${py.length?mchart:`<p class="muted">No Spotify data imported for ${y} yet.</p>`}</div>
+      <div class="panel"><h2 style="margin-bottom:6px">Most played</h2>${topT.length?`<table class="t"><thead><tr><th>Kirtan</th><th style="text-align:right">Plays</th></tr></thead><tbody>${topT.map(([k,v])=>{const [t,a]=k.split("|||");return `<tr><td>${esc(t)}<br><small class="muted">${esc(a)}</small></td><td class="num">${v.n}</td></tr>`;}).join("")}</tbody></table>`:`<p class="muted">Import your Spotify data to see this.</p>`}</div>
+      ${topA.length?`<div class="panel"><h2 style="margin-bottom:6px">Top artists</h2><table class="t"><tbody>${topA.map(([a,v])=>`<tr><td>${esc(a)}</td><td class="num">${nf(Math.round(v.ms/60000))} min</td></tr>`).join("")}</tbody></table></div>`:""}
+    </div>
+    <div class="stack">
+      <div class="panel stack"><h2>Import from Spotify</h2>
+        <p>Spotify's API won't let a personal app read your full listening history, so this uses Spotify's own data download instead.</p>
+        <ol style="padding-left:20px;margin:0"><li>Go to spotify.com → Account → Privacy settings → <b>Download your data</b>.</li>
+        <li>Request <b>Extended streaming history</b> (takes up to 30 days) or <b>Account data</b> (about 5 days, last year only).</li>
+        <li>Unzip the email attachment and choose all the <span class="mono">Streaming_History…json</span> or <span class="mono">StreamingHistory_music…json</span> files here.</li></ol>
+        <div><label class="f" for="kw">Count a play as kirtan when artist, track or album contains</label>
+          <input type="text" id="kw" value="${esc(S.kirtan.keywords.join(", "))}" aria-describedby="kwHelp"><small id="kwHelp" class="muted">Comma-separated. Change these before importing; re-import after changing.</small></div>
+        <label class="btn primary" style="cursor:pointer">${ic("up")}Choose Spotify files<input type="file" id="spf" accept=".json,application/json" multiple class="sr"></label>
+        <p class="muted" style="margin:0;font-size:.9rem">${S.kirtan.importedAt?`Last import ${esc(fmtShort(S.kirtan.importedAt))}: ${nf(plays.length)} kirtan plays kept from ${S.kirtan.files} file${S.kirtan.files===1?"":"s"}.`:"Only matching plays are kept; everything else in the files is ignored."}</p>
+      </div>
+      <div class="banner tulsi">${ic("check")}<div>Minutes you log on the Today tab under "Kirtan / bhajan" are counted here too.</div></div>
+    </div></div></div>`;
+}
+function bindKirtan(){
+  const kw=document.getElementById("kw");
+  kw.onchange=()=>{S.kirtan.keywords=kw.value.split(",").map(s=>s.trim()).filter(Boolean);save();};
+  document.getElementById("spf").onchange=async e=>{
+    const files=[...e.target.files]; if(!files.length) return;
+    const keys=S.kirtan.keywords.map(k=>k.toLowerCase()); let kept=[], bad=0, seen=0;
+    for(const f of files){
+      try{ const arr=JSON.parse(await f.text()); if(!Array.isArray(arr)) throw 0;
+        arr.forEach(r=>{ seen++;
+          const ts=r.ts||(r.endTime?r.endTime.replace(" ","T"):null), ms=Number(r.ms_played??r.msPlayed)||0;
+          const artist=r.master_metadata_album_artist_name||r.artistName||"", track=r.master_metadata_track_name||r.trackName||"", album=r.master_metadata_album_album_name||"";
+          if(!ts||!track||ms<30000) return;
+          const hay=`${artist} ${track} ${album}`.toLowerCase();
+          if(keys.some(k=>hay.includes(k))) kept.push({ts:ts.slice(0,19),artist,track,ms});
+        });
+      }catch(_){bad++;}
+    }
+    const uniq=new Map(); kept.forEach(p=>uniq.set(p.ts+p.track,p));
+    S.kirtan.plays=[...uniq.values()].sort((a,b)=>a.ts<b.ts?-1:1); S.kirtan.importedAt=todayKey(); S.kirtan.files=files.length-bad; save(); render();
+    toast(`${nf(S.kirtan.plays.length)} kirtan plays found in ${nf(seen)} listens${bad?` · ${bad} file${bad>1?"s":""} skipped (not Spotify history)`:""}`);
+  };
+}
+
+/* ---------- SETTINGS ---------- */
+function settingsHTML(){
+  return `<div class="stack"><h1>Settings</h1>
+  <div class="grid2">
+    <div class="panel stack"><h2>Your ahnik</h2>
+      <p class="muted" style="margin:0">Rename, set goals, or add practices. Practices marked <b>streak</b> must be done for a day to count toward your streak.</p>
+      <div id="plEdit">${S.practices.map((p,i)=>`<div class="item" style="${p.active?"":"opacity:.6"}">
+        <div class="row"><div style="flex:2;min-width:160px"><label class="sr" for="pn${i}">Name</label><input type="text" id="pn${i}" data-i="${i}" data-f="name" value="${esc(p.name)}"></div>
+        <div style="flex:1;min-width:120px"><label class="sr" for="pt${i}">Type</label><select id="pt${i}" data-i="${i}" data-f="type">${[["check","Done / not done"],["count","Count"],["minutes","Minutes"]].map(([v,l])=>`<option value="${v}" ${p.type===v?"selected":""}>${l}</option>`).join("")}</select></div>
+        ${p.type!=="check"?`<div style="width:96px"><label class="sr" for="pg${i}">Goal</label><input type="number" min="0" id="pg${i}" data-i="${i}" data-f="target" value="${p.target||""}" placeholder="Goal"></div>`:""}</div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" data-core="${i}" aria-pressed="${!!p.core}">${p.core?"Counts for streak":"Not in streak"}</button>
+        <button class="btn ghost sm" data-act="${i}">${p.active?"Hide":"Show again"}</button></div></div>`).join("")}</div>
+      <button class="btn" id="addP">Add a practice</button></div>
+    <div class="stack">
+      <div class="panel stack"><h2>Backup</h2>
+        <p style="margin:0">Your data lives only in this browser on this Mac. Clearing browser data or switching browsers will lose it unless you have a backup.</p>
+        <p class="muted" style="margin:0">${S.settings.lastBackup?`Last backup: ${esc(fmtLong(S.settings.lastBackup))}`:"No backup yet."}</p>
+        <div class="row"><button class="btn primary" id="exp">${ic("down")}Export backup</button>
+        <button class="btn" id="imp">${ic("up")}Restore from backup</button><input type="file" id="impf" accept=".json,application/json" hidden></div></div>
+      <div class="panel stack"><h2>Profile</h2>
+        <div><label class="f" for="nm">Name</label><input type="text" id="nm" value="${esc(S.profile.name)}"></div>
+        <div><label class="f" for="np">${S.settings.pinHash?"New PIN (leave blank to keep the current one)":"Add a PIN"}</label><input type="password" id="np" inputmode="numeric"></div>
+        <div class="row"><button class="btn" id="saveProf">Save profile</button>${S.settings.pinHash?`<button class="btn ghost" id="rmPin">Remove PIN</button>`:""}</div></div>
+      <div class="panel stack"><h2>Reminders</h2>
+        <p style="margin:0">Daily reminders come from the Mac installer, not this page, so they work even when the tracker is closed. To change the time, run the installer again.</p></div>
+    </div></div></div>`;
+}
+function bindSettings(){
+  const pe=document.getElementById("plEdit");
+  pe.onchange=e=>{const el=e.target,i=el.dataset.i,f=el.dataset.f; if(i===undefined) return; const p=S.practices[i];
+    if(f==="name"){p.name=el.value.trim()||p.name;} else if(f==="type"){p.type=el.value; if(p.type==="check")delete p.target;} else if(f==="target"){const n=Math.max(0,Math.round(Number(el.value)||0)); if(n)p.target=n; else delete p.target;}
+    save(); if(f==="type") render(); else toast("Saved");};
+  pe.onclick=e=>{const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.core!==undefined){const p=S.practices[b.dataset.core];p.core=!p.core;save();render();}
+    if(b.dataset.act!==undefined){const p=S.practices[b.dataset.act];p.active=!p.active;save();render();}};
+  document.getElementById("addP").onclick=()=>{S.practices.push({id:"p"+uid(),name:"New practice",type:"check",active:true});save();render();
+    const ins=document.querySelectorAll("#plEdit input[data-f=name]"); const last=ins[ins.length-1]; last.focus(); last.select();};
+  document.getElementById("exp").onclick=exportBackup;
+  document.getElementById("imp").onclick=()=>document.getElementById("impf").click();
+  document.getElementById("impf").onchange=e=>importBackup(e.target.files[0]);
+  document.getElementById("saveProf").onclick=async()=>{const n=document.getElementById("nm").value.trim(); if(n) S.profile.name=n;
+    const pin=document.getElementById("np").value.trim();
+    if(pin) S.settings.pinHash=await hashPin(pin);
+    save(); toast(pin?"Profile and PIN saved":"Profile saved"); render();};
+  const rp=document.getElementById("rmPin"); if(rp) rp.onclick=()=>{S.settings.pinHash=null;save();toast("PIN removed");render();};
+}
+function exportBackup(){
+  S.settings.lastBackup=todayKey(); save();
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`satsang-tracker-backup-${todayKey()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Backup saved to your Downloads folder"); render();
+}
+async function importBackup(file){
+  if(!file) return;
+  try{ const d=JSON.parse(await file.text()); if(!d||d.version!==1||!d.days||!d.practices) throw 0;
+    const prev=JSON.stringify(S); S=d; unlocked=true; save(); render();
+    toast("Backup restored","Undo",()=>{S=JSON.parse(prev);save();render();});
+  }catch(_){ toast("That file isn't a Satsang Tracker backup."); }
+}
+
+/* ---------- RECAP ---------- */
+let rIdx=0,rTimer=null,rSlides=[],rStart=0;
+const SLIDE_MS=5500;
+function countUp(el,to){
+  const dur=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:1200, t0=performance.now();
+  const step=t=>{const f=dur?Math.min(1,(t-t0)/dur):1; el.textContent=nf(Math.round(to*(1-Math.pow(1-f,3)))); if(f<1) requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+function buildSlides(y){
+  const ys=yearStats(y), name=esc(S.profile.name);
+  const topP=active().filter(p=>p.type!=="check").map(p=>({p,v:ys.totals[p.id]})).sort((a,b)=>b.v-a.v)[0];
+  const bestM=ys.months.indexOf(Math.max(...ys.months));
+  const kMin=ys.spotMin+ys.manualMin;
+  const slides=[];
+  slides.push({cls:"s-kesar",html:`<div class="shape spin" style="width:420px;height:420px;right:-140px;top:-120px;background:var(--k400);border-radius:42% 58% 63% 37%/41% 44% 56% 59%"></div>
+    <div class="shape pop" style="width:160px;height:160px;left:-40px;bottom:60px;background:var(--k800)"></div>
+    <div class="in"><div class="eyebrow rise">Ahnik Recap · ${y}</div><div class="title rise d1">${name}, here's your year in satsang.</div><div class="sub rise d2">Tap to continue.</div></div>`});
+  slides.push({cls:"s-ink",html:`<div class="shape pop" style="width:300px;height:300px;left:50%;top:14%;margin-left:-150px;background:var(--k700);opacity:.5"></div>
+    <div class="in"><div class="eyebrow rise">Days you showed up</div><div class="big rise d1" data-count="${ys.logged.length}">0</div>
+    <div class="sub rise d2">days with ahnik logged. On <b>${ys.full.length}</b> of them you completed every practice.</div></div>`});
+  slides.push({cls:"s-tulsi",html:`<div class="in"><div class="eyebrow rise">Longest streak</div><div class="big rise d1" data-count="${ys.bestStreak}">0</div>
+    <div class="sub rise d2">days in a row keeping your core ahnik.</div>
+    <div class="rbars" aria-hidden="true">${Array.from({length:14},(_,i)=>`<div class="grow ${i===13?"top":""}" style="height:${18+i*5.5}%;animation-delay:${i*50}ms"></div>`).join("")}</div></div>`});
+  if(topP && topP.v) slides.push({cls:"s-gold",html:`<div class="shape spin" style="width:520px;height:520px;left:-200px;bottom:-260px;border:28px solid rgb(43 26 18/.12);background:none"></div>
+    <div class="in"><div class="eyebrow rise">Your most devoted practice</div><div class="title rise d1">${esc(topP.p.name)}</div>
+    <div class="big rise d2" data-count="${topP.v}">0</div><div class="sub rise d3">${topP.p.type==="minutes"?"minutes":"in total"} this year.</div></div>`});
+  slides.push({cls:"s-maroon",html:`<div class="in"><div class="eyebrow rise">Vachanamrut</div><div class="big rise d1" data-count="${ys.vReads.length}">0</div>
+    <div class="sub rise d2">reading${ys.vReads.length===1?"":"s"} this year. ${ys.vReads.length?`The first was <b>${esc(VACH_BY_ID[ys.vReads[0].id].label)}</b>; the latest, <b>${esc(VACH_BY_ID[ys.vReads[ys.vReads.length-1].id].label)}</b>.`:"A new year is a good time to begin with Gadhada I-1."}</div>
+    <div class="rise d3" style="margin-top:22px">${ringSVG(Object.keys(S.vach).length/273,120,10,"#fff","rgb(255 255 255/.2)",`${Object.keys(S.vach).length} of 273`).replace('fill:var(--ink)','fill:#fff')}</div></div>`});
+  slides.push({cls:"s-kesar",html:`<div class="shape pop" style="width:240px;height:240px;right:-60px;bottom:-40px;background:var(--k800)"></div>
+    <div class="in"><div class="eyebrow rise">Kirtan</div><div class="big rise d1" data-count="${kMin}">0</div><div class="sub rise d2">minutes of kirtan and bhajan.</div>
+    ${ys.topK.length?`<div class="rlist rise d3">${ys.topK.map(([t,n],i)=>`<div><b>${i+1}</b><span>${esc(t.split(" — ")[0])} <small style="opacity:.8">· ${n} play${n===1?"":"s"}</small></span></div>`).join("")}</div>`:""}</div>`});
+  if(S.mukhpath.length) slides.push({cls:"s-cream",html:`<div class="in"><div class="eyebrow rise">Mukhpath</div><div class="big rise d1" data-count="${ys.memo}">0</div>
+    <div class="sub rise d2">item${ys.memo===1?"":"s"} memorized this year, out of ${S.mukhpath.length} you're working on.</div></div>`});
+  slides.push({cls:"s-ink",html:`<div class="in"><div class="eyebrow rise">Best month</div><div class="title rise d1">${ys.months[bestM]?["January","February","March","April","May","June","July","August","September","October","November","December"][bestM]:"Still to come"}</div>
+    <div class="rbars" aria-hidden="true">${ys.months.map((v,i)=>`<div class="grow ${i===bestM&&v?"top":""}" style="height:${Math.max(3,v*100)}%;animation-delay:${i*60}ms"><span>${MONTHS[i][0]}</span></div>`).join("")}</div></div>`});
+  slides.push({cls:"s-kesar",final:true,html:`<div class="in"><div class="eyebrow rise">${name} · ${y}</div><div class="title rise d1">Your year in satsang</div>
+    <div class="rgrid rise d2"><div><div class="v">${nf(ys.logged.length)}</div><div class="l">days of ahnik</div></div><div><div class="v">${nf(ys.bestStreak)}</div><div class="l">best streak</div></div>
+    <div><div class="v">${nf(ys.vReads.length)}</div><div class="l">Vachanamrut readings</div></div><div><div class="v">${nf(kMin)}</div><div class="l">kirtan minutes</div></div></div>
+    <div class="row rise d3" style="margin-top:26px;position:relative;z-index:3"><button class="btn" style="color:var(--ink)" id="rSave">${ic("down")}Save as image</button></div></div>`,ys,kMin});
+  return slides;
+}
+function openRecap(y){
+  rSlides=buildSlides(y); rIdx=0;
+  const R=document.getElementById("recap");
+  R.innerHTML=`<div class="bars">${rSlides.map(()=>"<i><b></b></i>").join("")}</div>
+    <button class="close" id="rClose" aria-label="Close recap">${ic("x")}</button>
+    ${rSlides.map((s,i)=>`<div class="slide ${s.cls}" data-i="${i}" aria-hidden="true">${s.html}</div>`).join("")}
+    <button class="tapL" aria-label="Previous"></button><button class="tapR" aria-label="Next"></button>`;
+  R.classList.add("on"); document.body.style.overflow="hidden";
+  R.querySelector("#rClose").onclick=closeRecap;
+  R.querySelector(".tapL").onclick=()=>goSlide(rIdx-1);
+  R.querySelector(".tapR").onclick=()=>goSlide(rIdx+1);
+  R.onkeydown=e=>{if(e.key==="Escape")closeRecap(); if(e.key==="ArrowRight")goSlide(rIdx+1); if(e.key==="ArrowLeft")goSlide(rIdx-1);};
+  R.tabIndex=-1; R.focus(); goSlide(0);
+}
+function goSlide(i){
+  if(i<0) i=0; if(i>=rSlides.length){ return; }
+  rIdx=i; const R=document.getElementById("recap"); R.classList.toggle("final",!!rSlides[i].final);
+  R.querySelectorAll(".slide").forEach((s,j)=>{const on=j===i; s.classList.toggle("on",on); s.setAttribute("aria-hidden",String(!on));
+    if(on){ s.querySelectorAll(".rise,.pop,.grow").forEach(el=>{el.style.animation="none";void el.offsetWidth;el.style.animation="";}); s.querySelectorAll("[data-count]").forEach(el=>countUp(el,Number(el.dataset.count)));}});
+  R.querySelectorAll(".bars b").forEach((b,j)=>{b.style.transition="none";b.style.width=j<i?"100%":"0";});
+  const cur=R.querySelectorAll(".bars b")[i]; void cur.offsetWidth;
+  clearTimeout(rTimer);
+  if(!rSlides[i].final){ cur.style.transition=`width ${SLIDE_MS}ms linear`; cur.style.width="100%"; rTimer=setTimeout(()=>goSlide(i+1),SLIDE_MS); }
+  else { cur.style.width="100%"; const sv=document.getElementById("rSave"); if(sv) sv.onclick=e=>{e.stopPropagation();saveRecapImage(rSlides[i]);}; }
+}
+function closeRecap(){clearTimeout(rTimer);const R=document.getElementById("recap");R.classList.remove("on","final");R.innerHTML="";document.body.style.overflow="";document.getElementById("openRecap")?.focus();}
+function saveRecapImage(s){
+  const c=document.createElement("canvas"); c.width=1080;c.height=1350; const g=c.getContext("2d"), ys=s.ys, y=new Date().getFullYear();
+  g.fillStyle="#C85712";g.fillRect(0,0,1080,1350);
+  g.fillStyle="#E8701A";g.beginPath();g.arc(960,160,320,0,7);g.fill();
+  g.fillStyle="#803416";g.beginPath();g.arc(80,1260,200,0,7);g.fill();
+  g.fillStyle="#fff";g.font="500 34px Menlo, monospace";g.fillText(`${S.profile.name} · ${y}`,80,200);
+  g.font="700 92px 'Iowan Old Style', Georgia, serif";g.fillText("Your year",80,330);g.fillText("in satsang",80,430);
+  const items=[[ys.logged.length,"days of ahnik"],[ys.bestStreak,"best streak"],[ys.vReads.length,"Vachanamrut readings"],[s.kMin,"kirtan minutes"]];
+  items.forEach(([v,l],i)=>{const x=80+(i%2)*480,yy=640+Math.floor(i/2)*260;g.font="700 120px 'Iowan Old Style', Georgia, serif";g.fillText(nf(v),x,yy);g.font="500 36px 'Avenir Next', sans-serif";g.fillText(l,x,yy+60);});
+  g.font="500 30px Menlo, monospace";g.fillText("Satsang Tracker",80,1270);
+  const a=document.createElement("a"); a.download=`ahnik-recap-${y}.png`; a.href=c.toDataURL("image/png"); document.body.appendChild(a); a.click(); a.remove();
+  toast("Recap image saved to Downloads");
+}
+
+window.addEventListener("hashchange",()=>{const t=location.hash.slice(1); if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render();}});
+render();
+</script>
+</body>
+</html>

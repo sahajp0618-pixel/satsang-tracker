@@ -1,0 +1,9 @@
+Satsang Tracker
+
+To install on a Mac:
+  1. Open Terminal (press Cmd+Space, type Terminal, press Return).
+  2. Paste this and press Return:
+       cd ~/Downloads/SatsangTracker && bash install.sh
+  3. Answer the questions. Then open a new Terminal window and type the word you picked.
+
+Full instructions are in the Satsang Tracker install guide.
