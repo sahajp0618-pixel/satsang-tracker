@@ -23,6 +23,7 @@ enum Motion {
         guard #available(macOS 26.0, *) else { return false }
         return !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency && !NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
     }
+    static func later(_ time: Double, _ go: @escaping () -> Void) { RunLoop.main.add(Timer(timeInterval: time, repeats: false) { _ in go() }, forMode: .common) }
     static var calm: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 }
 
@@ -122,7 +123,32 @@ final class QuickModel: ObservableObject {
     var act: (String, Int) -> Void = { _, _ in }
     var openApp: () -> Void = {}
     var lockApp: () -> Void = {}
-    var unlock: () -> Void = {}
+    var unlock: (_ quiet: Bool) -> Void = { _ in } // quiet: only trying, as the boxes fill
+    @Published var plain = false // a password rather than numbers
+    @Published var pinLen = 0 // 0 for an older PIN whose length isn't known yet
+    @Published var slots = 4
+    @Published var shown = "" // the digits in the boxes; a wrong PIN stays there, in red, until typing starts again
+    @Published var bad = false
+    @Published var stage = 0 // 1 folds, 2 wires up, 3 lights up, 4 joins, 5 is the check
+    var busy = false // while a PIN is checked and celebrated, new data waits
+    private var held: Any?
+
+    func typed(_ now: String) {
+        guard !plain, stage == 0 else { return }
+        let clean = String(now.filter { "0123456789".contains($0) }.prefix(slots))
+        if clean != now { pin = clean; return }
+        if bad { if clean.isEmpty { return }; bad = false; wrong = "" }
+        shown = clean
+        if clean.count >= (pinLen > 0 ? pinLen : 4) { unlock(pinLen == 0) }
+    }
+
+    /// Takes in new data, or keeps it until the check has been seen.
+    func take(_ value: Any?) { if busy { held = value } else { read(value) } }
+    func settle(_ value: Any? = nil) {
+        let next = held ?? value
+        busy = false; held = nil; stage = 0; pin = ""; shown = ""; wrong = ""; bad = false
+        if next != nil { read(next) }
+    }
     var keyboard: () -> Void = {}
     @Published var pin = "" // what's being typed; cleared after every try and whenever the panel closes
     @Published var wrong = ""
@@ -133,7 +159,7 @@ final class QuickModel: ObservableObject {
     var perColumn: Int { (items.count + columns - 1) / columns }
     var listHeight: CGFloat { min(CGFloat(perColumn) * Self.row, room) }
     var size: CGSize { // when open
-        CGSize(width: columns == 2 ? 580 : 480, height: bar + 44 + (lock == "on" ? 78 : items.isEmpty ? 34 : listHeight) + 18)
+        CGSize(width: columns == 2 ? 580 : 480, height: bar + 44 + (lock == "on" ? (stage > 0 ? 122 : 78) : items.isEmpty ? 34 : listHeight) + 18)
     }
 
     var listWidth: CGFloat { size.width - 32 }
@@ -187,6 +213,8 @@ final class QuickModel: ObservableObject {
         func text(_ v: Any?) -> String { v as? String ?? "" }
         func number(_ v: Any?) -> Int { Int(min(max((v as? NSNumber)?.doubleValue ?? 0, -1e9), 1e9)) }
         title = text(d["title"]); day = text(d["day"]); streak = text(d["streak"]); note = text(d["note"]); lock = text(d["lock"])
+        plain = text(d["kind"]) == "text"; pinLen = min(12, max(0, number(d["len"])))
+        if pinLen > 0 { slots = pinLen } else if lock != "on" { slots = 4 }
         done = number(d["done"]); total = number(d["total"])
         look = (d["look"] as? [String: String] ?? [:]).mapValues(Self.hex)
         items = (d["items"] as? [[String: Any]] ?? []).map {
@@ -290,7 +318,7 @@ struct QuickView: View {
             }.padding(.horizontal, 26).frame(height: 44).modifier(Arrive(on: m.open, order: 1))
 
             if m.lock == "on" {
-                PinBox(m: m).padding(.horizontal, 26).modifier(Arrive(on: m.open, order: 2))
+                Group { if m.plain { PinBox(m: m) } else { PinBoxes(m: m) } }.padding(.horizontal, 26).modifier(Arrive(on: m.open, order: 2))
             } else if m.items.isEmpty {
                 Text(m.note).font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 26).modifier(Arrive(on: m.open, order: 2))
             } else {
@@ -362,7 +390,7 @@ struct Bubble: View {
     }
 }
 
-/// Types the PIN right in the panel. Clicking the field is what brings the keyboard here, so just passing over never takes it from another app.
+/// A password, typed the plain way. Clicking the field is what brings the keyboard here, so just passing over never takes it from another app.
 struct PinBox: View {
     @ObservedObject var m: QuickModel
     @FocusState private var typing: Bool
@@ -371,17 +399,144 @@ struct PinBox: View {
         let s = RoundedRectangle(cornerRadius: 12, style: .continuous)
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 10) {
-                SecureField("", text: $m.pin, prompt: Text("PIN").foregroundColor(m.color("muted"))).textFieldStyle(.plain).font(.system(size: 15, weight: .medium)).focused($typing)
-                    .onSubmit { m.unlock() }.accessibilityLabel("PIN")
+                SecureField("", text: $m.pin, prompt: Text("Password").foregroundColor(m.color("muted"))).textFieldStyle(.plain).font(.system(size: 15, weight: .medium)).focused($typing)
+                    .onSubmit { m.unlock(false) }.accessibilityLabel("Password")
                     .padding(.horizontal, 13).frame(height: 36)
                     .background(s.fill(.black.opacity(0.28))).overlay(s.strokeBorder(typing ? m.color("accent") : .white.opacity(0.22), lineWidth: typing ? 1.6 : 1))
                     .contentShape(Rectangle()).onTapGesture { m.keyboard(); typing = true }
-                Button("Unlock") { if m.pin.isEmpty { m.keyboard(); typing = true } else { m.unlock() } }.buttonStyle(Pill(ink: m.color("on"), fill: m.color("accent"), tall: 10))
+                Button("Unlock") { if m.pin.isEmpty { m.keyboard(); typing = true } else { m.unlock(false) } }.buttonStyle(Pill(ink: m.color("on"), fill: m.color("accent"), tall: 10))
             }.offset(x: m.shake)
             Text(m.wrong.isEmpty ? m.note : m.wrong).font(.system(size: 12)).foregroundColor(m.color(m.wrong.isEmpty ? "muted" : "ink")).lineLimit(1)
         }.onChange(of: m.open) { if !$0 { typing = false } }
             .onChange(of: typing) { if $0 { m.keyboard() } }
             .onChange(of: m.wrong) { if !$0.isEmpty { typing = true } }
+    }
+}
+
+/// One box: the digit settles in from a little larger, a light runs round the edge, then the digit turns into a dot.
+struct PinSlot: View {
+    let char: String, next: Bool, bad: Bool, stage: Int, order: Int, w: CGFloat
+    let accent, ink, good: Color
+    @State private var dot = false
+    @State private var lap: CGFloat = 1.4
+    @State private var glow = false
+
+    var body: some View {
+        let s = RoundedRectangle(cornerRadius: w * 0.27, style: .continuous), won = stage >= 3
+        let edge: Color = bad ? .red.opacity(0.85) : won ? good : stage > 0 ? accent.opacity(0.75) : next ? accent : .white.opacity(0.24)
+        ZStack {
+            s.fill(won ? good.opacity(0.16) : bad ? .red.opacity(0.16) : .black.opacity(0.28))
+            s.fill(RadialGradient(colors: [(won ? good : accent).opacity(0.5), .clear], center: .center, startRadius: 0, endRadius: w * 0.5)).scaleEffect(1.3).opacity(glow ? 0.9 : 0)
+            s.strokeBorder(edge, lineWidth: next || won || bad || stage > 0 ? 1.6 : 1)
+            if !char.isEmpty {
+                Text(dot ? "•" : char).font(.system(size: w * 0.44, weight: .semibold)).monospacedDigit().foregroundColor(won ? good : bad ? Color(red: 1, green: 0.66, blue: 0.66) : ink)
+                    .transition(Motion.calm ? .opacity : .asymmetric(insertion: .scale(scale: 1.35).combined(with: .opacity), removal: .scale(scale: 0.7).combined(with: .opacity)))
+            } else if next { Capsule().fill(accent).frame(width: 2, height: w * 0.4) }
+            Lap(t: lap).stroke(won ? good : accent, style: StrokeStyle(lineWidth: 2, lineCap: .round)).padding(1)
+        }.frame(width: w, height: w)
+            .animation(Motion.calm ? nil : .timingCurve(0.22, 1, 0.36, 1, duration: 0.3), value: char)
+            .animation(.easeOut(duration: 0.24), value: stage).animation(.easeOut(duration: 0.24), value: bad)
+            .onChange(of: char) { c in
+                dot = false
+                guard !c.isEmpty else { return }
+                run(0.56); warm()
+                Motion.later(0.52) { dot = true }
+            }
+            .onChange(of: stage) { if $0 == 2 { run(0.43, after: Double(order) * 0.03) } else if $0 == 3 { warm() } }
+    }
+
+    private func run(_ time: Double, after: Double = 0) {
+        if Motion.calm { return }
+        var still = Transaction(); still.disablesAnimations = true
+        withTransaction(still) { lap = 0 }
+        Motion.later(0.01 + after) { withAnimation(.timingCurve(0.35, 0, 0.15, 1, duration: time)) { lap = 1.4 } }
+    }
+    private func warm() {
+        if Motion.calm { return }
+        withAnimation(.easeOut(duration: 0.18)) { glow = true }
+        Motion.later(0.2) { withAnimation(.easeOut(duration: 0.36)) { glow = false } }
+    }
+}
+
+struct Lap: Shape { // a short run of light, a third of the way round
+    var t: CGFloat
+    var animatableData: CGFloat { get { t } set { t = newValue } }
+    func path(in r: CGRect) -> Path {
+        guard t > 0, t < 1.32 else { return Path() }
+        return RoundedRectangle(cornerRadius: r.width * 0.26, style: .continuous).path(in: r).trimmedPath(from: max(0, t - 0.32), to: min(1, t))
+    }
+}
+
+/// The PIN as boxes, after Quarto OTP Input by Code and Chill (21st.dev/@codeandchill): the row folds into a square, wires itself together, joins into one tile and becomes a check.
+/// Clicking it is what brings the keyboard here, so just passing over never takes it from another app.
+struct PinBoxes: View {
+    @ObservedObject var m: QuickModel
+    @FocusState private var typing: Bool
+    static let good = Color(red: 0.31, green: 0.86, blue: 0.62)
+
+    var body: some View {
+        let n = m.slots, gap: CGFloat = n > 6 ? 6 : 10, w = min(44, (428 - gap * CGFloat(n - 1)) / CGFloat(n)), wide = w * CGFloat(n) + gap * CGFloat(n - 1)
+        let shown = Array(m.shown), st = m.stage, folds = n == 4 && st >= 1 && !Motion.calm
+        VStack(spacing: 9) {
+            ZStack {
+                if folds { wires(w) }
+                ForEach(0..<n, id: \.self) { i in
+                    PinSlot(char: i < shown.count ? String(shown[i]) : "", next: typing && st == 0 && !m.bad && i == shown.count, bad: m.bad, stage: st, order: i, w: w, accent: m.color("accent"), ink: m.color("ink"), good: Self.good)
+                        .scaleEffect(st >= 4 && !Motion.calm ? 0.3 : 1).opacity(st >= 4 ? 0 : 1)
+                        .offset(place(i, n, w, gap, folds))
+                        .animation(st >= 4 ? .timingCurve(0.55, 0, 0.2, 1, duration: 0.32).delay(n > 4 ? 0 : Double(i) * 0.016) : .timingCurve(0.22, 1, 0.36, 1, duration: 0.44).delay(Double(i) * 0.028), value: st)
+                }
+                tile(w)
+            }.frame(width: wide, height: st > 0 ? 122 : w)
+                .overlay {
+                    if st == 0 {
+                        SecureField("", text: $m.pin).textFieldStyle(.plain).focused($typing).onSubmit { m.unlock(false) }
+                            .accessibilityLabel(m.pinLen > 0 ? "PIN, \(m.pinLen) numbers" : "PIN")
+                            .frame(width: wide, height: w).opacity(0.011).contentShape(Rectangle()).onTapGesture { m.keyboard(); typing = true }
+                    }
+                }
+            if st == 0 { Text(m.wrong.isEmpty ? m.note : m.wrong).font(.system(size: 12)).foregroundColor(m.color(m.wrong.isEmpty ? "muted" : "ink")).lineLimit(1).fixedSize().transition(.opacity.animation(.easeOut(duration: 0.08))) }
+        }.frame(maxWidth: .infinity)
+            .onChange(of: m.pin) { m.typed($0) }
+            .onChange(of: m.open) { if !$0 { typing = false } }
+            .onChange(of: typing) { if $0 { m.keyboard() } }
+            .onChange(of: m.wrong) { if !$0.isEmpty { typing = true } }
+    }
+
+    private func place(_ i: Int, _ n: Int, _ w: CGFloat, _ gap: CGFloat, _ folds: Bool) -> CGSize {
+        if m.stage >= 4, !Motion.calm { return .zero }
+        if folds { return CGSize(width: (i < 2 ? -1 : 1) * w * 0.875, height: (i % 2 == 0 ? -1 : 1) * w * 0.725) } // one and three rise, two and four drop
+        return CGSize(width: (CGFloat(i) - CGFloat(n - 1) / 2) * (w + gap), height: 0)
+    }
+
+    private func wires(_ w: CGFloat) -> some View {
+        let on = m.stage >= 2 && m.stage < 4, c = m.stage >= 3 ? Self.good : m.color("accent"), x = w * 0.875, y = w * 0.725
+        return ZStack {
+            ForEach([-1.0, 1.0], id: \.self) { k in
+                Capsule().fill(c).frame(width: w * 0.75, height: 2.5).scaleEffect(x: on ? 1 : 0, anchor: .leading).offset(y: CGFloat(k) * y)
+                Capsule().fill(c).frame(width: 2.5, height: w * 0.45).scaleEffect(y: on ? 1 : 0, anchor: .top).offset(x: CGFloat(k) * x)
+            }
+        }.opacity(m.stage >= 4 ? 0 : 1).animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.3), value: m.stage)
+    }
+
+    private func tile(_ w: CGFloat) -> some View {
+        let s = RoundedRectangle(cornerRadius: w * 0.27, style: .continuous), ok = m.stage >= 5, calm = Motion.calm
+        return ZStack {
+            if !calm {
+                s.stroke(Self.good, lineWidth: 2).scaleEffect(ok ? 2.1 : 0.8).opacity(ok ? 0 : m.stage == 4 ? 0.8 : 0).animation(ok ? .easeOut(duration: 0.7) : nil, value: ok)
+                s.stroke(Self.good, lineWidth: 1).scaleEffect(ok ? 2.9 : 0.8).opacity(ok ? 0 : m.stage == 4 ? 0.5 : 0).animation(ok ? .easeOut(duration: 0.9).delay(0.06) : nil, value: ok)
+                ForEach(0..<14, id: \.self) { i in
+                    let a = Double(i) / 14 * 2 * .pi + Double(i * 37 % 10) / 22, d = 46 + Double(i * 53 % 40)
+                    Circle().fill(Self.good).frame(width: i % 3 == 0 ? 3 : 5).scaleEffect(ok ? 0.4 : 1).offset(x: ok ? cos(a) * d * 1.5 : 0, y: ok ? sin(a) * d * 0.7 + 8 : 0)
+                        .opacity(ok ? 0 : m.stage == 4 ? 1 : 0).animation(ok ? .timingCurve(0.12, 0.75, 0.28, 1, duration: 0.8) : nil, value: ok)
+                }
+            }
+            ZStack {
+                s.fill(Color(red: 0.06, green: 0.17, blue: 0.13)); s.strokeBorder(Self.good, lineWidth: 2)
+                Path { p in p.move(to: CGPoint(x: w * 0.3, y: w * 0.52)); p.addLine(to: CGPoint(x: w * 0.44, y: w * 0.66)); p.addLine(to: CGPoint(x: w * 0.7, y: w * 0.38)) }
+                    .trim(from: 0, to: ok ? 1 : 0).stroke(Self.good, style: StrokeStyle(lineWidth: 3.2, lineCap: .round, lineJoin: .round)).animation(calm ? nil : .easeOut(duration: 0.32).delay(0.12), value: ok)
+            }.shadow(color: Self.good.opacity(0.5), radius: 12).scaleEffect(ok || calm ? 1 : 0.32).opacity(ok ? 1 : 0).animation(.spring(response: 0.4, dampingFraction: 0.62), value: ok)
+        }.frame(width: w, height: w)
     }
 }
 
@@ -529,25 +684,29 @@ final class QuickPanel {
             self?.close(); openApp()
             if self?.model.lock == "on" { ask("document.getElementById('pin')?.focus()") { _ in } }
         }
-        panel.typing = { [weak self] in self?.isOpen == true && self?.model.lock == "on" }
+        panel.typing = { [weak self] in self?.isOpen == true && self?.model.lock == "on" && self?.returning == false }
         panel.escape = { [weak self] in self?.close() }
         model.keyboard = { [weak self] in self?.panel.makeKey() }
-        model.unlock = { [weak self] in
-            guard let self = self, !self.model.pin.isEmpty else { return }
-            let pin = self.model.pin; self.model.pin = ""; self.model.wrong = ""
+        model.unlock = { [weak self] quiet in
+            guard let self = self, !self.model.busy, !self.model.pin.isEmpty, self.model.plain || quiet || self.model.pin.count >= max(1, self.model.pinLen) else { return }
+            let m = self.model, pin = m.pin
+            m.busy = true; m.wrong = ""
             unlock(pin) { value in
-                guard value is [String: Any] else {
-                    self.model.wrong = value is NSNumber ? "That PIN doesn't match. Try again." : "The PIN couldn't be checked. Press Open and enter it in the app."
-                    NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [.announcement: self.model.wrong, .priority: NSAccessibilityPriorityLevel.high.rawValue])
-                    if Motion.calm { return }
-                    withAnimation(Motion.press) { self.model.shake = 9 }
-                    let t = Timer(timeInterval: 0.07, repeats: false) { _ in withAnimation(.spring(response: 0.22, dampingFraction: 0.28)) { self.model.shake = 0 } }
-                    RunLoop.main.add(t, forMode: .common)
+                guard m.busy else { return } // closed meanwhile
+                if value is [String: Any] { return self.celebrate(value) }
+                m.busy = false
+                if !m.plain, m.pin != pin { return m.typed(m.pin) } // more was typed while checking
+                if quiet, value is NSNumber, m.slots < 12 { // an older PIN may be longer
+                    if pin.count >= m.slots { withAnimation(Motion.calm ? nil : Motion.swap) { m.slots += 1 } }
                     return
                 }
-                NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
-                self.giveBack()
-                withAnimation(Motion.calm ? .easeOut(duration: 0.12) : Motion.shell) { self.model.read(value) }
+                m.bad = !m.plain; m.pin = ""
+                m.wrong = value is NSNumber ? "That \(m.plain ? "password" : "PIN") doesn't match. Try again." : "It couldn't be checked. Press Open and enter it in the app."
+                NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [.announcement: m.wrong, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+                if Motion.calm || !m.plain { return }
+                withAnimation(Motion.press) { m.shake = 9 }
+                let t = Timer(timeInterval: 0.07, repeats: false) { _ in withAnimation(.spring(response: 0.22, dampingFraction: 0.28)) { m.shake = 0 } }
+                RunLoop.main.add(t, forMode: .common)
             }
         }
         model.lockApp = { [weak self] in
@@ -602,7 +761,7 @@ final class QuickPanel {
         ask("widgetData()") { [weak self] value in
             guard let self = self, let d = value as? [String: Any] else { return }
             self.ready = d["on"] as? Bool == true
-            withAnimation(Motion.calm ? nil : Motion.swap) { self.model.read(value) }
+            withAnimation(Motion.calm ? nil : Motion.swap) { self.model.take(value) }
         }
     }
 
@@ -634,7 +793,7 @@ final class QuickPanel {
     func tick(_ p: NSPoint, pressed: Bool) {
         if isOpen {
             panel.ignoresMouseEvents = !body.contains(p)
-            if panel.isKeyWindow { // a PIN is being typed: stay, wherever the cursor is, until a click somewhere else
+            if panel.isKeyWindow || model.stage > 0 { // a PIN is being typed or accepted: stay, wherever the cursor is, until a click somewhere else
                 if model.loose != 0 { withAnimation(Motion.calm ? nil : Motion.wobble) { model.loose = 0 } }
                 since = nil
                 if pressed, !body.contains(p) { close() }
@@ -664,6 +823,7 @@ final class QuickPanel {
         } else { since = nil }
     }
 
+    private var returning = false
     private var closing: Bool { Date().timeIntervalSince(slipped) < 0.45 }
 
     /// The notch swells and leans toward a cursor that's getting close.
@@ -731,17 +891,42 @@ final class QuickPanel {
         }
     }
 
+    /// Plays the boxes' ending, then opens today's practices.
+    private func celebrate(_ value: Any?) {
+        let m = model
+        func finish() {
+            guard m.busy else { return }
+            NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+            withAnimation(Motion.calm ? .easeOut(duration: 0.12) : Motion.shell) { m.settle(value) }
+        }
+        giveBack()
+        if m.plain { return finish() }
+        let steps: [(Double, Int)] = Motion.calm ? [(0, 5), (0.4, 6)] : [(0.16, 1), (m.slots == 4 ? 0.63 : 0.2, 2), (1.02, 3), (1.28, 4), (1.57, 5), (2.3, 6)]
+        for (at, stage) in steps {
+            let t = Timer(timeInterval: max(0.001, at), repeats: false) { _ in
+                guard m.busy else { return }
+                if stage == 6 { finish() } else { withAnimation(Motion.calm ? nil : Motion.shell) { m.stage = stage } }
+            }
+            RunLoop.main.add(t, forMode: .common)
+        }
+    }
+
     /// Returns the keyboard to whatever had it before the PIN field.
     private func giveBack() {
         guard panel.isKeyWindow else { return }
-        panel.makeFirstResponder(nil); panel.orderOut(nil); panel.orderFrontRegardless()
+        // An unseen window takes the keyboard and leaves at once. Hiding the panel itself would do the same, but it blinks.
+        returning = true; defer { returning = false }
+        panel.makeFirstResponder(nil)
+        let step = KeyPanel(contentRect: NSRect(x: panel.frame.midX, y: panel.frame.maxY - 1, width: 1, height: 1), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        step.isReleasedWhenClosed = false; step.alphaValue = 0; step.typing = { true }
+        step.orderFrontRegardless(); step.makeKey(); step.orderOut(nil)
     }
 
     func close() {
         opening = false
         guard isOpen else { return }
         isOpen = false; since = nil
-        model.pin = ""; model.wrong = ""; giveBack()
+        giveBack(); if model.busy || model.lock == "on" { model.settle() }
         panel.ignoresMouseEvents = true
         withAnimation(Motion.calm ? .easeOut(duration: 0.1) : Motion.close) { model.open = false; model.bump = 0; model.loose = 0 }
         model.letGo()
@@ -834,9 +1019,11 @@ final class QuickPanel {
             click(); print("clicking the field takes the keyboard:", panel.isKeyWindow)
             type("12"); print("typed:", model.pin.count, "stays while typing:", { hold(away, 0.8); return isOpen }())
             shot("l4.png"); hold(on, 0.2)
-            type("\r"); hold(on, 0.5); print("wrong PIN:", model.wrong, model.lock, "cleared:", model.pin.isEmpty); shot("l5.png"); hold(on, 0.3)
+            type(model.plain ? "x\r" : "34\r"); hold(on, 0.5); print("wrong PIN:", model.wrong, model.lock, "cleared:", model.pin.isEmpty, "boxes:", model.slots, "red:", model.bad); shot("l5.png"); hold(on, 0.3)
             type("9\u{1b}"); hold(away, 0.6); print("escape closes:", !isOpen, "keyboard returned:", !panel.isKeyWindow, "cleared:", model.pin.isEmpty)
-            hold(on, 1); click(); type("2468\r"); hold(on, 0.8); print("right PIN:", model.lock, "rows:", model.items.count, "open:", isOpen, "keyboard returned:", !panel.isKeyWindow); shot("l6.png")
+            hold(on, 1); click(); type("2468"); if model.plain { type("\r") }
+            for i in 0..<16 { hold(on, 0.09); shot("w\(i).png"); if i == 4 { print("mid-way, stage:", model.stage, "still locked look:", model.lock) } }
+            hold(on, 0.9); print("right PIN:", model.lock, "rows:", model.items.count, "open:", isOpen, "keyboard returned:", !panel.isKeyWindow, "now with:", NSApp.keyWindow?.title ?? "another app"); shot("l6.png")
             hold(away, 1); print("after the PIN:", model.lock, model.done, "/", model.total)
             hold(on, 1); print("opens with rows:", isOpen, model.items.count)
         }

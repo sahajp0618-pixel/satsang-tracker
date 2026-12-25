@@ -3,7 +3,7 @@
 # Google Chrome (draws the icon) and Python 3. Works on Apple silicon and Intel Macs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-1.7.3}"
+VERSION="${VERSION:-1.8.0}"
 OUT="$PWD/dist"; WORK="$OUT/work"; APP="$WORK/Antardrashti.app"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 rm -rf "$WORK"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$WORK/icon.iconset"
