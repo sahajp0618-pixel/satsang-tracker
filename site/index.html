@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antardrashti: your daily ahnik, on your Mac</title>
+<meta name="description" content="A free Mac app for your daily ahnik: puja, malas, vanchan, katha, kirtan and vichar. It works offline, and nothing you write leaves your computer.">
+<meta name="theme-color" content="#74142A">
+<meta property="og:title" content="Antardrashti: your daily ahnik, on your Mac">
+<meta property="og:description" content="Free. Offline. For puja, malas, vanchan, katha, kirtan and vichar.">
+<meta property="og:url" content="https://antardrashti.vercel.app/">
+<link rel="canonical" href="https://antardrashti.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://antardrashti.vercel.app/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/rasa-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="menubar">
+  <a class="brand" href="#top"><img src="img/icon.svg" alt="" width="26" height="26">Antardrashti</a>
+  <nav aria-label="Page">
+    <a href="#film">Film</a><a href="#day">A day with it</a><a href="#install">Install</a>
+    <a class="gh" href="https://github.com/sahajp0618-pixel/satsang-tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <!-- the top edge of the page stands in for the top edge of the Mac -->
+  <div class="notch" id="notch" data-state="open">
+    <button class="lip" id="lip" aria-expanded="true" aria-controls="sheet"><svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><circle class="arc" cx="10" cy="10" r="7.500" pathLength="100"/></svg><svg class="locked" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg><span id="count">3 of 8</span></button>
+    <div class="sheet" id="sheet" role="group" aria-label="The quick panel, to try here">
+      <div class="top"><b>Antardrashti</b><span id="date"></span><button id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>Lock</button></div>
+      <ul class="rows" id="rows"></ul>
+      <div class="pin" id="pin" hidden>
+        <div class="boxes" id="boxes"><i></i><i></i><i></i><i></i><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12.500l4.300 4.300L18.500 7.800" pathLength="100"/></svg></div>
+        <input id="pinIn" inputmode="numeric" autocomplete="off" aria-label="Type any four numbers">
+        <p id="pinMsg" role="status">Enter your PIN to see today's progress. Any four numbers work here.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="note"><img src="img/note.svg" width="861" height="136" alt="અંતર્દૃષ્ટિ એ જ સત્સંગ છે, in Mahant Swami Maharaj's handwriting"></div>
+  <div class="intro">
+    <h1>Keep your daily ahnik, quietly, on your Mac.</h1>
+    <div class="act">
+      <p>Antardrashti is a free app for puja, malas, vanchan, katha, kirtan and your own vichar. It works offline, and nothing you write leaves your computer.</p>
+      <div class="btns"><a class="btn gold" href="https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest/download/Antardrashti.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a>
+      <a class="btn line" href="https://github.com/sahajp0618-pixel/satsang-tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg>See it on GitHub</a></div>
+      <small data-need>macOS 13.3 or later. Apple silicon and Intel.</small>
+    </div>
+  </div>
+</section>
+
+<section class="film" id="film">
+  <div class="filmhead"><h2>The whole day, in a short film.</h2></div>
+  <div class="screen" id="screen">
+    <video id="vid" src="film.mp4" poster="film-poster.webp" preload="metadata" playsinline width="1920" height="1080"><track kind="captions" src="film.vtt" srclang="en" label="English"></video>
+    <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.200v13.600L19 12z"/></svg><span>Play the film</span></button>
+  </div>
+</section>
+
+<div id="day">
+<section class="dawn">
+  <figure class="ph"><img src="img/photo-arti.webp" alt="Mahant Swami Maharaj performing arti" loading="lazy"></figure>
+  <div class="txt">
+    <h2>Morning begins with puja.</h2>
+    <p>Tick off puja, mansi, malas, dandvats and pradakshinas as you do them. Set your own goals, call each niyam what your family calls it, and add the ones that are yours.</p>
+  </div>
+  <p class="more">Your streak counts only the niyams you choose, and a reminder can come at any time you pick.</p>
+  <figure class="ui"><img src="img/today.webp" alt="Today in the app: a list of niyams with their goals and progress" loading="lazy"></figure>
+</section>
+
+<section class="read">
+  <div class="readhead">
+    <div><h2>Every Vachanamrut has its own square.</h2>
+    <p>Open one to write a short summary and keep your notes. Satsang Diksha, Swamini Vato, Shikshapatri and the Bhagavad Gita are there too, and you can add any shastra you read.</p></div>
+    <p class="at"><b id="vName" aria-live="polite">Gadhada I-1</b><span id="vCount"></span></p>
+  </div>
+  <div class="grid" id="grid" role="application" tabindex="0" aria-label="All 273 Vachanamruts as squares. Use the arrow keys to move and Enter to fill one."></div>
+  <p class="hint">Sample progress. Click a square to fill it.</p>
+  <div class="open"><figure class="ph"><img src="img/photo-discourse.webp" width="900" height="675" alt="Mahant Swami Maharaj discoursing on the Vachanamrut" loading="lazy"></figure>
+  <figure class="ui"><img src="img/vanchan-note.webp" alt="Gadhada I-16 open in the app, with a summary and notes" loading="lazy"></figure></div>
+</section>
+
+<section class="map" id="mapsec">
+  <div class="txt">
+    <h2>A word stops you. Follow it.</h2>
+    <blockquote>What is <button data-w="vai">#vairagya</button> really asking of me? <button data-w="jan">[[King Janak]]</button> ruled a kingdom and still had it. <button data-w="may">[[Mayaram Bhatt]]</button> asked first.</blockquote>
+    <p>Put a # before a word you don't know and write what it means when you find out. The Manan map draws itself, joining every shastra, katha and vichar that uses the same word.</p>
+  </div>
+  <svg id="map" viewBox="0 0 760 640" role="img" aria-label="A map joining Vairagya to Gadhada I-2, the Bhagavad Gita, a katha and more"></svg>
+</section>
+
+<section class="sound">
+  <figure class="ph kath"><img src="img/photo-katha.webp" alt="Mahant Swami Maharaj speaking to an assembly with a book open in his hand" loading="lazy"></figure>
+  <div class="k1"><h2>Katha worth keeping</h2><p>Save the link, who spoke, the key lessons and the one line you want to remember. Months later, search finds it.</p></div>
+  <div class="k2"><h2>Kirtan, by the minute</h2><p>Log what you sing or listen to, or bring in your Spotify history and let the app pick out the kirtans.</p></div>
+  <figure class="ph viol"><img src="img/photo-kirtan.webp" alt="Mahant Swami Maharaj holding a violin and bow" loading="lazy"></figure>
+</section>
+
+<section class="mukh">
+  <h2>Learn a shlok. Meet it again before it slips.</h2>
+  <p>Mukhpath brings each one back after 1, 3, 7, 14, 30 and 60 days.</p>
+  <ol class="days" id="days"><li style="--x:0"><b>1</b></li><li style="--x:12.700"><b>3</b></li><li style="--x:25.800"><b>7</b></li><li style="--x:40.800"><b>14</b></li><li style="--x:66"><b>30</b></li><li style="--x:100"><b>60</b><span>days</span></li></ol>
+</section>
+
+<section class="night">
+  <figure class="ph"><img src="img/photo-pranam.webp" alt="Mahant Swami Maharaj with folded hands" loading="lazy"></figure>
+  <div class="txt">
+    <h2>One question before you sleep.</h2>
+    <p class="q" id="q" aria-live="polite">What have I received through satsang that I could never have earned on my own?</p>
+    <button class="btn line" id="nextQ">Another question</button>
+    <p>Praptino Vichar gives you one of 700 each day, across 35 topics, with room to write. You can add your own.</p>
+  </div>
+</section>
+
+<section class="year">
+  <div class="txt"><h2>In December, the year looks back at you.</h2>
+  <p>From December 15 to January 1 your recap plays as a story: the days you showed up, your longest streak, what you read, what you kept coming back to, with last year beside it.</p></div>
+  <div class="frames" tabindex="0" role="group" aria-label="Pages from a sample recap"><img src="img/recap-1.webp" width="1040" height="1440" alt="Longest streak: 41 days in a row keeping your core niyams" loading="lazy"><img src="img/recap-2.webp" width="1040" height="1440" alt="Praptino Vichar: 232 days spent thinking about what you have attained" loading="lazy"><img src="img/recap-3.webp" width="1040" height="1440" alt="Best month: December" loading="lazy"></div>
+  <figure class="cal"><img src="img/insights.webp" alt="2026 at a glance: every day of a sample year, darker when more of the ahnik was done" loading="lazy"></figure>
+</section>
+</div>
+
+<section class="yours">
+  <div class="look"><h2>Make it look like yours.</h2>
+    <p>Eight colors, each in light and dark, and eight styles of lettering. Pick one and this page changes with it.</p>
+    <div class="pals" id="pals" role="group" aria-label="Colors"></div></div>
+  <div class="priv"><h2>And keep it to yourself.</h2>
+    <p>There is no account and no server. Your ahnik, notes and vichar are one file on your Mac. Lock it with a PIN or a password, and if you forget, Touch ID or your Mac password lets you back in.</p>
+    <p>It's free for good, with no ads, purchases or donations. The code is <a href="https://github.com/sahajp0618-pixel/satsang-tracker">on GitHub</a> for anyone to read.</p></div>
+</section>
+
+<section class="install" id="install">
+  <h2>Installing takes a minute.</h2>
+  <ol>
+    <li><svg viewBox="0 0 220 120" aria-hidden="true"><use href="#d-drag"/></svg><h3>Drag it into Applications</h3><p>Open Antardrashti.dmg and drag the icon across. If you skip this, the app offers to move itself.</p></li>
+    <li><svg viewBox="0 0 220 120" aria-hidden="true"><use href="#d-done"/></svg><h3>Open it, then click Done</h3><p>Your Mac will say it couldn't verify the app. That's because Apple hasn't checked it. Don't choose Move to Trash.</p></li>
+    <li><svg viewBox="0 0 220 120" aria-hidden="true"><use href="#d-any"/></svg><h3>Allow it once</h3><p>In System Settings, open Privacy &amp; Security, scroll down and click Open Anyway. You won't be asked again.</p></li>
+  </ol>
+  <p class="guide"><a href="https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest/download/How-to-install-Antardrashti.pdf">Get the illustrated guide (PDF)</a></p>
+</section>
+
+<section class="close">
+  <figure class="ph"><img src="img/photo-portrait.webp" alt="Mahant Swami Maharaj" loading="lazy"></figure>
+  <div class="txt"><p class="say">“Looking within is itself satsang.”</p><p>Mahant Swami Maharaj, Brahmavidya no Path 17</p>
+  <div class="btns"><a class="btn gold" href="https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest/download/Antardrashti.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a>
+  <a class="btn line" href="https://github.com/sahajp0618-pixel/satsang-tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg>See it on GitHub</a></div><small data-need>macOS 13.3 or later. Apple silicon and Intel.</small></div>
+</section>
+</main>
+
+<footer>
+  <p>A personal project by <a href="https://github.com/sahajp0618-pixel">sahajp0618-pixel</a>. It is not made or endorsed by BAPS Swaminarayan Sanstha or Apple.</p>
+  <p>Handwriting and photos © BAPS Swaminarayan Sanstha, used with permission. The <a href="https://commons.wikimedia.org/wiki/File:Mahant_Swami_Maharaj_performs_the_arti.jpg">arti</a> photo, the <a href="https://commons.wikimedia.org/wiki/File:Mahant_Swami_Maharaj_discoursing_on_the_Vachanamrut.jpg">Vachanamrut</a> photo and the <a href="https://commons.wikimedia.org/wiki/File:Mahant_Swami_Maharaj.jpg">portrait</a> are from Wikimedia Commons under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, and the <a href="https://commons.wikimedia.org/wiki/File:Image_1_-_HDH_Mahant_Swami_Maharaj.jpg">folded hands</a> photo under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, all resized.</p>
+  <nav aria-label="Legal"><a href="https://github.com/sahajp0618-pixel/satsang-tracker/blob/main/LICENSE">Terms</a><a href="https://github.com/sahajp0618-pixel/satsang-tracker/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/sahajp0618-pixel/satsang-tracker/blob/main/THIRD-PARTY-NOTICES.md">Credits</a><a href="https://github.com/sahajp0618-pixel/satsang-tracker/releases">All versions</a></nav>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.480 2 2 6.580 2 12.230c0 4.520 2.870 8.350 6.840 9.700.5.090.680-.220.680-.490l-.010-1.900c-2.780.620-3.370-1.210-3.370-1.210-.450-1.180-1.110-1.500-1.110-1.500-.910-.640.070-.620.070-.620 1 .070 1.530 1.060 1.530 1.060.890 1.560 2.340 1.110 2.910.850.090-.660.350-1.110.630-1.370-2.220-.260-4.560-1.140-4.560-5.060 0-1.120.390-2.030 1.030-2.750-.1-.260-.450-1.300.1-2.710 0 0 .840-.280 2.750 1.050a9.300 9.300 0 0 1 5 0c1.910-1.330 2.750-1.050 2.750-1.050.550 1.410.2 2.450.1 2.710.640.720 1.030 1.630 1.030 2.750 0 3.930-2.340 4.800-4.570 5.050.360.320.680.940.680 1.900l-.010 2.820c0 .270.180.590.690.490A10.200 10.200 0 0 0 22 12.230C22 6.580 17.520 2 12 2z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 20h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></symbol>
+  <g id="d-drag"><rect class="win" x="0" y="6" width="204" height="108" rx="10"/><image href="img/icon.svg" x="30" y="34" width="52" height="52"/><path class="ln" d="M94 60h30m-8-7 8 7-8 7"/><path class="fold" d="M138 44a5 5 0 0 1 5-5h12l6 6h24a5 5 0 0 1 5 5v28a5 5 0 0 1-5 5h-42a5 5 0 0 1-5-5z"/><path class="ln w" d="m157 73 7-15 7 15m-12-5h10"/></g>
+  <g id="d-done"><rect class="win" x="0" y="6" width="204" height="108" rx="10"/><image href="img/icon.svg" x="86" y="15" width="30" height="30"/><path class="ln" d="M52 56h100M66 67h72"/><rect class="soft" x="20" y="82" width="78" height="22" rx="7"/><rect class="hit" x="106" y="82" width="78" height="22" rx="7"/><text class="t" x="145" y="97" text-anchor="middle">Done</text></g>
+  <g id="d-any"><rect class="win" x="0" y="6" width="204" height="108" rx="10"/><path class="ln" d="M22 24h58"/><rect class="soft" x="16" y="44" width="172" height="48" rx="8"/><path class="ln" d="M28 62h62M28 74h44"/><rect class="hit" x="106" y="56" width="74" height="24" rx="7"/><text class="t" x="143" y="72" text-anchor="middle">Open Anyway</text></g>
+</defs></svg>
+<script src="main.js" defer></script>
+</body>
+</html>

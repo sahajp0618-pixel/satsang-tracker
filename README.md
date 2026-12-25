@@ -23,6 +23,8 @@ In a browser, data is stored in local storage. Use **Settings → Export backup*
 
 ## Download
 
+See what it does at **[antardrashti.vercel.app](https://antardrashti.vercel.app)**.
+
 **[Download Antardrashti for Mac](https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest/download/Antardrashti.dmg)** · [Installation guide (PDF)](https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest/download/How-to-install-Antardrashti.pdf)
 
 It's free, with no ads, purchases or donations.
@@ -52,6 +54,8 @@ The installer asks for a word, a browser and optional reminder times. Run it aga
 | --- | --- |
 | `index.html` | The whole app |
 | `mac/` | Source and build script for the Mac app |
+| `site/` | The website. Deployed with `vercel deploy --prod` from that folder |
+| `film/` | Source of the short film on the website. `render.mjs` draws it, `add-music.sh` adds a song |
 | `install.sh` | Copies the app to `~/SatsangTracker`, adds the Terminal word to `~/.zshrc`, sets up the reminder LaunchAgent |
 | `uninstall.sh` | Reverses the installer; nothing is permanently deleted |
 | `READ-ME-FIRST.txt` | Short install note included in the zip |

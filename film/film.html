@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Antardrashti, one day</title>
+<script>
+// ---- Timing. Everything below is counted in beats, so a new BPM re-times the whole film.
+// Change BPM to the song's tempo, or change a scene's bars, then run film/render.mjs again.
+const BPM = Number(new URLSearchParams(location.search).get("bpm")) || 96;
+const BEATS_PER_BAR = 4;
+const FPS = 30;
+const SCENES = [ // name, bars
+  ["hand", 2], ["panel", 3], ["grid", 2], ["map", 2], ["vichar", 1], ["mukhpath", 1],
+  ["katha", 1], ["year", 1], ["themes", 1], ["mac", 1], ["end", 2]
+];
+</script>
+<script src="parts.js"></script>
+<style>
+@font-face{font-family:Rasa;font-weight:300 700;src:url(../site/fonts/rasa-latin.woff2) format("woff2")}
+@font-face{font-family:"Hind Vadodara";font-weight:700;src:url(../site/fonts/hind-vadodara-700-latin.woff2) format("woff2")}
+:root{--lead:#74142A;--deep:#4E0C1B;--night:#1C0710;--sun:#E5A13A;--line:#C99A45;--paper:#FFFEFB;--ink:#1A1012;--cream:#FFF6EA}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#film{position:relative;width:1920px;height:1080px;overflow:hidden;contain:strict;-webkit-font-smoothing:antialiased}
+.scene,.fill{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute;left:0;top:0;transform-origin:0 0}
+.cap{position:absolute;font:500 112px/1 Rasa;letter-spacing:-.02em;white-space:nowrap}
+.cap>span{display:block;overflow:hidden;padding:.06em .06em .2em 0;margin-bottom:-.2em}
+.cap>span>i{display:block;font-style:normal;will-change:transform}
+.mid{left:0;right:0;text-align:center}
+#note svg,#note2 svg{display:block;width:100%;height:auto}
+#pn{position:absolute;left:960px;top:0;width:0;height:0;transform-origin:0 0;font:500 13.5px/1.2 system-ui;color:#FBF1E2}
+#pn .sheet,#pn .in{position:absolute;left:-360px;top:0;width:720px;height:460px}
+#pn .sheet{backdrop-filter:blur(22px) saturate(1.25)}
+#pn .r{position:absolute;display:flex;align-items:center}
+#pn .pill{font:600 12px/1 system-ui;border-radius:20px;padding:6px 13px 7px;background:#ffffff29;display:flex;gap:4px;align-items:center}
+.row2{position:absolute;height:42px;padding:0 10px;display:flex;align-items:center;justify-content:space-between}
+.row2 small{display:block;font:400 11px/1.25 system-ui;color:#C4AA9C}
+.st{display:flex;align-items:center;height:28px;border-radius:11px;background:#ffffff12;border:1.3px solid #ffffff1a;font:600 13px/1 system-ui;font-variant-numeric:tabular-nums}
+.st b{width:30px;text-align:center;font-weight:700}.st span{width:32px;text-align:center}
+.tk{width:28px;height:28px;position:relative}.tk i{position:absolute;inset:0;border-radius:9px}
+.tk svg{position:absolute;inset:0}
+.slot{position:absolute;width:44px;height:44px;left:-22px;top:-22px;border-radius:12px;display:grid;place-items:center;font:600 19.4px/1 system-ui}
+.wire{position:absolute;border-radius:2px}
+#btn{position:absolute;left:960px;top:812px;transform-origin:0 0;font:700 50px/1 "Hind Vadodara";background:var(--sun);color:var(--ink);border-radius:80px;height:124px;padding:8px 62px 0 52px;display:flex;align-items:center;gap:24px;white-space:nowrap}
+#btn svg{width:52px;height:52px;margin-top:-10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<div id="film"></div>
+<script>
+"use strict";
+const BEAT = 60 / BPM, P = window.PARTS, film = document.getElementById("film");
+let at = 0; const START = {}, LEN = {};
+for (const [n, bars] of SCENES) { START[n] = at; LEN[n] = bars * BEATS_PER_BAR; at += LEN[n]; }
+const DURATION = at * BEAT, FRAMES = Math.round(DURATION * FPS);
+
+// ---- Motion
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k;
+const prog = (b, from, len) => clamp((b - from) / len);
+const out = x => x >= 1 ? 1 : (1 - 2 ** (-10 * x)) / (1 - 2 ** -10);
+const into = x => x <= 0 ? 0 : (2 ** (8 * x) - 1) / 255;
+const both = x => x < .5 ? into(2 * x) / 2 : 1 - into(2 - 2 * x) / 2;
+const spring = (b, from, response = .5, damp = .74) => { // in real seconds, like the app's own springs
+  const t = (b - from) * BEAT; if (t <= 0) return 0;
+  const w = 2 * Math.PI / response, d = w * Math.sqrt(1 - damp * damp);
+  return 1 - Math.exp(-damp * w * t) * (Math.cos(d * t) + damp * w / d * Math.sin(d * t));
+};
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const tint = (a, b, k) => { a = hex(a); b = hex(b); return `rgb(${a.map((v, i) => Math.round(mix(v, b[i], clamp(k)))).join()})`; };
+const el = (html, to = film) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return to.appendChild(t.content.firstChild); };
+const show = (e, on) => { e.style.visibility = on ? "visible" : "hidden"; };
+const rect = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+const FULL = { x: -8, y: -8, w: 1936, h: 1096 };
+const place = (e, a, b, k, ra, rb = 0) => { // a rounded box on its way from one rectangle to another
+  const w = a.w * (b.w / a.w) ** k, h = a.h * (b.h / a.h) ** k, g = (w - a.w) / (b.w - a.w), gy = (h - a.h) / (b.h - a.h);
+  Object.assign(e.style, { left: mix(a.x, b.x, g) + "px", top: mix(a.y, b.y, gy) + "px", width: w + "px", height: h + "px", borderRadius: mix(ra, rb, g * g) * (w / a.w) ** .4 + "px" });
+};
+
+// ---- Pieces of the app itself, each in its own shadow root with the app's styles
+const CSS = P.css.replace(/:root/g, ":host").replace(/(^|\n)html\{/g, "$1.html{").replace(/(^|\n)body\{/g, "$1.body{");
+const sheet = new CSSStyleSheet(); sheet.replaceSync(CSS + `
+  :host{display:block;color:var(--ink);font:16px/1.6 var(--sans)}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .btn.primary{color:var(--on)}`);
+function dress(host, id, mode, over = {}) {
+  const v = P.palettes.find(p => p.id === id)[mode];
+  P.vars.forEach((n, i) => host.style.setProperty("--" + n, v[i]));
+  host.style.setProperty("--muted", `color-mix(in oklab,${v[3]},${v[2]} 12%)`);
+  host.style.setProperty("--gold", mode === "dark" ? "#A97F3C" : "#C99A45");
+  host.style.setProperty("--serif", P.fonts.serif); host.style.setProperty("--sans", P.fonts.sans);
+  for (const k in over) host.style.setProperty(k, over[k]);
+}
+function app(to, html, { w, x = 0, y = 0, k = 1, pal = "patra", mode = "light", css = "", over }) {
+  const host = el(`<div class="abs" style="width:${w}px;transform:translate(${x}px,${y}px) scale(${k})"></div>`, to);
+  const root = host.attachShadow({ mode: "open" }); const own = new CSSStyleSheet(); own.replaceSync(css); root.adoptedStyleSheets = [sheet, own];
+  root.innerHTML = `<svg width="0" height="0" style="position:absolute">${P.symbols}</svg>${html}`;
+  dress(host, pal, mode, over); host.at = { x, y, k };
+  return host;
+}
+const move = (h, dx = 0, dy = 0, s = 1) => { h.style.transform = `translate(${h.at.x + dx}px,${h.at.y + dy}px) scale(${h.at.k * s})`; };
+
+// ---- Captions: each line rises out of its own edge. They also become film.vtt.
+const CUES = [];
+function cap(to, scene, lines, style, a, b, still) {
+  const e = el(`<div class="cap" style="${style}">${lines.map(l => `<span><i>${l}</i></span>`).join("")}</div>`, to), L = [...e.querySelectorAll("i")];
+  CUES.push({ text: lines.join(" "), from: (START[scene] + a) * BEAT, to: (START[scene] + b) * BEAT });
+  return t => {
+    show(e, t > a && t < b + 1);
+    L.forEach((l, i) => { l.style.transform = `translateY(${still ? mix(130, 0, out(prog(t, a + i * .16, 1.1))) : t < b - .5 ? mix(130, 0, out(prog(t, a + i * .16, 1.1))) : mix(0, -130, into(prog(t, b - .4 + i * .05, .4)))}%)`; });
+  };
+}
+const scene = (n, bg) => { const e = el(`<div class="scene" id="s-${n}" style="background:${bg}"></div>`); return e; };
+const PLAY = []; // [scene, beats early, beats late, function(beat)]
+const play = (n, early, late, f, ...els) => PLAY.push({ n, early, late, f, els });
+
+// ================================================================ panel (under the maroon of the first scene)
+const s2 = scene("panel", "var(--sun)");
+const sun = el(`<div style="position:absolute;width:1240px;height:1240px;border-radius:50%;background:#F0BC62;left:340px"></div>`, s2);
+const capA = cap(s2, "panel", ["Your ahnik, beside the notch."], "top:884px;color:var(--deep)", 1.3, 5.4), capB = cap(s2, "panel", ["Tick it off as you go."], "top:884px;color:var(--deep)", 5.7, 10.7);
+s2.querySelectorAll(".cap").forEach(c => c.classList.add("mid"));
+const pn = el(`<div id="pn"><div class="sheet"></div><svg class="in" viewBox="-360 0 720 460" fill="none"><defs><linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".42"/></linearGradient></defs><path stroke="url(#edge)"/></svg><div class="in" id="pin"><div class="abs" id="po" style="left:360px"></div></div></div>`, s2);
+const po = pn.querySelector("#po"), glass = pn.querySelector(".sheet"), edge = pn.querySelector("path"), clipIn = pn.querySelector("#pin");
+const LOCK = `<svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><rect y="5" width="10" height="7" rx="1.8"/><path d="M2.300 5V3.400a2.700 2.700 0 015.400 0V5" fill="none" stroke="currentColor" stroke-width="1.500"/></svg>`;
+const ringSvg = (s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="transform:rotate(-90deg)"><circle cx="${s / 2}" cy="${s / 2}" r="${s / 2 - w / 2}" fill="none" stroke="#ffffff3d" stroke-width="${w}"/><circle class="arc" cx="${s / 2}" cy="${s / 2}" r="${s / 2 - w / 2}" fill="none" stroke="#E3B25A" stroke-width="${w}" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200"/></svg>`;
+const restLock = el(`<div class="r" style="left:-118px;top:9px;color:#E3B25A">${LOCK}</div>`, po);
+const head = el(`<div class="r" style="top:0;height:36px;left:0;width:0"></div>`, po);
+const count = el(`<div class="r" style="height:36px;left:26px;gap:8px;font:600 12.5px/1 system-ui;white-space:nowrap">${ringSvg(20, 3)}<span></span></div>`, head);
+const btns = el(`<div class="r" style="height:36px;right:0;gap:8px"><div class="pill">${LOCK}Lock</div><div class="pill">Open</div></div>`, head);
+const title = el(`<div class="r" style="top:36px;height:44px;justify-content:space-between"><span style="font:600 18px/1 ui-serif,'New York',Georgia,serif">Antardrashti</span><span style="font:400 12px/1 system-ui;color:#C4AA9C">${new Date(P.today0 + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span></div>`, po);
+const GOOD = "#4FDB9E", GOLD = "#E3B25A";
+const pinBox = el(`<div class="abs"></div>`, po);
+const wires = [[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([k, v]) => el(`<div class="wire" data-k="${k}" data-v="${v}"></div>`, pinBox));
+const slots = [0, 1, 2, 3].map(() => el(`<div class="slot"></div>`, pinBox));
+const tileRing = el(`<div class="slot" style="border:2px solid ${GOOD}"></div>`, pinBox);
+const tile = el(`<div class="slot" style="background:#0F2B21;border:2px solid ${GOOD}"><svg width="44" height="44" viewBox="0 0 44 44" style="position:absolute;left:-2px;top:-2px"><path d="M13.200 22.900L19.400 29L30.800 16.700" fill="none" stroke="${GOOD}" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/></svg></div>`, pinBox);
+const pinNote = el(`<div class="r" style="top:133px;left:-200px;width:400px;justify-content:center;font:400 12px/1 system-ui;color:#C4AA9C">Enter your PIN to see today’s progress.</div>`, po);
+const list = el(`<div class="abs" style="left:-274px;top:80px"></div>`, po);
+const bubble = el(`<div style="position:absolute;border-radius:17px;background:linear-gradient(#ffffff29,#ffffff0a 60%,#ffffff1a);border:1px solid #ffffff66"></div>`, list);
+const TARGET = { mansi: 5, mala: 1, dandvat: 5, pradakshina: 5, reading: 15, kirtan: 15 };
+const rows = P.widget.items.map((it, i) => {
+  const col = i < 6 ? 0 : 1, x = col * 280, y = (i % 6) * 46 + 2;
+  const e = el(`<div class="row2" style="left:${x}px;top:${y}px;width:268px"><div>${it.name}${it.goal ? `<small>${it.goal}</small>` : ""}</div>${it.check
+    ? `<div class="tk"><i style="border:1.4px solid #C4AA9Ccc"></i><i class="on" style="background:${GOLD}"></i><svg viewBox="0 0 28 28"><path d="M8 14.500L12.300 18.800L20.200 9.800" fill="none" stroke="#2A1206" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/></svg></div>`
+    : `<div class="st"><b>−</b><span>0</span><b>+</b></div>`}</div>`, list);
+  return { e, x, y, check: it.check, goal: TARGET[it.id] || 1, at: 6.25 + i * .25, on: e.querySelector(".on"), mark: e.querySelector("path"), st: e.querySelector(".st"), num: e.querySelector(".st span") };
+});
+const island = (w, h, f, c) => { const l = -w / 2, r = w / 2, q = .29; c = Math.min(c, h - f, w / 2);
+  return `M${l - f} 0C${l - f * q} 0 ${l} ${f * q} ${l} ${f}L${l} ${h - c}C${l} ${h - c * q} ${l + c * q} ${h} ${l + c} ${h}L${r - c} ${h}C${r - c * q} ${h} ${r} ${h - c * q} ${r} ${h - c}L${r} ${f}C${r} ${f * q} ${r + f * q} 0 ${r + f} 0Z`; };
+const shifted = p => { let i = 0; return p.replace(/-?\d+(\.\d+)?(e-?\d+)?/g, n => i++ % 2 ? n : Number(n) + 360); };
+const Z1 = 2.6, Z2 = 2.1, TYPED = [1.9, 2.2, 2.5, 2.8], STAGE = [3.2, 3.55, 3.8, 4.05, 4.3], LIST = 5.2, DIVE = 10.85;
+function panelAt(b) {
+  capA(b); capB(b);
+  sun.style.top = mix(900, 330, out(prog(b, 0, 7))) + "px";
+  const o1 = spring(b, 1, .55, .78), o2 = spring(b, STAGE[0], .5, .85), o3 = spring(b, LIST, .55, .8), z = mix(Z1, Z2, out(prog(b, LIST, 2)));
+  const w = 265 + 215 * o1 + 100 * o3, h = 32 + 144 * o1 + 44 * o2 + 154 * o3, f = 6 + 20 * o1, c = 14 + 40 * o1, open = clamp(o1);
+  pn.style.transform = `scale(${z})`;
+  const d = island(w, h, f, c), clip = `path("${shifted(d)}")`;
+  glass.style.clipPath = clipIn.style.clipPath = clip; edge.setAttribute("d", d); edge.style.opacity = open;
+  glass.style.background = `linear-gradient(rgba(0,0,0,${mix(1, .94, open)}) 0,rgba(6,1,3,${mix(1, .86, open)}) ${h * .32}px,rgba(29,12,15,${mix(1, .8, open)}) ${h}px)`;
+  const got = n => out(prog(b, n, .7));
+  restLock.style.opacity = 1 - prog(b, .95, .2);
+  const arrive = (e, from, n, gone = 99) => { const k = spring(b, from + n * .05, .55, .72); e.style.opacity = clamp(k * 1.4) * (1 - prog(b, gone, .25)); e.style.transform = `translateY(${-8 * (1 - k)}px) scale(${mix(.9, 1, k)})`; };
+  head.style.left = -w / 2 + "px"; head.style.width = w - 26 + "px"; title.style.left = -w / 2 + 26 + "px"; title.style.width = w - 52 + "px";
+  arrive(btns, 1.1, 0); arrive(title, 1.1, 1); arrive(count, LIST, 0); title.lastChild.style.opacity = prog(b, LIST + .1, .4);
+  const free = prog(b, LIST, .3); btns.firstChild.style.display = b >= LIST ? "" : "none"; btns.firstChild.style.opacity = free;
+  btns.lastChild.style.background = b >= LIST ? GOLD : "#ffffff29"; btns.lastChild.style.color = b >= LIST ? "#2A1206" : "";
+  // the PIN
+  const f1 = got(STAGE[0]), won = b >= STAGE[2], f4 = prog(b, STAGE[3], .5), f5 = spring(b, STAGE[4], .4, .62);
+  pinBox.style.transform = `translateY(${mix(102, 141, o2)}px)`; arrive(pinNote, 1.1, 2, STAGE[0] - .1);
+  pinBox.style.opacity = clamp(prog(b, 1.2, .5)) * (1 - prog(b, LIST - .1, .25)); show(pinBox, b < LIST + .3);
+  slots.forEach((s, i) => {
+    const typed = prog(b, TYPED[i], .4), next = b >= (i ? TYPED[i - 1] : 1.5) && b < TYPED[i], fx = (i < 2 ? -1 : 1) * 38.5, fy = (i % 2 ? 1 : -1) * 31.9, g = out(clamp((b - STAGE[0] - i * .05) / .7)), m = both(f4);
+    s.style.transform = `translate(${mix(mix((i - 1.5) * 54, fx, g), 0, m)}px,${mix(mix(0, fy, g), 0, m)}px) scale(${mix(1, .3, m)})`; s.style.opacity = 1 - f4 ** 3;
+    s.style.background = won ? "#4FDB9E29" : "#00000055"; s.style.border = `${next || b >= STAGE[0] ? 1.6 : 1}px solid ${won ? GOOD : next || (b >= STAGE[0]) || (typed > 0 && typed < 1) ? GOLD : "#ffffff3d"}`;
+    s.style.color = won ? GOOD : "#FBF1E2";
+    s.innerHTML = typed > 0 ? `<span style="opacity:${typed};transform:scale(${mix(1.5, 1, out(typed))})">${b > TYPED[i] + .8 ? "•" : [1, 9, 3, 3][i]}</span>` : next ? `<span style="width:2px;height:18px;border-radius:2px;background:${GOLD}"></span>` : "";
+  });
+  const wire = got(STAGE[1]);
+  wires.forEach(e => { const k = +e.dataset.k, v = +e.dataset.v; Object.assign(e.style, { background: won ? GOOD : GOLD, opacity: b < STAGE[1] ? 0 : 1 - f4 ** 2, width: (v ? 2.5 : 33) + "px", height: (v ? 20 : 2.5) + "px",
+    left: (v ? k * 38.5 - 1.25 : -16.5) + "px", top: (v ? -10 : k * 31.9 - 1.25) + "px", transform: v ? `scaleY(${wire})` : `scaleX(${wire})` }); });
+  tile.style.transform = `scale(${mix(.32, 1.25, f5)})`; tile.style.opacity = b >= STAGE[4] ? 1 : 0; tile.querySelector("path").style.strokeDasharray = `${100 * out(prog(b, STAGE[4] + .15, .7))} 200`;
+  tileRing.style.transform = `scale(${mix(1, 2.4, out(prog(b, STAGE[4], 1.2)))})`; tileRing.style.opacity = b >= STAGE[4] ? .8 * (1 - prog(b, STAGE[4], 1)) : 0;
+  // the list
+  show(list, b > LIST); let done = 0;
+  rows.forEach((r, i) => {
+    arrive(r.e, LIST + .15, 2 + i % 6 + (i > 5 ? 1 : 0));
+    const k = spring(b, r.at, .3, .6), p = prog(b, r.at, .3); if (b >= r.at + (r.check ? 0 : .2)) done++;
+    if (r.check) { r.on.style.transform = `scale(${mix(.3, 1, k)})`; r.on.style.opacity = clamp(p * 3); r.mark.style.strokeDasharray = `${100 * out(prog(b, r.at + .08, .45))} 200`; r.mark.style.opacity = p > 0 ? 1 : 0; }
+    else { const n = Math.round(r.goal * p); r.num.textContent = r.goal === 15 ? Math.round(n / 5) * 5 : n; r.st.style.borderColor = p === 1 ? GOLD : "#ffffff1a"; r.st.firstChild.style.opacity = n ? 1 : .4; }
+  });
+  const j = clamp((b - 6.25) / .25, 0, 10.99), n = Math.floor(j), k = out(clamp((j - n) * 1.1)), A = rows[Math.max(0, n - 1)], B = rows[n];
+  Object.assign(bubble.style, { left: mix(A.x, B.x, n ? k : 1) + "px", top: mix(A.y, B.y, n ? k : 1) + "px", width: "268px", height: "42px", opacity: prog(b, 5.9, .3) * (1 - prog(b, 9.3, .4)) });
+  count.querySelector(".arc").style.strokeDasharray = `${done ? 100 * mix(Math.max(0, done - 1), done, done ? out(prog(b, rows[done - 1].at + (rows[done - 1].check ? 0 : .2), .3)) : 0) / 11 : 0} 200`;
+  count.querySelector("span").innerHTML = `${done} <span style="color:#C4AA9C">of 11${done === 11 ? ", all done" : ""}</span>`;
+}
+
+// ================================================================ handwriting
+const s1 = scene("hand", "var(--lead)");
+const note = el(`<div id="note" style="position:absolute;left:130px;top:300px;width:1660px;color:var(--cream);transform-origin:50% 0">${P.note1.replace("<path ", '<path fill="currentColor" ')}</div>`, s1);
+const cap1 = cap(s1, "hand", ["Looking within is itself satsang."], "top:668px;color:var(--sun);font-size:104px", 4.6, 8.05); s1.querySelector(".cap").classList.add("mid");
+const write = (e, k) => { const x = mix(-6, 104, k); e.style.maskImage = `linear-gradient(98deg,#000 ${x - 4}%,transparent ${x}%)`; };
+play("hand", 0, .9, b => {
+  const w = clamp(b / 4.6), wrote = mix(w, 1 - (1 - w) ** 2, .35); write(note, wrote);
+  const k = out(prog(b, 8, .95)), gone = prog(b, 7.62, .4), notch = 265 * Z1 / 2;
+  // close on the first letters, then back just fast enough that nothing written leaves the frame
+  const full = z => (2.05 ** -7 + z ** -7) ** (-1 / 7), z = full(1 / Math.max(.02, wrote)) * mix(1, 1.02, b / 8), small = mix(1, .3, into(gone));
+  note.style.transformOrigin = "0 50%"; note.style.transform = `translate(${830 * (1 - small)}px,${-560 * into(gone) + 70 * (z - 1)}px) scale(${z * small})`; note.style.opacity = 1 - gone ** 3;
+  cap1(b);
+  s1.style.clipPath = b < 8 ? "none" : `inset(0 ${(960 - notch) * k}px ${(1080 - 32 * Z1) * k}px round 0 0 ${36 * k}px ${36 * k}px)`;
+  s1.style.background = tint("#74142A", "#000000", prog(b, 8.05, .55));
+}, s1);
+// the last tick opens into the next field
+const tick = el(`<div style="position:absolute;overflow:hidden;background:${GOLD}"><svg viewBox="0 0 28 28" width="100%" height="100%"><path d="M8 14.500L12.300 18.800L20.200 9.800" fill="none" stroke="#2A1206" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`);
+let tickBox = null;
+play("panel", 0, 0, b => {
+  panelAt(b); show(tick, b >= DIVE); if (b < DIVE) return;
+  if (tickBox) { const k = prog(b, DIVE, 11.97 - DIVE) ** 2.2; place(tick, tickBox, FULL, k, 19); tick.firstChild.style.opacity = 1 - prog(k, .04, .3); }
+}, s2);
+
+// ================================================================ the grid
+const s3 = scene("grid", "var(--paper)"), GK = 1.15;
+const grid = app(s3, `<div class="g">${P.chips.map(c => c.replace(/>[^<]*?(\d+)<\/button>/, ">$1</button>")).join("")}</div>`, { w: 1092, x: 568, y: 152, k: GK, css: ".g{display:grid;grid-template-columns:repeat(21,44px);gap:8px}.chip{width:44px;padding:0}" });
+const chips = [...grid.shadowRoot.querySelectorAll(".chip")], fillAt = chips.map((_, i) => 1 + 4.9 * (i / 272) ** .62);
+const big = el(`<div class="cap" style="left:90px;top:330px;font-size:250px;letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;color:var(--lead)"><span><i>0</i></span></div>`, s3).querySelector("i");
+const cap3 = cap(s3, "grid", ["Vachanamruts,", "each its own square"], "left:96px;top:560px;font-size:76px;line-height:1.02;color:var(--ink)", 1, 7.6);
+s3.querySelectorAll(".cap i")[2].style.fontSize = "54px";
+CUES[CUES.length - 1].text = "273 Vachanamruts, each its own square";
+const cell = el(`<div style="position:absolute"></div>`);
+play("grid", 0, 0, b => {
+  let n = 0;
+  chips.forEach((c, i) => { const p = b - fillAt[i], on = p >= 0; if (on) n++; c.classList.toggle("year", on); c.style.transform = on && p < .6 ? `scale(${1 + .3 * Math.sin(Math.PI * prog(p, 0, .6)) * (1 - p)})` : ""; });
+  if (n === 1 && b < 1) n = 0; big.textContent = n; big.style.transform = `translateY(${mix(130, 0, out(prog(b, .5, 1)))}%)`; cap3(b);
+  if (!grid.first) return;
+  const k = out(prog(b, 0, 1.05)); show(tick, b < 1.05); show(chips[0], b >= 1.05);
+  tick.firstChild.style.opacity = 0;
+  if (b < 1.05) { place(tick, FULL, grid.first, k, 0, 9); tick.style.background = tint(GOLD, "#84192A", prog(b, .55, .45)); tick.style.borderRadius = 9 * k + "px"; }
+  const z = prog(b, 6.8, 1.18); show(cell, b >= 6.8);
+  if (z > 0) { place(cell, grid.second, FULL, z ** 2, 9); cell.style.background = tint("#84192A", "#74142A", z); }
+}, s3);
+
+// ================================================================ a note, then the map
+const s4 = scene("map", "var(--lead)");
+const card = app(s4, P.note, { w: 960, x: 160, y: 70, k: 1.667, css: `.vdetail{margin:0;border:0;background:var(--card);padding:26px;box-shadow:none}textarea{min-height:96px;height:96px;font-size:1.12rem;resize:none}.vdetail>p:last-child{display:none}.row{margin-bottom:8px!important}.terms{min-height:36px}` });
+const area = card.shadowRoot.querySelector("#vSum"), WORDS = area.textContent, terms = [...card.shadowRoot.querySelectorAll(".term")], notes = card.shadowRoot.querySelector("#vNotes"); terms[1].remove(); notes.textContent = "";
+const cap4 = cap(s4, "map", ["Write #vairagya in a note."], "left:160px;top:896px;color:var(--cream)", .5, 3.75);
+const nite = el(`<div class="fill" style="background:var(--night)"></div>`, s4);
+const MK = 1.08, MX = 1030, MY = 470, N = Object.fromEntries(P.map.nodes.map(n => [n.id, n])), HOME = "t:vairagya";
+N["r:r4"].x -= 34; N["r:r4"].y += 26; N["k:k2"].x += 46;
+const deg = {}, near = {}; P.map.links.forEach(l => { for (const [a, b] of [[l.a, l.b], [l.b, l.a]]) { deg[a] = (deg[a] || 0) + 1; (near[a] = near[a] || []).push(b); } });
+const depth = { [HOME]: 0 }; for (const q = [HOME]; q.length;) { const a = q.shift(); near[a].forEach(b => { if (!(b in depth)) { depth[b] = depth[a] + 1; q.push(b); } }); }
+const mapHost = app(nite, `<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="display:block"><g class="cam">${P.map.links.map((l, i) => `<line data-i="${i}" pathLength="100"/>`).join("")}${P.map.nodes.map(n => { const r = n.kind === "root" ? 17 : n.kind === "hub" ? 13 : Math.min(15, 8 + deg[n.id]);
+  return `<g class="dot ${n.kind}" data-n="${n.id}"><circle r="${n.id === HOME ? 16 : r}" class="c"/><text y="${r + 27}" text-anchor="middle">${n.text}</text></g>`; }).join("")}</g></svg>`,
+  { w: 1920, mode: "dark", over: { "--card": "#1C0710", "--lab": "25px" }, css: "line{stroke:#C99A45;stroke-width:2;stroke-opacity:.55}.dot.item{--d:#C4AA9C}.dot .c{stroke-width:4}.dot text{stroke-width:6px}" });
+const cam = mapHost.shadowRoot.querySelector(".cam"), dots = [...mapHost.shadowRoot.querySelectorAll(".dot")], lines = [...mapHost.shadowRoot.querySelectorAll("line")];
+const cap5 = cap(nite, "map", ["Every mention", "joins the map."], "left:96px;top:810px;color:var(--cream)", 4.6, 7.55);
+const seed = el(`<div style="position:absolute"></div>`), root = el(`<div style="position:absolute;border-radius:50%;background:var(--sun)"></div>`);
+const depthAt = d => 3.95 + d * .42;
+play("map", 0, 0, b => {
+  move(card, 0, mix(1100, 0, out(prog(b, -.02, 1.2))) - 60 * into(prog(b, 3.2, .8)));
+  const typed = clamp((b - .7) / 1.9), n = Math.round(WORDS.length * typed); area.textContent = WORDS.slice(0, n) + (b > .6 && b < 3.2 ? "|" : ""); cap4(b);
+  const pop = spring(b, 2.7, .35, .6); terms[0].style.transform = `scale(${pop})`; terms[0].style.opacity = b >= 2.7 && b < 3.25 ? 1 : 0;
+  const k = out(prog(b, 4.15, 2.6)), z = mix(2.3, MK, k), h = N[HOME], sx = mix(960, MX + h.x * MK, k), sy = mix(500, MY + h.y * MK, k); // the camera pulls back from the word
+  cam.setAttribute("transform", `translate(${sx - h.x * z} ${sy - h.y * z}) scale(${z})`);
+  show(nite, b >= 3.6); nite.style.clipPath = b < 4.4 ? `circle(${mix(20, 1300, both(prog(b, 3.5, .95)))}px at 960px 500px)` : "none";
+  show(seed, b >= 3.25 && b < 3.95);
+  if (card.pill && b >= 3.25) { place(seed, card.pill, { x: 960 - 37, y: 500 - 37, w: 74, h: 74 }, out(prog(b, 3.25, .5)), 30, 37); seed.style.borderRadius = "60px"; seed.style.background = tint("#F7E5CC", "#F5C872", prog(b, 3.25, .5)); }
+  dots.forEach(d => { const id = d.dataset.n, q = depth[id] ? spring(b, depthAt(depth[id]) + .22, .4, .6) : b >= 3.94 ? 1 : 0, m = N[id]; d.setAttribute("transform", `translate(${m.x} ${m.y}) scale(${q})`); if (id === HOME) d.lastChild.style.opacity = prog(b, 4, .3); });
+  lines.forEach((e, i) => { let { a, b: c } = P.map.links[i]; if (depth[a] > depth[c]) [a, c] = [c, a]; const q = out(prog(b, depthAt(depth[a] + (depth[a] === depth[c] ? 1 : .55)), .8));
+    e.setAttribute("x1", N[a].x); e.setAttribute("y1", N[a].y); e.setAttribute("x2", mix(N[a].x, N[c].x, q)); e.setAttribute("y2", mix(N[a].y, N[c].y, q)); e.style.opacity = q > 0 ? 1 : 0; });
+  cap5(b);
+  const g = prog(b, 6.95, 1.03); show(root, g > 0);
+  if (g > 0) { const x = sx + (N.me.x - h.x) * z, y = sy + (N.me.y - h.y) * z, r = 18.4 * (1500 / 18.4) ** (g ** 2); Object.assign(root.style, { left: x - r + "px", top: y - r + "px", width: 2 * r + "px", height: 2 * r + "px" }); }
+}, s4);
+
+// ================================================================ Praptino Vichar
+const s5 = scene("vichar", "var(--sun)");
+const vichar = app(s5, P.vichar, { w: 900, x: 180, y: 74, k: 1.733, css: `.vichar{border:0;box-shadow:none;padding:28px}.vichar textarea{min-height:76px;height:76px;resize:none}.termbar{display:none}.thought{font-size:2.35rem;margin:8px 0 14px}.thought span{display:inline-block;white-space:pre}` });
+const thought = vichar.shadowRoot.querySelector(".thought"); thought.innerHTML = thought.textContent.split(" ").map(w => `<span>${w} </span>`).join(""); const words = [...thought.children];
+const doneBtn = vichar.shadowRoot.querySelector("#pDone"), doneSay = doneBtn.querySelector("span");
+const cap6 = cap(s5, "vichar", ["700 questions. One a day."], "left:180px;top:896px;color:var(--deep)", .4, 4.2, true);
+const push = b => both(prog(b, -.45, 1)); // how far the next field has come in
+play("vichar", 0, .6, b => {
+  move(vichar, 0, mix(980, 0, out(prog(b, -.15, 1.1)))); cap6(b);
+  words.forEach((w, i) => { const k = out(prog(b, .45 + i * .11, .8)); w.style.transform = `translateY(${22 * (1 - k)}px)`; w.style.opacity = k; });
+  const on = b >= 2.75; doneBtn.classList.toggle("primary", !on); doneBtn.setAttribute("aria-pressed", on); doneSay.textContent = on ? "Done for the day" : "Mark as done";
+  doneBtn.style.transform = `scale(${1 - .09 * Math.sin(Math.PI * prog(b, 2.6, .35))})`; doneBtn.style.transformOrigin = "0 50%";
+  s5.style.transform = `translateX(${-1920 * push(b - 4)}px)`;
+}, s5);
+
+// ================================================================ Mukhpath
+const s6 = scene("mukhpath", "var(--lead)");
+const mukhItem = new DOMParser().parseFromString(P.mukh, "text/html").querySelector(".item").outerHTML;
+const mukh = app(s6, `<div class="panel">${mukhItem}</div>`, { w: 800, x: 320, y: 84, k: 1.6, css: `.panel{border:0;box-shadow:none;padding:12px 24px}.item{font-size:1.1rem}[data-mem],[data-arch]{display:none}` });
+const say = mukh.shadowRoot.querySelector(".item .muted[style*='.88rem']"), rev = mukh.shadowRoot.querySelector("[data-rev]");
+const GAPS = [1, 3, 7, 14, 30, 60], widths = GAPS.map(Math.sqrt), span = 1560 / widths.reduce((a, b) => a + b); let gx = 180;
+const hops = GAPS.map((g, i) => { const w = widths[i] * span, h = { g, x: gx, w, ry: Math.min(w * .45, 205), at: .5 + i * .5 }; gx += w; return h; });
+const BASE = 655;
+const arcs = el(`<svg class="abs" width="1920" height="1080" fill="none"><path d="M180 ${BASE}H1740" stroke="#FFF6EA55" stroke-width="3"/>${hops.map(h => `<path class="arc" d="M${h.x} ${BASE}A${h.w / 2} ${h.ry} 0 0 1 ${h.x + h.w} ${BASE}" stroke="#E5A13A" stroke-width="5" stroke-linecap="round" pathLength="100"/>`).join("")}${[{ x: 180, w: 0 }, ...hops].map(h => `<circle class="stop" cx="${h.x + h.w}" cy="${BASE}" r="9" fill="#FFF6EA"/>`).join("")}<circle class="ball" r="19" fill="#E5A13A"/></svg>`, s6);
+const arcEls = [...arcs.querySelectorAll(".arc")], ball = arcs.querySelector(".ball"), stops = [...arcs.querySelectorAll(".stop")];
+const nums = hops.map(h => el(`<div class="cap" style="left:${h.x}px;width:${h.w}px;text-align:center;top:${BASE + 34}px;font-size:${h.g < 3 ? 108 : 124}px;color:var(--cream);font-variant-numeric:lining-nums"><span style="padding-right:0"><i>${h.g}${h.g === 60 ? " days" : ""}</i></span></div>`, s6).querySelector("i"));
+const cap7 = cap(s6, "mukhpath", ["Mukhpath reviews, spaced for you."], "left:180px;top:896px;color:var(--sun)", .35, 4.2, true);
+const day = n => { const d = new Date(P.today0 + "T12:00"); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+play("mukhpath", .45, .6, b => {
+  s6.style.transform = `translateX(${1920 * (1 - push(b))}px)`; cap7(b);
+  let n = 0, x = 180, y = BASE, sq = 0;
+  hops.forEach((h, i) => { const p = prog(b, h.at - .42, .42), e = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2, k = p <= 0 ? 0 : mix(p, e, .4), a = Math.PI * (1 - k);
+    arcEls[i].style.strokeDasharray = `${100 * k} 300`; arcEls[i].style.opacity = k > 0 ? 1 : 0; if (p > 0) { x = h.x + h.w / 2 + Math.cos(a) * h.w / 2; y = BASE - Math.sin(a) * h.ry; } if (p >= 1) { n++; sq = 1 - prog(b, h.at, .3); }
+    nums[i].style.transform = `translateY(${mix(130, 0, out(prog(b, h.at - .35, .8)))}%)`; stops[i + 1].style.transform = `scale(${1 + .9 * (p >= 1 ? 1 - out(prog(b, h.at, .6)) : 0)})`; stops[i + 1].style.transformOrigin = `${h.x + h.w}px ${BASE}px`; });
+  ball.setAttribute("cx", x); ball.setAttribute("cy", y);
+  let sum = 0; for (let i = 0; i <= n; i++) sum += GAPS[Math.min(i, 5)];
+  say.textContent = `${n} review${n === 1 ? "" : "s"} · next ${day(sum)}`;
+  rev.style.transform = `scale(${1 - .08 * sq})`;
+}, s6);
+
+// ================================================================ katha and kirtan
+const s7 = scene("katha", "transparent");
+const left = el(`<div class="fill" style="width:960px;background:var(--paper)"></div>`, s7), right = el(`<div class="fill" style="left:960px;width:960px;background:var(--sun)"></div>`, s7);
+const katha = app(left, `<div class="panel">${P.katha}</div>`, { w: 520, x: 96, y: 110, k: 1.477, css: ".panel{box-shadow:none;background:var(--bg);padding:6px 24px 10px}" });
+const kirtan = app(right, `<div class="panel chart">${P.kirtanStats}${P.kirtan}</div>`, { w: 520, x: 96, y: 262, k: 1.477, css: ".panel{border:0;box-shadow:none}.stat{padding:0 0 16px}" });
+const bars = [...kirtan.shadowRoot.querySelectorAll("svg[viewBox='0 0 600 150'] rect")], total = kirtan.shadowRoot.querySelector(".stat .v"), TOTAL = Number(total.textContent.replace(",", ""));
+const cap8 = cap(left, "katha", ["Keep every katha."], "left:96px;top:884px;font-size:104px;color:var(--lead)", .3, 3.4, true), cap9 = cap(right, "katha", ["Count every kirtan."], "left:96px;top:884px;font-size:104px;color:var(--deep)", .5, 3.4, true);
+const kItems = [...katha.shadowRoot.querySelectorAll(".item:first-child .pre,.item:first-child li,.item:first-child .terms,.item+.item")];
+const cols = el(`<div class="fill"></div>`), col = bars.map(() => el(`<div style="position:absolute"></div>`, cols));
+play("katha", .45, 0, b => {
+  const k = push(b); left.style.transform = `translateY(${-1080 * (1 - k)}px)`; right.style.transform = `translateY(${1080 * (1 - k)}px)`; cap8(b); cap9(b);
+  kItems.forEach((e, i) => { const q = out(prog(b, .4 + i * .24, .8)); e.style.opacity = q; e.style.transform = `translateX(${-26 * (1 - q)}px)`; });
+  bars.forEach((r, i) => { r.style.transformBox = "fill-box"; r.style.transformOrigin = "50% 100%"; r.style.transform = `scaleY(${out(prog(b, .55 + i * .08, 1))})`; });
+  total.textContent = Math.round(TOTAL * out(prog(b, .55, 1.9))).toLocaleString("en-US");
+  show(cols, b >= 2.75); bars[0].parentNode.style.opacity = b >= 2.75 ? 0 : 1;
+  if (kirtan.bars && b >= 2.75) col.forEach((c, i) => { const q = both(prog(b, 2.75 + i * .025, .75)), a = kirtan.bars[i], w = 1920 / 12;
+    Object.assign(c.style, { left: mix(a.x, i * w - 1, q) + "px", top: mix(a.y, 0, q) + "px", width: mix(a.w, w + 2, q) + "px", height: mix(a.h, 1080, q) + "px", borderRadius: 5 * (1 - q) + "px", background: tint("#84192A", "#1C0710", prog(b, 2.95 + i * .02, .6)) }); });
+}, s7);
+
+// ================================================================ the year
+const s8 = scene("year", "var(--night)");
+const year = app(s8, P.year, { w: 825, x: 0, y: 0, k: 1, mode: "dark", css: "svg{display:block;width:825px;height:127px;overflow:visible}text{font-family:var(--mono);font-size:10px;fill:var(--muted)}" });
+const yr = [...year.shadowRoot.querySelectorAll("svg[viewBox='0 0 825 127'] rect")].map(e => ({ e, x: +e.getAttribute("x"), y: +e.getAttribute("y"), old: e.getAttribute("stroke") !== "none" })), yt = [...year.shadowRoot.querySelectorAll("svg[viewBox='0 0 825 127'] text")].map(e => ({ e, x: +e.getAttribute("x") }));
+const cap10 = cap(s8, "year", ["Your whole year, day by day."], "left:96px;top:716px;font-size:132px;color:var(--cream)", .5, 3.95);
+play("year", .55, .8, b => {
+  const f = prog(b, -.55, 2.9), head = 30 + 795 * (1 - (1 - f) ** 1.6), k = both(prog(b, 1.1, 1.7)), z = mix(4.9, 2.1, k), x = mix(mix(20, head - 210, clamp((head - 60) / 260)), 1, k);
+  year.style.transform = `translate(${mix(96, 92, k) - x * z}px,${mix(90, 285, k)}px) scale(${z})`;
+  yr.forEach(r => { const p = clamp((head - r.x - (r.y - 22) * .12) / 26 + .4); r.e.style.opacity = p > 0 ? 1 : .0; r.e.style.transformBox = "fill-box"; r.e.style.transformOrigin = "50% 50%"; r.e.style.transform = p < 1 ? `scale(${mix(.2, 1, 1 - (1 - p) ** 3)})` : ""; });
+  s8.style.background = b < -.15 ? "transparent" : "var(--night)"; // the last columns are still closing
+  yt.forEach(t => { t.e.style.opacity = clamp((head - t.x + 20) / 20); }); cap10(b);
+}, s8);
+
+// ================================================================ palettes
+const s9 = scene("themes", "transparent");
+const LOOKS = [["grove", "light"], ["ocean", "dark"], ["iris", "light"], ["t3-chat", "light"], ["kesar", "dark"], ["t3-code", "light"], ["ember", "light"], ["patra", "light"]];
+const layers = LOOKS.map(([id, mode], i) => {
+  const v = P.palettes.find(p => p.id === id)[mode], acc = v[5], on = v[6], e = el(`<div class="fill" style="background:${acc}"></div>`, s9);
+  const box = el(`<div style="position:absolute;left:599px;top:96px;width:1440px;height:1100px;overflow:hidden;border-radius:22px"></div>`, e);
+  const h = app(box, `<div style="background:var(--bg);width:1180px;height:900px;overflow:hidden">${P.today}</div>`, { w: 1180, k: 1.12, pal: id, mode, css: ".side{height:760px!important}.sidefoot{display:none}main{padding-top:30px!important}" });
+  box.style.width = 1180 * 1.12 + "px"; h.style.pointerEvents = "none";
+  const c = el(`<div class="cap" style="left:96px;top:330px;font-size:124px;line-height:.98;color:${on}"><span><i>Eight</i></span><span><i>palettes,</i></span><span><i>light</i></span><span><i>and dark.</i></span></div>`, e);
+  return { e, c, box };
+});
+CUES.push({ text: "Eight palettes, light and dark.", from: START.themes * BEAT, to: (START.themes + 4) * BEAT });
+play("themes", .3, .1, b => {
+  layers.forEach((l, i) => { const k = both(prog(b, -.3 + i * .5, .85)), next = i < 7 && b > -.3 + (i + 1) * .5 + .85, x = mix(-260, 2180, k); show(l.e, k > 0 && !next); l.e.style.clipPath = k < 1 ? `polygon(0 0,${x + 120}px 0,${x - 120}px 100%,0 100%)` : "none"; });
+}, s9);
+
+// ================================================================ it stays on the Mac
+const s10 = scene("mac", "var(--paper)");
+const SCR = { x: 170, y: 226, w: 940, h: 560 }, NOTCH = { w: 130, h: 22 };
+const mac = el(`<div class="abs" style="width:1920px;height:1080px;transform-origin:610px 511px"><div style="position:absolute;left:${SCR.x - 18}px;top:${SCR.y - 18}px;width:${SCR.w + 36}px;height:${SCR.h + 40}px;border-radius:34px 34px 8px 8px;background:#0d0709"></div>
+  <div style="position:absolute;left:${SCR.x}px;top:${SCR.y}px;width:${SCR.w}px;height:${SCR.h}px;border-radius:18px 18px 0 0;overflow:hidden;background:var(--deep)"></div>
+  <div style="position:absolute;left:${SCR.x - 70}px;top:${SCR.y + SCR.h + 20}px;width:${SCR.w + 140}px;height:30px;border-radius:4px 4px 26px 26px;background:#C9BDB6"></div><div style="position:absolute;left:550px;top:${SCR.y + SCR.h + 20}px;width:180px;height:11px;border-radius:0 0 11px 11px;background:#A3958E"></div></div>`, s10);
+const last = layers[7].e;
+const notch = el(`<div style="position:absolute;background:#000;left:${640 - NOTCH.w / 2}px;top:${SCR.y}px;width:${NOTCH.w}px;height:${NOTCH.h}px;border-radius:0 0 9px 9px"></div>`, mac);
+const cap11 = cap(s10, "mac", ["Everything", "stays on", "your Mac."], "left:1272px;top:300px;font-size:124px;line-height:.98;color:var(--lead)", .55, 4.3, true), cap12 = cap(s10, "mac", ["Free, always."], "left:1272px;top:706px;font-size:92px;color:#8F5C0E", 1.15, 4.3, true);
+play("mac", .35, .6, b => {
+  if (last.parentNode !== s10) s10.appendChild(last);
+  const k = both(prog(b, -.35, 1.5)), m = 940 / 1920, z = 1 / mix(1, m, k); show(last, true); last.style.clipPath = "none";
+  // the whole frame turns out to be the Mac's screen
+  last.style.transformOrigin = "0 0"; last.style.transform = `translate(${mix(0, SCR.x, k)}px,${mix(0, SCR.y + 31, k)}px) scale(${mix(1, m, k)})`;
+  const s = mix(1 / m, 1, k); mac.style.transformOrigin = "0 0"; mac.style.transform = `translate(${-SCR.x * (1 / m) * (1 - k)}px,${-(SCR.y + 31) * (1 / m) * (1 - k)}px) scale(${s})`;
+  layers[7].box.style.left = mix(599, 299, both(prog(b, -.2, 1.2))) + "px"; layers[7].c.style.opacity = 1 - prog(b, -.3, .4);
+  cap11(b); cap12(b);
+}, s10);
+
+// ================================================================ end card
+const s11 = scene("end", "var(--lead)");
+const note2 = el(`<div id="note2" style="position:absolute;left:260px;top:150px;width:1400px;color:var(--cream)">${P.note1.replace("<path ", '<path fill="currentColor" ')}</div>`, s11);
+const capN = cap(s11, "end", ["Antardrashti"], "top:500px;font-size:248px;letter-spacing:-.035em;color:var(--sun)", 2.1, 8, true); s11.querySelector(".cap").classList.add("mid");
+const btn = el(`<div id="btn"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Download for Mac</div>`, s11);
+CUES.push({ text: "Download for Mac", from: (START.end + 3) * BEAT, to: (START.end + 8) * BEAT });
+play("end", .45, 9, b => {
+  const k = both(prog(b, -.45, 1.15)), x = 640 - NOTCH.w / 2, y = SCR.y;
+  s11.style.clipPath = k < 1 ? `inset(${y * (1 - k)}px ${(1920 - x - NOTCH.w) * (1 - k)}px ${(1080 - y - NOTCH.h) * (1 - k)}px ${x * (1 - k)}px round ${k < .02 ? 0 : 40 * Math.sin(Math.PI * k)}px)` : "none";
+  s11.style.background = tint("#000000", "#74142A", prog(b, -.4, .55));
+  write(note2, clamp(mix(prog(b, .5, 2.3), out(prog(b, .5, 2.3)), .15))); capN(b);
+  const p = spring(b, 3, .5, .66); btn.style.transform = `translate(-50%,0) scale(${mix(.4, 1, p)})`; btn.style.transformOrigin = "50% 50%"; btn.style.opacity = clamp(p * 2);
+}, s11);
+
+// ---- Stacking: a scene that hands over from above sits over the next one
+const ORDER = [s2, s1, s3, s4, tick, cell, s5, seed, root, s6, s7, cols, s8, s9, s10, s11]; ORDER.forEach((e, i) => { e.style.zIndex = i + 1; });
+root.style.zIndex = 40;
+
+// ---- The whole film is a function of time
+function seek(t) {
+  const beat = t / BEAT; [tick, cell, seed, root, cols].forEach(e => show(e, false));
+  if (beat < START.mac - .35 && last.parentNode !== s9) { s9.appendChild(last); last.style.transform = ""; layers[7].box.style.left = "599px"; layers[7].c.style.opacity = 1; }
+  for (const p of PLAY) { const b = beat - START[p.n], on = b >= -p.early && b < LEN[p.n] + p.late; p.els.forEach(e => { e.style.display = on ? "block" : "none"; }); if (on) p.f(b); }
+}
+const ready = (async () => {
+  await Promise.all([document.fonts.load("500 100px Rasa"), document.fonts.load("700 50px 'Hind Vadodara'")]); await document.fonts.ready;
+  const time = (n, b) => (START[n] + b) * BEAT;
+  seek(time("panel", 10.8)); tickBox = rect(rows[10].e.querySelector(".tk"));
+  seek(time("grid", 6.7)); grid.first = rect(chips[0]); grid.second = rect(chips[1]);
+  seek(time("map", 3.24)); card.pill = rect(terms[0]);
+  seek(time("katha", 2.7)); kirtan.bars = bars.map(rect);
+  seek(0); return { fps: FPS, frames: FRAMES, seconds: DURATION, bpm: BPM, cues: CUES, scenes: SCENES.map(([n]) => [n, START[n] * BEAT, (START[n] + LEN[n]) * BEAT]) };
+})();
+if (new URLSearchParams(location.search).has("play")) ready.then(() => { const t0 = performance.now(); const f = () => { seek((performance.now() - t0) / 1000 % DURATION); requestAnimationFrame(f); }; f(); }); // for looking only
+</script>
+</html>
