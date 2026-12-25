@@ -3,7 +3,7 @@
 # Google Chrome (draws the icon) and Python 3. Works on Apple silicon and Intel Macs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 OUT="$PWD/dist"; WORK="$OUT/work"; APP="$WORK/Antardrashti.app"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 rm -rf "$WORK"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$WORK/icon.iconset"
@@ -14,9 +14,11 @@ draw() { # svg, width, height, scale, png
     --force-device-scale-factor="$4" --window-size="$2,$3" --screenshot="$5" "file://${WORK// /%20}/draw.html" 2>/dev/null
 }
 draw icon.svg 1024 1024 1 "$WORK/icon.png"
+draw icon-small.svg 1024 1024 1 "$WORK/icon-small.png" # one letter, so the smallest sizes stay readable
 for s in 16 32 128 256 512; do
-  sips -z $s $s "$WORK/icon.png" --out "$WORK/icon.iconset/icon_${s}x${s}.png" >/dev/null
-  sips -z $((s*2)) $((s*2)) "$WORK/icon.png" --out "$WORK/icon.iconset/icon_${s}x${s}@2x.png" >/dev/null
+  art="$WORK/icon.png"; [ $s -le 32 ] && art="$WORK/icon-small.png"
+  sips -z $s $s "$art" --out "$WORK/icon.iconset/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s*2)) $((s*2)) "$art" --out "$WORK/icon.iconset/icon_${s}x${s}@2x.png" >/dev/null
 done
 iconutil -c icns "$WORK/icon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
 draw dmg-background.svg 640 400 1 "$WORK/bg.png"
