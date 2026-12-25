@@ -1,8 +1,9 @@
 // Antardrashti for Mac: a window around index.html.
 // The page does all the work. This file keeps its data on disk, saves exports,
-// opens files and links, schedules reminders, shows the quick panel (panel.swift), and asks macOS to confirm the owner for a forgotten PIN.
+// opens files and links, schedules reminders, shows the quick panel (panel.swift), installs updates (update.swift), and asks macOS to confirm the owner for a forgotten PIN.
 import Cocoa
 import LocalAuthentication
+import ServiceManagement
 import UserNotifications
 import WebKit
 
@@ -13,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         ask: { [weak self] script, then in self?.web.evaluateJavaScript(script) { value, _ in then(value) } },
         openApp: { [weak self] in self?.showWindow() })
     var quickOn = false
+    let updater = Updater()
     let page = Bundle.main.url(forResource: "index", withExtension: "html")!
 
     lazy var dataFile: URL = {
@@ -49,6 +51,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.makeFirstResponder(web)
         NSApp.activate(ignoringOtherApps: true)
         loadPage()
+        updater.tell = { [weak self] r in self?.newVersion(r) }
+    }
+
+    /// Shows the message in the app and, once for each version, as a notification if those are allowed.
+    func newVersion(_ r: Release) {
+        quick.model.update = true
+        web.callAsyncJavaScript("updateFound(v)", arguments: ["v": ["version": r.version, "notes": r.notes]], in: nil, in: .page)
+        #if !TESTING
+        guard UserDefaults.standard.string(forKey: "toldAbout") != r.version else { return }
+        notificationState(ask: false) { state in
+            guard state == "on" else { return }
+            UserDefaults.standard.set(r.version, forKey: "toldAbout")
+            let c = self.content(["title": "Antardrashti \(r.version) is ready", "body": "Open the app and choose Update now."])
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "update", content: c, trigger: nil))
+        }
+        #endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { !quickOn }
@@ -147,7 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 center.getPendingNotificationRequests { pending in
                     DispatchQueue.main.async {
                         // Clear the old schedule, but not a test that is about to appear.
-                        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0 != "test" })
+                        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0 != "test" && $0 != "update" })
                         guard state == "on" else { return reply(state, nil) }
                         var failed = false
                         let group = DispatchGroup()
@@ -168,8 +186,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             }
         case "widget":
             quickOn = body["on"] as? Bool ?? false
-            quick.watch(quickOn)
+            quick.watch(quickOn, rest: body["rest"] as? Bool ?? false)
             reply(true, nil)
+        case "updates": // look for new versions now and then; "check" looks right away
+            updater.watch(body["on"] as? Bool ?? false)
+            func answer(_ r: Release?) -> [String: String] { r.map { ["current": Updater.current, "version": $0.version, "notes": $0.notes] } ?? ["current": Updater.current] }
+            guard body["check"] as? Bool == true else { return reply(answer(updater.found), nil) }
+            updater.check { r, problem in
+                self.quick.model.update = r != nil
+                if let p = problem { return reply(nil, p) }
+                reply(answer(r), nil)
+            }
+        case "install":
+            updater.install { problem in reply(problem == nil ? true : nil, problem) }
+        case "restart":
+            reply(true, nil)
+            updater.restart()
+        case "releases":
+            NSWorkspace.shared.open(URL(string: Updater.home + "/latest")!)
+            reply(true, nil)
+        case "login": // whether macOS opens the app when the person signs in; changes only when they press the switch
+            do {
+                if let on = body["set"] as? Bool { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
+                let now = SMAppService.mainApp.status
+                if now == .requiresApproval, body["set"] as? Bool == true { SMAppService.openSystemSettingsLoginItems() }
+                reply(now == .enabled ? "on" : now == .requiresApproval ? "blocked" : "off", nil)
+            } catch { reply(nil, error.localizedDescription) }
         case "icon": // the Dock icon while the app is open; an empty picture goes back to the app's own
             let png = Data(base64Encoded: body["png"] as? String ?? "") ?? Data()
             NSApp.applicationIconImage = png.isEmpty ? nil : NSImage(data: png)

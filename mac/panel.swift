@@ -1,5 +1,5 @@
-// The quick panel: the notch comes alive when the cursor gets close, then opens into
-// today's practices. The page keeps the data; this only shows it and passes on clicks.
+// The quick panel: a small sign of today's progress rests beside the notch. The notch comes
+// alive when the cursor gets close, then opens into today's practices on a sheet of Liquid Glass. The page keeps the data; this only shows it and passes on clicks.
 import Cocoa
 import SwiftUI
 
@@ -14,6 +14,15 @@ enum Motion {
     static let mouse = Animation.interpolatingSpring(mass: 0.3, stiffness: 200, damping: 15)
     static let press = Animation.interpolatingSpring(mass: 0.6, stiffness: 500, damping: 30)
     static let swap = Animation.interpolatingSpring(mass: 0.55, stiffness: 460, damping: 24)
+    // The glass bubble: its front edge runs ahead and its back edge catches up, so it stretches as it travels.
+    static let lead = Animation.spring(response: 0.24, dampingFraction: 0.74)
+    static let trail = Animation.spring(response: 0.42, dampingFraction: 0.68)
+    static let wobble = Animation.spring(response: 0.38, dampingFraction: 0.48)
+    /// Real Liquid Glass, unless the Mac is too old for it or the person asked for less transparency or more contrast.
+    static var glass: Bool {
+        guard #available(macOS 26.0, *) else { return false }
+        return !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency && !NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+    }
     static var calm: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 }
 
@@ -93,10 +102,21 @@ final class QuickModel: ObservableObject {
     @Published var bar: CGFloat = 36
     @Published var room: CGFloat = 480 // the list scrolls when it needs more than this
     @Published var open = false
+    @Published var rest = false // a small version stays beside the notch
+    static let ear: CGFloat = 40
+    static let tab = CGSize(width: 104, height: 22) // the resting version on screens without a notch
     @Published var near: CGFloat = 0 // 0 far away, 1 touching
     @Published var lean: CGFloat = 0
     @Published var bump: CGFloat = 0
     @Published var window: CGFloat = 600
+    @Published var update = false // a newer version is waiting
+    @Published var loose: CGFloat = 0 // 1 while the cursor is just outside the open panel
+    @Published var bubble = CGRect.zero // the glass bubble under the cursor, within the list
+    @Published var bubbleOn = false
+    @Published var slack: CGFloat = 0 // 1 when the bubble is let go or pressed
+    @Published var hot: String?
+    var ahead = CGVector.zero // which way the bubble is travelling
+    private var drop: Timer?
     var up = true // which way a changing number rolls
     var act: (String, Int) -> Void = { _, _ in }
     var openApp: () -> Void = {}
@@ -107,6 +127,50 @@ final class QuickModel: ObservableObject {
     var listHeight: CGFloat { min(CGFloat(perColumn) * Self.row, room) }
     var size: CGSize { // when open
         CGSize(width: columns == 2 ? 580 : 420, height: bar + 44 + (items.isEmpty ? 34 : listHeight) + 18)
+    }
+
+    var listWidth: CGFloat { size.width - 32 }
+
+    /// The bubble follows the cursor from row to row. Slipping off for a moment only loosens it; coming back catches it again.
+    func hover(_ p: CGPoint?) {
+        let wide = (listWidth - 12 * CGFloat(columns - 1)) / CGFloat(columns)
+        var at: Int?
+        if let p = p, p.x >= 0, p.y >= 0 {
+            let c = Int(p.x / (wide + 12)), r = Int(p.y / Self.row), n = c * perColumn + r
+            if c < columns, r < perColumn, p.x - CGFloat(c) * (wide + 12) <= wide, n < items.count { at = n }
+        }
+        guard let n = at else {
+            guard bubbleOn, drop == nil else { return }
+            withAnimation(Motion.calm ? nil : Motion.mouse) { slack = 1 }
+            let t = Timer(timeInterval: 0.26, repeats: false) { [weak self] _ in self?.letGo() }
+            RunLoop.main.add(t, forMode: .common); drop = t
+            return
+        }
+        drop?.invalidate(); drop = nil
+        if slack != 0 { withAnimation(Motion.calm ? nil : Motion.wobble) { slack = 0 } }
+        if hot != items[n].id { withAnimation(Motion.calm ? nil : Motion.lead) { hot = items[n].id } }
+        let to = CGRect(x: CGFloat(n / perColumn) * (wide + 12), y: CGFloat(n % perColumn) * Self.row + 2, width: wide, height: Self.row - 4)
+        if !bubbleOn {
+            var still = Transaction(); still.disablesAnimations = true
+            withTransaction(still) { bubble = to }
+            withAnimation(Motion.calm ? .easeOut(duration: 0.1) : Motion.wobble) { bubbleOn = true }
+        } else if to != bubble {
+            ahead = CGVector(dx: to.minX - bubble.minX, dy: to.minY - bubble.minY)
+            bubble = to
+        }
+    }
+
+    func letGo() {
+        drop?.invalidate(); drop = nil
+        withAnimation(Motion.calm ? .easeOut(duration: 0.1) : Motion.close) { bubbleOn = false; hot = nil; slack = 0 }
+    }
+
+    /// A press squeezes the bubble and lets it spring back.
+    func squeeze() {
+        guard !Motion.calm else { return }
+        withAnimation(Motion.press) { slack = 1.4 }
+        let t = Timer(timeInterval: 0.09, repeats: false) { [weak self] _ in withAnimation(Motion.wobble) { self?.slack = 0 } }
+        RunLoop.main.add(t, forMode: .common)
     }
 
     func color(_ name: String) -> Color { look[name] ?? .gray }
@@ -147,23 +211,43 @@ struct QuickView: View {
 
     var shape: Island {
         let n = m.near, b = m.bump
-        if m.open { return Island(width: m.size.width + 8 * b, height: m.size.height + 6 * b, flare: 26, corner: 54, lean: 0) }
-        if m.notch.height > 0 { return Island(width: m.notch.width + 20 * n, height: m.notch.height + 9 * n, flare: 8 * n, corner: 14 + 6 * n, lean: m.lean) }
-        return Island(width: 130 + 50 * n, height: 13 * n, flare: 5 * n, corner: 9 * n, lean: m.lean)
+        if m.open { return Island(width: m.size.width + 8 * b - 12 * m.loose, height: m.size.height + 6 * b - 7 * m.loose, flare: 26, corner: 54, lean: 0) }
+        let r: CGFloat = m.rest ? 1 : 0
+        if m.notch.height > 0 { return Island(width: m.notch.width + 2 * QuickModel.ear * r + 20 * n, height: m.notch.height + 9 * n, flare: 6 * r + 6 * n, corner: 14 + 6 * n, lean: m.lean) }
+        return Island(width: QuickModel.tab.width + 40 * n, height: QuickModel.tab.height * r + 13 * n, flare: 6 * r + 5 * n, corner: 13 * r + 9 * n, lean: m.lean)
     }
 
     var body: some View {
         // Black where it meets the notch, warming into the palette with a faint lit edge below.
         let end = UnitPoint(x: 0.5, y: m.size.height / max(1, m.window))
         ZStack(alignment: .top) {
-            shape.fill(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.35), .init(color: m.open ? m.color("bg") : .black, location: 1)], startPoint: .top, endPoint: end))
-                .overlay(shape.stroke(LinearGradient(stops: [.init(color: .clear, location: 0.2), .init(color: .white.opacity(m.open ? 0.2 : 0), location: 1)], startPoint: .top, endPoint: end), lineWidth: 1))
-                .shadow(color: .black.opacity(m.open ? 0.5 : 0), radius: 24, y: 10)
+            if Motion.glass, m.open { Sheet(shape: shape).transition(.opacity) }
+            shape.fill(LinearGradient(stops: Motion.glass && m.open
+                    ? [.init(color: .black.opacity(0.9), location: 0), .init(color: .black.opacity(0.56), location: 0.32), .init(color: m.color("bg").opacity(0.54), location: 1)]
+                    : [.init(color: .black, location: 0), .init(color: .black, location: 0.35), .init(color: m.open ? m.color("bg") : .black, location: 1)], startPoint: .top, endPoint: end))
+                .overlay(shape.stroke(LinearGradient(stops: [.init(color: .clear, location: 0.2), .init(color: .white.opacity(m.open ? (Motion.glass ? 0.42 : 0.2) : 0), location: 1)], startPoint: .top, endPoint: end), lineWidth: 1))
+                .shadow(color: .black.opacity(m.open && !Motion.glass ? 0.5 : 0), radius: 24, y: 10)
             content.frame(width: m.size.width, height: m.size.height, alignment: .top).mask(alignment: .top) {
                 shape.frame(width: m.size.width + 60, height: m.size.height + 20)
             }.allowsHitTesting(m.open)
+            resting.opacity(m.rest && !m.open ? 1 : 0).blur(radius: m.open && !Motion.calm ? 4 : 0).offset(x: m.lean, y: 3 * m.near).allowsHitTesting(false).accessibilityHidden(m.open || !m.rest)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .foregroundColor(m.color("ink")).environment(\.colorScheme, .dark)
+    }
+
+    var resting: some View {
+        let bare = m.notch.height == 0
+        return HStack(spacing: 0) {
+            ZStack {
+                if m.total > 0 {
+                    Circle().stroke(Color.white.opacity(0.22), lineWidth: 2.6)
+                    Circle().trim(from: 0, to: CGFloat(m.done) / CGFloat(m.total)).stroke(m.color("accent"), style: StrokeStyle(lineWidth: 2.6, lineCap: .round)).rotationEffect(.degrees(-90))
+                } else { Image(systemName: "lock.fill").font(.system(size: 11, weight: .semibold)).foregroundColor(m.color("accent")) }
+            }.frame(width: 14, height: 14).frame(width: QuickModel.ear)
+            Spacer(minLength: 0)
+            Text(m.total > 0 ? "\(m.done)/\(m.total)" : "").font(.system(size: 11.5, weight: .semibold)).monospacedDigit().foregroundColor(.white).fixedSize().frame(width: QuickModel.ear + (bare ? 8 : 0))
+        }.frame(width: bare ? QuickModel.tab.width : m.notch.width + 2 * QuickModel.ear, height: bare ? QuickModel.tab.height : m.notch.height)
+            .accessibilityElement(children: .ignore).accessibilityLabel(m.total > 0 ? "Antardrashti, \(m.done) of \(m.total) done today" : "Antardrashti")
     }
 
     var content: some View {
@@ -171,7 +255,7 @@ struct QuickView: View {
             HStack(spacing: 8) { // either side of the notch
                 if m.total > 0 {
                     ZStack {
-                        Circle().stroke(m.color("line"), lineWidth: 3)
+                        Circle().stroke(Color.white.opacity(0.24), lineWidth: 3)
                         Circle().trim(from: 0, to: CGFloat(m.done) / CGFloat(m.total))
                             .stroke(m.color("accent"), style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
                     }.frame(width: 17, height: 17).scaleEffect(1 + 0.18 * m.bump)
@@ -181,7 +265,7 @@ struct QuickView: View {
                     }.font(.system(size: 12.5, weight: .semibold)).accessibilityElement(children: .combine)
                 }
                 Spacer(minLength: m.notch.width)
-                Button("Open") { m.openApp() }.buttonStyle(Pill(ink: m.color("on"), fill: m.color("accent"))).accessibilityLabel("Open Antardrashti")
+                Button(m.update ? "Update" : "Open") { m.openApp() }.buttonStyle(Pill(ink: m.color("on"), fill: m.color("accent"))).accessibilityLabel(m.update ? "Open Antardrashti to update it" : "Open Antardrashti")
             }.padding(.horizontal, 26).frame(height: m.bar).modifier(Arrive(on: m.open, order: 0))
 
             HStack(alignment: .firstTextBaseline) {
@@ -202,9 +286,61 @@ struct QuickView: View {
                                 }
                             }.frame(maxWidth: .infinity)
                         }
-                    }.padding(.horizontal, 16)
+                    }.background(alignment: .topLeading) { Bubble(m: m) }
+                        .contentShape(Rectangle())
+                        .onContinuousHover { if case .active(let p) = $0 { m.hover(p) } else { m.hover(nil) } }
+                        .padding(.horizontal, 16)
                 }.frame(height: m.listHeight)
             }
+        }
+    }
+}
+
+/// The panel's own sheet of glass, with a shadow that falls only outside it.
+struct Sheet: View {
+    let shape: Island
+    var body: some View {
+        if #available(macOS 26.0, *) {
+            ZStack {
+                shape.fill(.black).shadow(color: .black.opacity(0.45), radius: 22, y: 10).overlay(shape.fill(.black).blendMode(.destinationOut)).compositingGroup()
+                Color.clear.glassEffect(.regular, in: shape)
+            }
+        }
+    }
+}
+
+struct Side: ViewModifier, Animatable { // a padding that can spring on its own
+    let side: SwiftUI.Edge.Set
+    var size: CGFloat
+    var animatableData: CGFloat { get { size } set { size = newValue } }
+    func body(content: Content) -> some View { content.padding(side, max(0, size)) }
+}
+
+/// A glass bubble that slides under the row the cursor is on. Each edge has its own spring.
+struct Bubble: View {
+    @ObservedObject var m: QuickModel
+
+    var body: some View {
+        let b = m.bubble, calm = Motion.calm, right = m.ahead.dx > 0, down = m.ahead.dy > 0
+        let tall = CGFloat(m.perColumn) * QuickModel.row
+        let lead = calm ? nil : Motion.lead, trail = calm ? nil : Motion.trail
+        glass.scaleEffect(x: m.bubbleOn || calm ? 1 - 0.025 * m.slack : 0.9, y: m.bubbleOn || calm ? 1 - 0.09 * m.slack : 0.7).opacity(m.bubbleOn ? 1 : 0)
+            .modifier(Side(side: .leading, size: b.minX)).animation(right ? trail : lead, value: b.minX)
+            .modifier(Side(side: .trailing, size: m.listWidth - b.maxX)).animation(right ? lead : trail, value: b.maxX)
+            .modifier(Side(side: .top, size: b.minY)).animation(down ? trail : lead, value: b.minY)
+            .modifier(Side(side: .bottom, size: tall - b.maxY)).animation(down ? lead : trail, value: b.maxY)
+            .frame(width: m.listWidth, height: tall)
+            .allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    @ViewBuilder var glass: some View {
+        let s = RoundedRectangle(cornerRadius: 17, style: .continuous)
+        if #available(macOS 26.0, *), Motion.glass {
+            Color.clear.glassEffect(.clear, in: s)
+                .overlay(s.fill(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.04), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom)))
+                .overlay(s.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.75), location: 0), .init(color: .white.opacity(0.14), location: 0.4), .init(color: .white.opacity(0.1), location: 0.65), .init(color: .white.opacity(0.5), location: 1)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
+        } else {
+            s.fill(.white.opacity(0.09)).overlay(s.strokeBorder(.white.opacity(0.14), lineWidth: 1))
         }
     }
 }
@@ -212,14 +348,13 @@ struct QuickView: View {
 struct Row: View {
     @ObservedObject var m: QuickModel
     let i: QuickItem
-    @State private var over = false
 
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(i.name).font(.system(size: 13.5, weight: .medium)).lineLimit(1).truncationMode(.tail)
-                if !i.goal.isEmpty { Text(i.goal).font(.system(size: 11)).foregroundColor(m.color("muted")).lineLimit(1) }
-            }
+                if !i.goal.isEmpty { Text(i.goal).font(.system(size: 11)).foregroundColor(m.color(m.hot == i.id ? "ink" : "muted")).lineLimit(1) }
+            }.offset(x: m.hot == i.id && !Motion.calm ? 3 : 0)
             Spacer(minLength: 4)
             if i.check {
                 Tick(on: i.done, accent: m.color("accent"), ink: m.color("on"), edge: m.color("muted"))
@@ -232,10 +367,8 @@ struct Row: View {
                     .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(i.done ? m.color("accent") : .white.opacity(0.1), lineWidth: 1.3))
             }
         }.padding(.horizontal, 10).frame(height: QuickModel.row - 4)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(over ? 0.06 : 0)))
             .contentShape(Rectangle())
             .onTapGesture { if i.check { m.act(i.id, 0) } }
-            .onHover { h in withAnimation(.easeOut(duration: 0.14)) { over = h } }
             .help(i.name).padding(.vertical, 2)
             .modifier(CheckLabel(i: i) { m.act(i.id, 0) })
     }
@@ -312,11 +445,17 @@ final class QuickPanel {
     private var timer: Timer?
     private var fast = false
     private var awake: NSObjectProtocol?
+    private var monitors: [Any] = []
+    private var asked = Date.distantPast
     private var since: Date? // when the cursor came onto the notch, or left the open panel
     private var hide: Timer?
     private var screen: NSScreen?
     private var opening = false
+    private var ready = false // the page has sent today's practices, so opening needn't wait for it
+    private var slipped = Date.distantPast // when it closed because the cursor left
     private(set) var isOpen = false
+
+    private static let everywhere: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
 
     init(ask: @escaping (String, @escaping (Any?) -> Void) -> Void, openApp: @escaping () -> Void) {
         self.ask = ask
@@ -333,23 +472,56 @@ final class QuickPanel {
         panel.isExcludedFromWindowsMenu = true
         panel.ignoresMouseEvents = true // until it's open and the cursor is on it, clicks reach whatever is behind
         panel.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        panel.collectionBehavior = Self.everywhere
         panel.setAccessibilityLabel("Antardrashti quick panel")
         model.act = { [weak self] id, step in self?.act(id, step) }
         model.openApp = { [weak self] in self?.close(); openApp() }
     }
 
     /// Checks where the cursor is, more often once it's close. This needs no permission, unlike watching other apps' input.
-    func watch(_ on: Bool) {
+    func watch(_ on: Bool, rest: Bool = false) {
         #if TESTING
         if acting { return }
         #endif
+        defer { settle(on && rest) }
         guard on != (timer != nil) else { return }
+        monitors.forEach(NSEvent.removeMonitor); monitors = []
         timer?.invalidate(); timer = nil
         if let a = awake { ProcessInfo.processInfo.endActivity(a); awake = nil }
         guard on else { close(); return approach(0, 0) }
-        awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Quick panel")
+        awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical], reason: "Quick panel")
+        // Movement wakes it at once; the timer covers the times macOS doesn't report any.
+        let look = { [weak self] in if self?.fast == false { self?.tick(NSEvent.mouseLocation, pressed: NSEvent.pressedMouseButtons != 0) } }
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: { _ in look() }) { monitors.append(m) }
+        if let m = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved, handler: { look(); return $0 }) { monitors.append(m) }
+        if screens == nil {
+            screens = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+                guard let self = self else { return }
+                self.close(); self.screen = nil; self.panel.orderOut(nil); self.settle(self.model.rest)
+            }
+        }
         pace(false)
+    }
+
+    private var screens: Any?
+
+    /// Shows or puts away the small resting version, with today's numbers.
+    private func settle(_ rest: Bool) {
+        if rest {
+            if !panel.isVisible, let s = screen ?? NSScreen.screens.first(where: { Self.notch($0) != nil }) ?? NSScreen.main { place(on: s) }
+        }
+        if timer != nil { refresh() }
+        if rest != model.rest { withAnimation(Motion.calm ? nil : Motion.shell) { model.rest = rest } }
+        if !rest, !isOpen, model.near == 0 { hideSoon() }
+    }
+
+    private func refresh() {
+        asked = Date()
+        ask("widgetData()") { [weak self] value in
+            guard let self = self, let d = value as? [String: Any] else { return }
+            self.ready = d["on"] as? Bool == true
+            withAnimation(Motion.calm ? nil : Motion.swap) { self.model.read(value) }
+        }
     }
 
     private func pace(_ quick: Bool) {
@@ -380,16 +552,22 @@ final class QuickPanel {
     func tick(_ p: NSPoint, pressed: Bool) {
         if isOpen {
             panel.ignoresMouseEvents = !body.contains(p)
+            // Slipping just off the edge loosens the panel; coming back catches it with a wobble.
+            let loose: CGFloat = pressed || body.contains(p) ? 0 : 1
+            if loose != model.loose { withAnimation(Motion.calm ? nil : loose == 1 ? Motion.mouse : Motion.wobble) { model.loose = loose } }
             if pressed || body.insetBy(dx: -16, dy: -16).contains(p) { since = nil; return }
             if since == nil { since = Date() }
-            if Date().timeIntervalSince(since!) > 0.28 { close() }
+            if Date().timeIntervalSince(since!) > 0.4 { close(); slipped = Date() }
             return
         }
+        if closing, !pressed, let s = screen, body.contains(p) { place(on: s); return open() } // back before it finished closing
         guard !pressed, let s = NSScreen.screens.first(where: { $0.frame.insetBy(dx: 0, dy: -2).contains(p) }) else { since = nil; return approach(0, 0) }
-        let z = Self.zone(s), reach: CGFloat = Self.notch(s) == nil ? 28 : 64
+        if Date().timeIntervalSince(asked) > 60 { refresh() } // midnight comes round
+        var z = Self.zone(s); let reach: CGFloat = Self.notch(s) == nil ? 28 : 64
+        if model.rest { z = Self.notch(s) == nil ? NSRect(x: s.frame.midX - 52, y: s.frame.maxY - 22, width: 104, height: 24) : z.insetBy(dx: -QuickModel.ear, dy: 0) }
         let d = hypot(max(z.minX - p.x, 0, p.x - z.maxX), max(z.minY - p.y, 0))
         guard d < reach else { since = nil; return approach(0, 0) }
-        if screen != s || !panel.isVisible { place(on: s) }
+        if screen != s || !panel.isVisible || !panel.isOnActiveSpace { place(on: s) }
         let n = 1 - d / reach
         approach(n * n * (3 - 2 * n), max(-1, min(1, (p.x - z.midX) / (z.width / 2 + reach))) * 5 * n)
         if d == 0 { // a short pause, so passing by doesn't open it
@@ -398,9 +576,11 @@ final class QuickPanel {
         } else { since = nil }
     }
 
+    private var closing: Bool { Date().timeIntervalSince(slipped) < 0.45 }
+
     /// The notch swells and leans toward a cursor that's getting close.
     private func approach(_ near: CGFloat, _ lean: CGFloat) {
-        if timer != nil, fast != (near > 0) { pace(near > 0) }
+        if timer != nil, fast != (near > 0 || closing) { pace(near > 0 || closing) }
         guard near != model.near || lean != model.lean else { return }
         if Motion.calm { return }
         withAnimation(near == 0 ? Motion.close : Motion.mouse) { model.near = near; model.lean = lean }
@@ -418,26 +598,35 @@ final class QuickPanel {
         model.window = h
         panel.setFrame(NSRect(x: s.frame.midX - w / 2, y: s.frame.maxY - h, width: w, height: h), display: true)
         panel.alphaValue = 1
+        panel.collectionBehavior = Self.everywhere
         panel.orderFrontRegardless()
     }
 
     func open() {
         guard !isOpen, !opening else { return }
-        opening = true; since = nil
+        since = nil; slipped = .distantPast
+        if ready { show(); refresh(); return }
+        opening = true
         ask("widgetData()") { [weak self] value in
             guard let self = self, self.opening else { return }
             self.opening = false
             guard let d = value as? [String: Any], d["on"] as? Bool == true else { return }
-            self.hide?.invalidate()
+            self.ready = true
             self.model.read(value)
-            if !self.panel.isVisible, let s = self.screen ?? NSScreen.main { self.place(on: s) }
-            self.isOpen = true
-            if self.timer != nil { self.pace(true) }
-            withAnimation(Motion.calm ? .easeOut(duration: 0.12) : Motion.shell) { self.model.open = true; self.model.near = 0; self.model.lean = 0 }
+            self.show()
         }
     }
 
+    private func show() {
+        hide?.invalidate()
+        if !panel.isVisible, let s = screen ?? NSScreen.main { place(on: s) }
+        isOpen = true
+        if timer != nil { pace(true) }
+        withAnimation(Motion.calm ? .easeOut(duration: 0.12) : Motion.shell) { model.open = true; model.near = 0; model.lean = 0; model.loose = 0 }
+    }
+
     private func act(_ id: String, _ step: Int) {
+        model.squeeze()
         guard let key = try? JSONEncoder().encode(id) else { return }
         ask("widgetAct(\(String(decoding: key, as: UTF8.self)),\(step))") { [weak self] value in
             guard let self = self else { return }
@@ -459,14 +648,19 @@ final class QuickPanel {
         guard isOpen else { return }
         isOpen = false; since = nil
         panel.ignoresMouseEvents = true
-        withAnimation(Motion.calm ? .easeOut(duration: 0.1) : Motion.close) { model.open = false; model.bump = 0 }
+        withAnimation(Motion.calm ? .easeOut(duration: 0.1) : Motion.close) { model.open = false; model.bump = 0; model.loose = 0 }
+        model.letGo()
         if timer != nil { pace(false) }
         hideSoon()
     }
 
     private func hideSoon() {
         hide?.invalidate()
-        let t = Timer(timeInterval: 0.6, repeats: false) { [weak self] _ in if let s = self, !s.isOpen, s.model.near == 0 { s.panel.orderOut(nil) } }
+        let t = Timer(timeInterval: 0.6, repeats: false) { [weak self] _ in 
+            guard let s = self, !s.isOpen, s.model.near == 0 else { return }
+            // The resting version stays out of full-screen apps; coming close there still brings the panel.
+            if s.model.rest { s.panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenNone, .stationary, .ignoresCycle] } else { s.panel.orderOut(nil) }
+        }
         RunLoop.main.add(t, forMode: .common)
         hide = t
     }
@@ -476,23 +670,47 @@ final class QuickPanel {
     /// Acts out a visit by the cursor, without moving the real one. Prints what happened and saves frames of the motion.
     func testPicture(to url: URL) {
         guard let s = NSScreen.main else { return }
-        watch(false); acting = true
-        let start = Date(); var shots = 0
+        var shots = 0, running: [Process] = []
         func wait(_ t: Double) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
         func shot(_ name: String) {
-            guard let r = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
-            host.cacheDisplay(in: host.bounds, to: r); shots += 1
-            try? r.representation(using: .png, properties: [:])?.write(to: url.deletingLastPathComponent().appendingPathComponent(name))
+            // Glass shows only on the real screen, so photograph just this strip of it, over a stand-in for other apps.
+            let c = Process(), f = panel.frame; shots += 1
+            c.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            c.arguments = ["-x", "-R\(Int(f.minX - s.frame.minX)),0,\(Int(f.width)),\(Int(f.height))", url.deletingLastPathComponent().appendingPathComponent(name).path]
+            try? c.run(); running.append(c)
         }
+        let back = NSWindow(contentRect: NSRect(x: s.frame.midX - 380, y: s.frame.maxY - 620, width: 760, height: 620), styleMask: .borderless, backing: .buffered, defer: false)
+        back.isReleasedWhenClosed = false; back.collectionBehavior = Self.everywhere; back.level = NSWindow.Level(rawValue: panel.level.rawValue - 1)
+        let pale = ProcessInfo.processInfo.environment["SATSANG_TEST_PALE"] != nil
+        back.contentView = NSHostingView(rootView: VStack(spacing: 0) { ForEach(0..<16, id: \.self) { i in
+            Text(String(repeating: "Words in another app  ", count: 6)).font(.system(size: 13)).foregroundColor(pale || i % 3 == 0 ? .black : .white).lineLimit(1).fixedSize().frame(width: 760, height: 39).clipped()
+                .background(pale || i % 3 == 0 ? Color.white : i % 3 == 1 ? Color(red: 0.85, green: 0.5, blue: 0.2) : Color(red: 0.2, green: 0.4, blue: 0.7))
+        } })
+        back.orderFrontRegardless()
+        let film = Process(); film.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        film.arguments = ["-x", "-v", "-V", "16", "-R\(Int(s.frame.width / 2) - 350),0,700,440", url.deletingLastPathComponent().appendingPathComponent("film.mov").path]
+        if ProcessInfo.processInfo.environment["SATSANG_TEST_FILM"] != nil { try? film.run(); running.append(film) }
+        let began = Date(); func mark(_ n: String) { print("@", n, String(format: "%.2f", Date().timeIntervalSince(began))) }
+        defer { running.forEach { $0.waitUntilExit() }; back.orderOut(nil) }
+        wait(1.2); print("resting shown:", model.rest && panel.isVisible, "count:", model.done, "/", model.total); shot("rest.png")
+        watch(false); acting = true; wait(0.8)
         let z = Self.zone(s), on = NSPoint(x: z.midX, y: z.midY), away = NSPoint(x: s.frame.minX + 40, y: s.frame.minY + 200)
         func hold(_ p: NSPoint, _ t: Double, pressed: Bool = false) { let e = Date().addingTimeInterval(t); while Date() < e { tick(p, pressed: pressed); wait(0.016) } }
+        let start = Date()
         hold(NSPoint(x: z.midX - 40, y: z.minY - 30), 0.4); print("getting close swells:", model.near > 0.2, "leans:", model.lean < 0, "opens:", isOpen, "blocks clicks:", !panel.ignoresMouseEvents); shot("f0.png")
         hold(on, 0.05); hold(away, 0.1); print("passing by opens:", isOpen)
         hold(on, 0.3, pressed: true); print("dragging opens:", isOpen)
         hold(away, 0.8); print("far away hides:", !panel.isVisible)
         while !isOpen, Date().timeIntervalSince(start) < 8 { hold(on, 0.02) }
         for (n, t) in [0.05, 0.07, 0.09, 0.13].enumerated() { hold(on, t); shot("f\(n + 1).png") }
-        hold(on, 1); shot("panel.png")
+        mark("opened"); hold(on, 1)
+        func row(_ n: Int, _ t: Double) { model.hover(CGPoint(x: 80, y: QuickModel.row * (CGFloat(n) + 0.5))); hold(on, t) }
+        row(0, 0.6); shot("panel.png"); wait(0.3)
+        mark("0 to 3"); row(3, 0.7); mark("3 to 1"); row(1, 0.7); mark("1 to 7"); model.hover(CGPoint(x: 400, y: 60)); hold(on, 0.7); mark("7 to 2"); row(2, 0.7)
+        let kept = model.bubble; model.hover(nil); hold(on, 0.12); print("slipping off keeps the bubble:", model.bubbleOn, "loose:", model.slack == 1); row(2, 0.1); print("caught again:", model.bubbleOn && model.bubble == kept && model.slack == 0)
+        mark("let go"); model.hover(nil); hold(on, 0.4); print("staying off drops it:", !model.bubbleOn); row(1, 0.3)
+        let edge = NSPoint(x: body.midX, y: body.minY - 8); hold(edge, 0.7); print("just outside loosens:", model.loose == 1, "still open:", isOpen); hold(on, 0.3); print("back in:", model.loose == 0)
+        hold(away, 0.5); let shut = !isOpen; hold(NSPoint(x: body.midX, y: body.midY), 0.3); print("closed:", shut, "coming straight back reopens:", isOpen); hold(on, 0.5)
         print("hovering opens:", isOpen, "island:", body, "within panel:", panel.frame.contains(body.insetBy(dx: 0, dy: 2).offsetBy(dx: 0, dy: -2)), "takes clicks:", !panel.ignoresMouseEvents)
         if let c = model.items.first(where: { $0.check }), let n = model.items.first(where: { !$0.check }) {
             let was = model.done

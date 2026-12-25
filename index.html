@@ -198,6 +198,10 @@ table.t td.num{font-family:var(--mono);text-align:right}
 /* toast */
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;z-index:var(--z-toast);background:var(--ink);color:var(--card);padding:12px 16px;border-radius:var(--r2);box-shadow:0 10px 30px -8px rgb(0 0 0/.4);display:flex;gap:14px;align-items:center;transition:opacity .2s ease-out,transform .2s ease-out;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
 #toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#upd{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:var(--z-toast);width:min(380px,calc(100vw - 40px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r2);padding:16px 18px;box-shadow:0 14px 40px -12px rgb(0 0 0/.45);display:grid;gap:10px;animation:updin .5s var(--spring)}
+#upd[hidden]{display:none}#upd p{margin:0;font-size:.95rem}#upd .n{max-height:7.5em;overflow:auto}
+@keyframes updin{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){#upd{animation:none}}
 #toast button{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:700;cursor:pointer;min-height:36px}
 
 /* lock + onboarding */
@@ -423,6 +427,7 @@ table.t td.num,table.t th:last-child{white-space:nowrap;width:1%}
 </head>
 <body>
 <div id="app"></div>
+<section id="upd" aria-label="App update" hidden><b id="updT" role="status"></b><p class="n muted" id="updN"></p><div class="row"><button class="btn primary sm" id="updGo">Update now</button><button class="btn ghost sm" id="updNo">Later</button></div></section>
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
 <dialog id="termBox" class="panel" aria-label="Meaning"></dialog>
 <div id="recap" role="dialog" aria-modal="true" aria-label="Year recap"></div>
@@ -1601,7 +1606,32 @@ function widgetAct(id,step){ // step 0 ticks or unticks
     if((tab==="today"||tab==="insights")&&!typing&&!newCode&&!document.getElementById("recap").classList.contains("on")){ const y=scrollY; render(); window.scrollTo(0,y); if(note){ const t=document.getElementById("note"); t.focus({preventScroll:true}); t.setSelectionRange(...note); } } }
   return widgetData();
 }
-const syncWidget = ()=>{ if(APP) APP("widget",{on:!!S.profile&&S.settings.widget!==false}).catch(()=>{}); };
+const syncWidget = ()=>{ if(APP) APP("widget",{on:!!S.profile&&S.settings.widget!==false,rest:S.settings.widgetRest!==false}).catch(()=>{}); };
+
+/* ---------- new versions (Mac app) ---------- */
+let update=null, updating=false, updVer="", updMsg="";
+function updateFound(v){ update=v; showUpdate(); if(tab==="settings"&&!document.activeElement?.matches("input,textarea,select")) render(); }
+function showUpdate(){
+  const $=id=>document.getElementById(id), box=$("upd"); if(!update||(S.settings.updateLater===update.version&&!updating)){ box.hidden=true; return; }
+  $("updT").textContent=`Antardrashti ${update.version} is ready`; $("updN").textContent=update.notes||"A new version of the app is available."; box.hidden=false;
+  $("updNo").onclick=()=>{ S.settings.updateLater=update.version; save(); box.hidden=true; toast("You can update any time from Settings."); };
+  $("updGo").onclick=installUpdate;
+}
+async function installUpdate(){
+  if(!update||updating) return; updating=true; showUpdate();
+  const $=id=>document.getElementById(id), go=$("updGo"), no=$("updNo"), was=S.settings.updateLater; go.disabled=true; no.hidden=true; go.textContent="Updating\u2026"; $("updN").textContent="Downloading and checking it. The app will reopen by itself. Your records stay as they are.";
+  try{ await APP("install"); save(); await APP("save",{json:JSON.stringify(S).replace(/\\(?:(ud[89a-f][0-9a-f]{2})|[^])/g,(m,half)=>half?"\ufffd":m)}); await APP("restart"); }
+  catch(e){ updating=false; S.settings.updateLater=was; go.disabled=false; go.textContent="Try again"; no.hidden=false; $("updN").textContent=String(e?.message||e); if(!$("updSite")){ const b=document.createElement("button"); b.id="updSite"; b.className="btn sm"; b.textContent="Download it myself"; b.onclick=()=>APP("releases"); go.after(b); } }
+}
+const updatesHTML=()=>APP?`<div class="panel stack"><h2>Updates</h2><p style="margin:8px 0 0">${update?`Version ${esc(update.version)} is ready. You have ${esc(updVer)}.`:`You have version ${esc(updVer||"\u2026")}. ${esc(updMsg)}`}</p>
+    <p class="muted" style="margin:0">The app asks GitHub a few times a day whether there's a new version, and tells you. Nothing about you or your records is sent. An update keeps all your records.</p>
+    <div class="row">${update?`<button class="btn primary sm" id="updNow">Update now</button>`:`<button class="btn sm" id="updChk">Check now</button>`}<button class="btn ghost sm" id="updOn" aria-pressed="${S.settings.updates!==false}">${S.settings.updates!==false?"Stop checking":"Check for updates automatically"}</button></div></div>`:"";
+function bindUpdates(){
+  const on=(id,f)=>{const b=document.getElementById(id); if(b) b.onclick=f;};
+  on("updNow",installUpdate); on("updOn",()=>{S.settings.updates=S.settings.updates===false;save();render();refocus("#updOn");});
+  on("updChk",async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Checking\u2026"; try{ const r=await APP("updates",{on:S.settings.updates!==false,check:true}); if(r.version){ S.settings.updateLater=null; update=r; showUpdate(); } else { update=null; updMsg="That's the newest one."; } }catch(x){ updMsg=String(x?.message||x); } if(tab==="settings"){ render(); refocus(update?"#updNow":"#updChk"); } });
+}
+let updSent; const syncUpdates=()=>{ const on=!!S.profile&&S.settings.updates!==false; if(APP&&on!==updSent){ updSent=on; APP("updates",{on}).then(r=>{ updVer=r.current; if(r.version) updateFound(r); else if(tab==="settings") render(); },()=>{}); } };
 
 /* ---------- toast ---------- */
 let toastT;
@@ -1730,7 +1760,7 @@ function draw(){
   if(cur.offsetLeft<nav.scrollLeft||cur.offsetLeft+cur.offsetWidth>nav.scrollLeft+nav.clientWidth) nav.scrollLeft=cur.offsetLeft-24;
   app.querySelectorAll(".chart .wide").forEach(w=>w.scrollLeft=w.dataset.end?w.scrollWidth:w.scrollWidth*(new Date().getMonth()+1.3)/12-w.clientWidth); // narrow windows open on the current month
   ({today:bindToday,insights:()=>{},vanchan:bindVanchan,katha:bindKatha,map:bindMap,prapti:bindPrapti,mukhpath:bindMukh,kirtan:bindKirtan,settings:bindSettings})[tab]();
-  fillDrafts(); syncIcon(); syncWidget();
+  fillDrafts(); syncIcon(); syncWidget(); syncUpdates();
 }
 
 /* ---------- onboarding / lock ---------- */
@@ -2682,9 +2712,10 @@ function settingsHTML(){
   <div class="panel stack"><div><h2>Names</h2><p class="muted" style="margin:8px 0 0">Call things what you call them. You can also click the pencil beside any name in the app. Clear a box to get the original back.</p></div>
     <div class="names" id="names">${Object.keys(NAMES).map(k=>`<div><label class="f" for="nm-${k}">${NAME_HINTS[k]}</label><input type="text" id="nm-${k}" data-n="${k}" maxlength="40" value="${esc(nm(k))}" placeholder="${esc(NAMES[k])}"></div>`).join("")}</div>
     ${Object.keys(S.names).length?`<button class="btn ghost sm" id="nmReset">Reset all names</button>`:""}</div>
-  ${APP?`<div class="panel stack"><h2>Quick panel</h2><p style="margin:8px 0 0">Move your cursor to the top middle of the screen, over the notch if your Mac has one, and today's ${esc(nm("routine").toLowerCase())} drops down. Tick things off, then move away and it hides.</p>
-    <p class="muted" style="margin:0">While this is on, closing the window keeps the app running so the panel stays ready. To stop it completely, choose Quit.</p>
-    <div><button class="btn sm" id="widgetOn" aria-pressed="${S.settings.widget!==false}">${S.settings.widget!==false?"Turn off":"Turn on"}</button></div></div>`:""}
+  ${APP?`<div class="panel stack"><h2>Quick panel</h2><p style="margin:8px 0 0">Your progress sits beside the notch, or at the top middle of the screen if your Mac doesn't have one. Move your cursor there and today's ${esc(nm("routine").toLowerCase())} opens. Tick things off, then move away and it closes.</p>
+    <p class="muted" style="margin:0">While this is on, closing the window keeps the app running so the panel stays ready. It needs the app running, so let it open at login to have it after a restart. To stop it completely, choose Quit.</p>
+    <div><button class="btn sm" id="widgetOn" aria-pressed="${S.settings.widget!==false}">${S.settings.widget!==false?"Turn off":"Turn on"}</button>${S.settings.widget!==false?` <button class="btn sm" id="widgetRest" aria-pressed="${S.settings.widgetRest!==false}">${S.settings.widgetRest!==false?"Show only when I point at it":"Always show the small version"}</button>`:""} <button class="btn sm" id="loginOn" hidden></button></div><p id="loginState" class="muted" role="status" style="margin:0" hidden></p></div>`:""}
+  ${updatesHTML()}
   ${remindersHTML()}
   <div class="grid2">
     <div class="panel stack"><h2>${esc(nm("routine"))}</h2>
@@ -2717,7 +2748,10 @@ function settingsHTML(){
     </div></div></div>`;
 }
 function bindSettings(){
-  bindReminders(); bindStorage(); const wb=document.getElementById("widgetOn"); if(wb) wb.onclick=()=>{S.settings.widget=S.settings.widget===false;save();render();refocus("#widgetOn");};
+  bindReminders(); bindStorage(); bindUpdates(); const wb=document.getElementById("widgetOn"); if(wb) wb.onclick=()=>{S.settings.widget=S.settings.widget===false;save();render();refocus("#widgetOn");};
+  const wr=document.getElementById("widgetRest"); if(wr) wr.onclick=()=>{S.settings.widgetRest=S.settings.widgetRest===false;save();render();refocus("#widgetRest");};
+  const lb=document.getElementById("loginOn"); if(lb){ const show=s=>{ const p=document.getElementById("loginState"); lb.hidden=false; lb.dataset.on=s==="on"; lb.textContent=s==="on"?"Don't open at login":"Open at login"; p.hidden=s!=="blocked"; p.textContent="macOS is blocking this. Allow Antardrashti in System Settings, General, Login Items."; };
+    APP("login").then(show,()=>{}); lb.onclick=()=>APP("login",{set:lb.dataset.on!=="true"}).then(show,()=>toast("macOS didn't allow that change.")); }
   const $=id=>document.getElementById(id);
   document.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{S.settings.font=b.dataset.font;save();applyTheme();render();refocus(`[data-font="${S.settings.font}"]`);});
   document.querySelectorAll("[data-pal]").forEach(b=>b.onclick=()=>{S.settings.palette=b.dataset.pal;save();applyTheme();render();refocus(`[data-pal="${S.settings.palette}"]`);});
