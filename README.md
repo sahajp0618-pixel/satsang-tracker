@@ -13,7 +13,7 @@ An offline tracker for a BAPS satsangi's daily ahnik. It's one HTML file that ru
 - **Mukhpath:** a memorization list with spaced reviews (1, 3, 7, 14, 30, 60 days). Pick from a list of scriptures or add your own; the same list is used for daily reading.
 - **Kirtan:** minutes logged by hand plus an import of Spotify's "Download your data" listening history, filtered by keywords.
 - **Year-end recap:** an animated tap-through story of the year, with last year beside it, saved as an image. It appears from December 15 through January 1.
-- **Quick panel (Mac app):** your progress sits beside the notch. Bring the cursor close and it opens into today's practices on Liquid Glass (macOS 26 or later), with a glass bubble that follows the cursor. On screens without a notch, use the top middle of the screen.
+- **Quick panel (Mac app):** your progress sits beside the notch. Bring the cursor close and it opens into today's practices on Liquid Glass (macOS 26 or later), with a glass bubble that follows the cursor. If you use a PIN, **Lock** in the panel locks the app again. On screens without a notch, use the top middle of the screen.
 - **Updates (Mac app):** when a new version is released, the app says so and can update itself. It checks the download against the published checksum, and your records stay where they are.
 - **Storage:** Settings shows how little space your records take. Daily records older than last year can be cleared; yearly totals and your notes stay.
 - **Your words, your look:** click the pencil beside any name to rename it. Eight palettes, each in light and dark: maroon and gold (the default, taken from the handwritten note), burnt orange, forest green, ocean blue, purple, pink, royal blue and saffron. Eight font styles. The logo is his original handwriting; Settings has three other versions, or you can use your own picture. You can also swap the photo in any section.
@@ -23,7 +23,7 @@ In a browser, data is stored in local storage. Use **Settings → Export backup*
 
 ## Install as a Mac app
 
-1. Download `Antardrashti.dmg` from [Releases](https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest). An illustrated PDF guide is there too. Open the file and drag **Antardrashti** into **Applications**.
+1. Download `Antardrashti.dmg` from [Releases](https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest). An illustrated PDF guide is there too. Open the file and drag **Antardrashti** into **Applications**. If you open it without dragging, it offers to move itself there.
 2. Open it from Applications. The app isn't notarized by Apple, so the first time macOS will refuse to open it. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
 
 It needs macOS 13.3 or later and runs on Apple silicon and Intel Macs. Your data is kept in `~/Library/Application Support/Satsang Tracker/tracker.json`. If you used the tracker in a browser before, export a backup there and choose **I have a backup file** when the app first opens.

@@ -1594,9 +1594,9 @@ const stepOf = p=>p.type==="minutes"?5:1;
 function widgetData(){
   const on=S.settings.widget!==false, c=k=>hexOf(paletteOf().dark[PAL_VARS.indexOf(k)]), look={bg:c("bg"),card:c("card"),ink:c("ink"),muted:c("muted"),line:c("line"),accent:c("accent"),on:c("on")};
   if(!S.profile) return {on,look,title:"Antardrashti",note:"Open the app to set it up.",items:[]};
-  if(S.settings.pinHash&&!unlocked) return {on,look,title:nm("app"),note:"Locked. Open the app and enter your PIN.",items:[]};
+  if(S.settings.pinHash&&!unlocked) return {on,look,lock:"on",title:nm("app"),note:"Locked. Press Unlock, then enter your PIN in the app.",items:[]};
   const k=todayKey(), d=S.days[k]||{}, ps=activeOn(k), n=streaks().cur;
-  return {on,look,title:nm("app"),day:fmtLong(k),streak:n?`${n} day streak`:"",done:ps.filter(p=>met(p,d[p.id])).length,total:ps.length,
+  return {on,look,lock:S.settings.pinHash?"off":"",title:nm("app"),day:fmtLong(k),streak:n?`${n} day streak`:"",done:ps.filter(p=>met(p,d[p.id])).length,total:ps.length,
     items:ps.map(p=>({id:p.id,name:p.name,check:p.type==="check",value:p.type==="check"?(d[p.id]?1:0):Number(d[p.id])||0,goal:p.type==="check"?"":`${p.target?`of ${nf(p.target)}`:""}${p.type==="minutes"?" min":""}`.trim(),done:met(p,d[p.id]),step:stepOf(p)}))};
 }
 function widgetAct(id,step){ // step 0 ticks or unticks
@@ -1604,6 +1604,14 @@ function widgetAct(id,step){ // step 0 ticks or unticks
   if(p){ const k=todayKey(), d=S.days[k]=S.days[k]||{}; if(p.type==="check") d[id]=!d[id]; else d[id]=Math.max(0,(Number(d[id])||0)+Number(step)); save();
     const a=document.activeElement, note=a&&a.id==="note"?[a.selectionStart,a.selectionEnd]:null, typing=a&&a.matches("input,textarea,select")&&!note;
     if((tab==="today"||tab==="insights")&&!typing&&!newCode&&!document.getElementById("recap").classList.contains("on")){ const y=scrollY; render(); window.scrollTo(0,y); if(note){ const t=document.getElementById("note"); t.focus({preventScroll:true}); t.setSelectionRange(...note); } } }
+  return widgetData();
+}
+function lockNow(){ // the panel's Lock button: back to the PIN screen, with nothing left showing on top of it
+  if(S.settings.pinHash&&unlocked){
+    document.activeElement?.blur?.(); // whatever was being typed is saved first
+    if(tourStop) tourStop(); closeTerm(); closeRecap(); hideToast();
+    unlocked=false; lockStep="pin"; render(); window.scrollTo(0,0);
+  }
   return widgetData();
 }
 const syncWidget = ()=>{ if(APP) APP("widget",{on:!!S.profile&&S.settings.widget!==false,rest:S.settings.widgetRest!==false}).catch(()=>{}); };

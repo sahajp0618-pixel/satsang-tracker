@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func applicationDidFinishLaunching(_ note: Notification) {
         buildMenu()
+        if updater.moveIn() { return }
         #if !TESTING
         UNUserNotificationCenter.current().delegate = self
         #endif
@@ -69,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         #endif
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { !quickOn }
+    func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { window != nil && !quickOn } // closing the "Move to Applications?" question isn't the end
 
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
         if !hasVisibleWindows { showWindow() }
@@ -77,6 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     @objc func showWindow() {
+        guard window != nil else { return }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }

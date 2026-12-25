@@ -103,10 +103,66 @@ final class Updater {
         guard p.terminationStatus == 0 else { throw Problem(text: "The new version couldn't be opened, so it wasn't installed. Your current version is untouched.") }
     }
 
+    // MARK: Moving in
+
+    /// Opened from the disk image or Downloads: offers to put the app in Applications and carry on from there. True when this copy is about to quit.
+    func moveIn() -> Bool {
+        let fm = FileManager.default, here = Bundle.main.bundleURL
+        #if TESTING
+        guard let test = ProcessInfo.processInfo.environment["SATSANG_TEST_APPS"] else { return false }
+        let places = [URL(fileURLWithPath: test)]
+        #else
+        let places = [URL(fileURLWithPath: "/Applications"), fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
+        #endif
+        guard !places.contains(where: { here.path.hasPrefix($0.path + "/") }) else { return false }
+        func info(_ app: URL) -> NSDictionary? { NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist")) }
+        let spots = places.map { $0.appendingPathComponent("Antardrashti.app") }, old = spots.first { fm.fileExists(atPath: $0.path) }
+        if let o = old {
+            guard info(o)?["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier else { return false } // some other app has the name
+            if !Self.newer(Self.current, than: info(o)?["CFBundleShortVersionString"] as? String ?? "0") { return restart(o) } // already installed, so use that one
+        }
+        guard UserDefaults.standard.string(forKey: "stayHere") != here.path else { return false }
+        let ask = NSAlert()
+        ask.messageText = old == nil ? "Move Antardrashti to your Applications folder?" : "Replace the older Antardrashti in your Applications folder?"
+        ask.informativeText = "It will open from there, and updates will work. Your entries stay as they are."
+        ask.addButton(withTitle: old == nil ? "Move to Applications" : "Replace"); ask.addButton(withTitle: "Not now")
+        #if !TESTING
+        NSApp.activate(ignoringOtherApps: true)
+        guard ask.runModal() == .alertFirstButtonReturn else { UserDefaults.standard.set(here.path, forKey: "stayHere"); return false }
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "").filter { $0 != .current }
+        others.forEach { $0.terminate() }
+        let late = Date().addingTimeInterval(5)
+        while others.contains(where: { !$0.isTerminated }), Date() < late { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        #endif
+        do {
+            let to = old ?? (fm.isWritableFile(atPath: places[0].path) ? spots[0] : spots[spots.count - 1])
+            try fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let near = try fm.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: to.deletingLastPathComponent(), create: true), fresh = near.appendingPathComponent("Antardrashti.app")
+            defer { try? fm.removeItem(at: near) }
+            try run("/usr/bin/ditto", here.path, fresh.path)
+            try? run("/usr/bin/xattr", "-dr", "com.apple.quarantine", fresh.path) // the person has already allowed this copy to open
+            try run("/usr/bin/codesign", "--verify", "--strict", "--deep", fresh.path)
+            if old != nil { _ = try fm.replaceItemAt(to, withItemAt: fresh) } else { try fm.moveItem(at: fresh, to: to) }
+            // A copy in Downloads goes to the Trash. The disk image, and macOS's read-only stand-in for a downloaded app, are left alone.
+            if !here.path.hasPrefix("/Volumes/"), !here.path.contains("/AppTranslocation/") { try? fm.trashItem(at: here, resultingItemURL: nil) }
+            return restart(to)
+        } catch {
+            let sorry = NSAlert(); sorry.messageText = "Antardrashti couldn't be moved"
+            sorry.informativeText = "You can keep using it from here, or drag it into Applications yourself."
+            #if !TESTING
+            sorry.runModal()
+            #endif
+            return false
+        }
+    }
+
     /// Quits, waits for this copy to be gone, then opens the new one.
-    func restart() {
+    @discardableResult func restart(_ app: URL = Bundle.main.bundleURL) -> Bool {
+        #if TESTING
+        if ProcessInfo.processInfo.environment["SATSANG_TEST_APPS"] != nil { print("would open", app.path); exit(0) }
+        #endif
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "n=0; while kill -0 \"$1\" 2>/dev/null && [ $n -lt 100 ]; do sleep 0.1; n=$((n+1)); done; exec /usr/bin/open \"$2\"", "sh", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundleURL.path]
-        do { try p.run(); NSApp.terminate(nil) } catch {}
+        p.arguments = ["-c", "n=0; while kill -0 \"$1\" 2>/dev/null && [ $n -lt 100 ]; do sleep 0.1; n=$((n+1)); done; exec /usr/bin/open \"$2\"", "sh", String(ProcessInfo.processInfo.processIdentifier), app.path]
+        do { try p.run(); NSApp.terminate(nil); return true } catch { return false }
     }
 }

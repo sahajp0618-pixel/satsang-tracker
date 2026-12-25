@@ -109,6 +109,7 @@ final class QuickModel: ObservableObject {
     @Published var lean: CGFloat = 0
     @Published var bump: CGFloat = 0
     @Published var window: CGFloat = 600
+    @Published var lock = "" // "on" while the app waits for the PIN, "off" once it was entered, empty without a PIN
     @Published var update = false // a newer version is waiting
     @Published var loose: CGFloat = 0 // 1 while the cursor is just outside the open panel
     @Published var bubble = CGRect.zero // the glass bubble under the cursor, within the list
@@ -120,13 +121,14 @@ final class QuickModel: ObservableObject {
     var up = true // which way a changing number rolls
     var act: (String, Int) -> Void = { _, _ in }
     var openApp: () -> Void = {}
+    var lockApp: () -> Void = {}
 
     static let row: CGFloat = 46
     var columns: Int { items.count > 4 ? 2 : 1 }
     var perColumn: Int { (items.count + columns - 1) / columns }
     var listHeight: CGFloat { min(CGFloat(perColumn) * Self.row, room) }
     var size: CGSize { // when open
-        CGSize(width: columns == 2 ? 580 : 420, height: bar + 44 + (items.isEmpty ? 34 : listHeight) + 18)
+        CGSize(width: columns == 2 ? 580 : 480, height: bar + 44 + (items.isEmpty ? 34 : listHeight) + 18)
     }
 
     var listWidth: CGFloat { size.width - 32 }
@@ -179,7 +181,7 @@ final class QuickModel: ObservableObject {
         guard let d = value as? [String: Any] else { return }
         func text(_ v: Any?) -> String { v as? String ?? "" }
         func number(_ v: Any?) -> Int { Int(min(max((v as? NSNumber)?.doubleValue ?? 0, -1e9), 1e9)) }
-        title = text(d["title"]); day = text(d["day"]); streak = text(d["streak"]); note = text(d["note"])
+        title = text(d["title"]); day = text(d["day"]); streak = text(d["streak"]); note = text(d["note"]); lock = text(d["lock"])
         done = number(d["done"]); total = number(d["total"])
         look = (d["look"] as? [String: String] ?? [:]).mapValues(Self.hex)
         items = (d["items"] as? [[String: Any]] ?? []).map {
@@ -265,7 +267,15 @@ struct QuickView: View {
                     }.font(.system(size: 12.5, weight: .semibold)).accessibilityElement(children: .combine)
                 }
                 Spacer(minLength: m.notch.width)
-                Button(m.update ? "Update" : "Open") { m.openApp() }.buttonStyle(Pill(ink: m.color("on"), fill: m.color("accent"))).accessibilityLabel(m.update ? "Open Antardrashti to update it" : "Open Antardrashti")
+                if m.lock == "off" {
+                    Button { m.lockApp() } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "lock.fill").font(.system(size: 10.5, weight: .semibold))
+                            if m.columns == 2 { Text("Lock") } // the narrow panel has room for the icon only
+                        }.fixedSize()
+                    }.buttonStyle(Pill(ink: m.color("ink"), fill: .white.opacity(0.16), side: m.columns == 2 ? 11 : 9)).help("Lock Antardrashti").accessibilityLabel("Lock Antardrashti")
+                }
+                Button(m.lock == "on" ? "Unlock" : m.update ? "Update" : "Open") { m.openApp() }.buttonStyle(Pill(ink: m.color("on"), fill: m.color("accent"))).accessibilityLabel(m.lock == "on" ? "Open Antardrashti to enter your PIN" : m.update ? "Open Antardrashti to update it" : "Open Antardrashti")
             }.padding(.horizontal, 26).frame(height: m.bar).modifier(Arrive(on: m.open, order: 0))
 
             HStack(alignment: .firstTextBaseline) {
@@ -424,8 +434,9 @@ struct Squish: ButtonStyle {
 
 struct Pill: ButtonStyle {
     let ink, fill: Color
+    var side: CGFloat = 13
     func makeBody(configuration c: Configuration) -> some View {
-        c.label.font(.system(size: 12, weight: .semibold)).foregroundColor(ink).padding(.horizontal, 13).padding(.vertical, 5)
+        c.label.font(.system(size: 12, weight: .semibold)).foregroundColor(ink).lineLimit(1).fixedSize().padding(.horizontal, side).padding(.vertical, 5)
             .background(Capsule().fill(fill)).scaleEffect(c.isPressed && !Motion.calm ? 0.93 : 1).animation(Motion.press, value: c.isPressed)
     }
 }
@@ -475,7 +486,18 @@ final class QuickPanel {
         panel.collectionBehavior = Self.everywhere
         panel.setAccessibilityLabel("Antardrashti quick panel")
         model.act = { [weak self] id, step in self?.act(id, step) }
-        model.openApp = { [weak self] in self?.close(); openApp() }
+        model.openApp = { [weak self] in
+            self?.close(); openApp()
+            if self?.model.lock == "on" { ask("document.getElementById('pin')?.focus()") { _ in } }
+        }
+        model.lockApp = { [weak self] in
+            ask("lockNow()") { value in
+                guard let self = self else { return }
+                NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+                self.model.letGo()
+                withAnimation(Motion.calm ? .easeOut(duration: 0.12) : Motion.shell) { self.model.read(value) }
+            }
+        }
     }
 
     /// Checks where the cursor is, more often once it's close. This needs no permission, unlike watching other apps' input.
@@ -716,6 +738,14 @@ final class QuickPanel {
             let was = model.done
             model.act(c.id, 0); hold(on, 0.12); shot("f5.png"); hold(on, 0.4); model.act(n.id, n.step); hold(on, 0.09); shot("f6.png"); hold(on, 0.5)
             print("tick:", c.value, "->", model.items.first { $0.id == c.id }!.value, "count:", n.value, "->", model.items.first { $0.id == n.id }!.value, "done:", was, "->", model.done, "settled:", model.bump == 0)
+        }
+        if model.lock == "off" {
+            model.lockApp(); hold(on, 0.15); shot("l1.png"); hold(on, 0.7); shot("l2.png")
+            print("lock:", model.lock, "rows left:", model.items.count, "still open:", isOpen)
+            model.act("puja", 0); hold(on, 0.3); print("ticking while locked does nothing:", model.items.isEmpty)
+            hold(away, 1); shot("l3.png"); print("resting shows lock:", model.total == 0 && model.rest)
+            ask("unlocked=true;render();1") { _ in }; hold(away, 0.6); refresh(); hold(away, 0.3); print("after the PIN:", model.lock, model.done, "/", model.total)
+            hold(on, 1); print("opens with rows:", isOpen, model.items.count)
         }
         hold(NSPoint(x: body.midX, y: body.minY + 20), 0.5); print("stays while inside:", isOpen, "beside it, clicks pass:", { tick(NSPoint(x: body.maxX + 8, y: body.midY), pressed: false); return panel.ignoresMouseEvents }())
         hold(away, 0.36); shot("f7.png")
