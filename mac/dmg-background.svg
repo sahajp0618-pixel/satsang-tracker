@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <rect width="640" height="400" fill="#FBF4E9"/>
+  <rect x="12" y="12" width="616" height="348" rx="12" fill="none" stroke="#C99A45" stroke-width="2"/>
+  <text x="320" y="66" text-anchor="middle" font-family="Iowan Old Style,Georgia,serif" font-weight="700" font-size="25" fill="#84192A">Drag Antardrashti into Applications</text>
+  <path d="M272 205h84m-26-24l26 24-26 24" fill="none" stroke="#C99A45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

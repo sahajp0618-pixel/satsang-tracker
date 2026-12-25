@@ -1,18 +1,35 @@
-# Satsang Tracker
+# Antardrashti
 
-An offline tracker for a BAPS satsangi's daily ahnik. It's one HTML file that runs in your browser on a Mac, with no account, server or internet connection. Type a word you choose in Terminal and it opens.
+> અંતર્દૃષ્ટિ એ જ સત્સંગ છે. Looking within is itself satsang.
+
+An offline tracker for a BAPS satsangi's daily ahnik. It's one HTML file that runs in your browser on a Mac, with no account, server or internet connection. Install it as a Mac app, or open it from Terminal with a word you choose.
 
 - **Today:** puja, mansi puja, malas, dandvats, pradakshinas, reading, kirtan, ghar sabha, darshan, niyams, plus a daily reflection. Every practice is editable.
-- **Insights:** current and best streak, last 30 days, a full-year calendar, per-practice completion, and a written monthly summary.
-- **Vachanamrut:** all 273, grouped by section, with a reading log.
-- **Mukhpath:** a memorization list with spaced reviews (1, 3, 7, 14, 30, 60 days).
+- **Looking back:** current and best streak, last 30 days, a full-year calendar, per-practice completion, and a written monthly summary.
+- **Vanchan:** a reading log for any scripture, with summaries and notes. The Vachanamrut has its own grid: the 262 main discourses plus the 11 additional ones, counted separately.
+- **Katha:** save a YouTube or any other link with the speaker, a summary, key lessons and notes, all searchable.
+- **Praptino Vichar:** a question a day from 700 across 35 topics, a journal, and a streak. You can add your own questions. The full list is in `content/vichar-questions.txt`.
+- **Manan map:** a map that draws itself from everything you've written, joined by `#tags` and `[[links]]`, plus maps you draw yourself. It has a hands-on walkthrough and three examples to copy.
+- **Mukhpath:** a memorization list with spaced reviews (1, 3, 7, 14, 30, 60 days). Pick from a list of scriptures or add your own; the same list is used for daily reading.
 - **Kirtan:** minutes logged by hand plus an import of Spotify's "Download your data" listening history, filtered by keywords.
 - **Year-end recap:** an animated tap-through story of the year, saved as an image.
-- **Daily reminder:** a macOS pop-up with an "Open Tracker" button, set up by the installer.
+- **Your words, your look:** click the pencil beside any name to rename it. Eight palettes, each in light and dark. Patra, the default, takes its cream, maroon and gold from the handwritten note. Ember, Grove, Ocean, Iris, T3 Chat and T3 Code use the colors of T3 Code's built-in themes, and Kesar is the original saffron. You can also add your own logo and swap the photo in any section.
+- **Reminders:** pick any times and days in Settings. The Mac app sends notifications even when it's closed, and stays quiet on days you've finished. The browser version adds the times to your calendar, or `install.sh` can set up a daily pop-up.
 
-Data is stored in the browser's local storage. Use **Settings → Export backup** regularly.
+In a browser, data is stored in local storage. Use **Settings → Export backup** regularly.
 
-## Install
+## Install as a Mac app
+
+1. Download `Antardrashti.dmg` from [Releases](https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest). An illustrated PDF guide is there too. Open the file and drag **Antardrashti** into **Applications**.
+2. Open it from Applications. The app isn't notarized by Apple, so the first time macOS will refuse to open it. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+
+It needs macOS 13.3 or later and runs on Apple silicon and Intel Macs. Your data is kept in `~/Library/Application Support/Satsang Tracker/tracker.json`. If you used the tracker in a browser before, export a backup there and choose **I have a backup file** when the app first opens.
+
+If you set a PIN and forget it, the app can confirm it's you with Touch ID or your Mac password. The browser version uses a recovery code that is shown when you set the PIN.
+
+To build the disk image yourself, run `mac/build.sh`. It writes `dist/Antardrashti.dmg`.
+
+## Install as a browser page
 
 ```bash
 cd ~/Downloads/SatsangTracker && bash install.sh
@@ -25,6 +42,22 @@ The installer asks for a word, a browser and optional reminder times. Run it aga
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole app |
+| `mac/` | Source and build script for the Mac app |
 | `install.sh` | Copies the app to `~/SatsangTracker`, adds the Terminal word to `~/.zshrc`, sets up the reminder LaunchAgent |
 | `uninstall.sh` | Reverses the installer; nothing is permanently deleted |
 | `READ-ME-FIRST.txt` | Short install note included in the zip |
+
+## Credits
+
+The handwritten line is by Mahant Swami Maharaj, traced from the Brahmavidya no Path 17 card (1 January 2026), © BAPS Swaminarayan Sanstha, used with permission.
+
+The photos inside `index.html` are from Wikimedia Commons, resized, © BAPS Swaminarayan Sanstha. The photos keep their own licenses:
+
+| Photo | License |
+| --- | --- |
+| [Mahant Swami Maharaj](https://commons.wikimedia.org/wiki/File:Mahant_Swami_Maharaj.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Mahant Swami Maharaj performing arti](https://commons.wikimedia.org/wiki/File:Mahant_Swami_Maharaj_performs_the_arti.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Mahant Swami Maharaj discoursing on the Vachanamrut](https://commons.wikimedia.org/wiki/File:Mahant_Swami_Maharaj_discoursing_on_the_Vachanamrut.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [HDH Mahant Swami Maharaj](https://commons.wikimedia.org/wiki/File:Image_1_-_HDH_Mahant_Swami_Maharaj.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+This is a personal project. It is not made or endorsed by BAPS Swaminarayan Sanstha.
