@@ -2,10 +2,12 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>Antardrashti, one day</title>
+<script src="beats.js"></script>
 <script>
 // ---- Timing. Everything below is counted in beats, so a new BPM re-times the whole film.
-// Change BPM to the song's tempo, or change a scene's bars, then run film/render.mjs again.
-const BPM = Number(new URLSearchParams(location.search).get("bpm")) || 96;
+// beats.js holds the moment of every beat in the song, because live singers speed up and slow down. Without it the film runs at a steady BPM.
+const SONG = window.BEATS || null;
+const BPM = SONG ? 60 * (SONG.length - 1) / (SONG.at(-1) - SONG[0]) : Number(new URLSearchParams(location.search).get("bpm")) || 96;
 const BEATS_PER_BAR = 4;
 const FPS = 30;
 const SCENES = [ // name, bars
@@ -50,7 +52,11 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 const BEAT = 60 / BPM, P = window.PARTS, film = document.getElementById("film");
 let at = 0; const START = {}, LEN = {};
 for (const [n, bars] of SCENES) { START[n] = at; LEN[n] = bars * BEATS_PER_BAR; at += LEN[n]; }
-const DURATION = at * BEAT, FRAMES = Math.round(DURATION * FPS);
+const when = b => { // a beat of the film, in seconds
+  if (!SONG) return b * BEAT; const i = Math.max(0, Math.min(SONG.length - 2, Math.floor(b))); return SONG[i] + (b - i) * (SONG[i + 1] - SONG[i]);
+};
+const beatAt = t => { if (!SONG) return t / BEAT; let i = 0; while (i < SONG.length - 2 && SONG[i + 1] <= t) i++; return i + (t - SONG[i]) / (SONG[i + 1] - SONG[i]); };
+const DURATION = when(at), FRAMES = Math.round(DURATION * FPS);
 
 // ---- Motion
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k;
@@ -101,7 +107,7 @@ const move = (h, dx = 0, dy = 0, s = 1) => { h.style.transform = `translate(${h.
 const CUES = [];
 function cap(to, scene, lines, style, a, b, still) {
   const e = el(`<div class="cap" style="${style}">${lines.map(l => `<span><i>${l}</i></span>`).join("")}</div>`, to), L = [...e.querySelectorAll("i")];
-  CUES.push({ text: lines.join(" "), from: (START[scene] + a) * BEAT, to: (START[scene] + b) * BEAT });
+  CUES.push({ text: lines.join(" "), from: when(START[scene] + a), to: when(START[scene] + b) });
   return t => {
     show(e, t > a && t < b + 1);
     L.forEach((l, i) => { l.style.transform = `translateY(${still ? mix(130, 0, out(prog(t, a + i * .16, 1.1))) : t < b - .5 ? mix(130, 0, out(prog(t, a + i * .16, 1.1))) : mix(0, -130, into(prog(t, b - .4 + i * .05, .4)))}%)`; });
@@ -353,7 +359,7 @@ const layers = LOOKS.map(([id, mode], i) => {
   const c = el(`<div class="cap" style="left:96px;top:330px;font-size:124px;line-height:.98;color:${on}"><span><i>Eight</i></span><span><i>palettes,</i></span><span><i>light</i></span><span><i>and dark.</i></span></div>`, e);
   return { e, c, box };
 });
-CUES.push({ text: "Eight palettes, light and dark.", from: START.themes * BEAT, to: (START.themes + 4) * BEAT });
+CUES.push({ text: "Eight palettes, light and dark.", from: when(START.themes), to: when(START.themes + 4) });
 play("themes", .3, .1, b => {
   layers.forEach((l, i) => { const k = both(prog(b, -.3 + i * .5, .85)), next = i < 7 && b > -.3 + (i + 1) * .5 + .85, x = mix(-260, 2180, k); show(l.e, k > 0 && !next); l.e.style.clipPath = k < 1 ? `polygon(0 0,${x + 120}px 0,${x - 120}px 100%,0 100%)` : "none"; });
 }, s9);
@@ -382,7 +388,7 @@ const s11 = scene("end", "var(--lead)");
 const note2 = el(`<div id="note2" style="position:absolute;left:260px;top:150px;width:1400px;color:var(--cream)">${P.note1.replace("<path ", '<path fill="currentColor" ')}</div>`, s11);
 const capN = cap(s11, "end", ["Antardrashti"], "top:500px;font-size:248px;letter-spacing:-.035em;color:var(--sun)", 2.1, 8, true); s11.querySelector(".cap").classList.add("mid");
 const btn = el(`<div id="btn"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Download for Mac</div>`, s11);
-CUES.push({ text: "Download for Mac", from: (START.end + 3) * BEAT, to: (START.end + 8) * BEAT });
+CUES.push({ text: "Download for Mac", from: when(START.end + 3), to: when(START.end + 8) });
 play("end", .45, 9, b => {
   const k = both(prog(b, -.45, 1.15)), x = 640 - NOTCH.w / 2, y = SCR.y;
   s11.style.clipPath = k < 1 ? `inset(${y * (1 - k)}px ${(1920 - x - NOTCH.w) * (1 - k)}px ${(1080 - y - NOTCH.h) * (1 - k)}px ${x * (1 - k)}px round ${k < .02 ? 0 : 40 * Math.sin(Math.PI * k)}px)` : "none";
@@ -397,18 +403,18 @@ root.style.zIndex = 40;
 
 // ---- The whole film is a function of time
 function seek(t) {
-  const beat = t / BEAT; [tick, cell, seed, root, cols].forEach(e => show(e, false));
+  const beat = beatAt(t); [tick, cell, seed, root, cols].forEach(e => show(e, false));
   if (beat < START.mac - .35 && last.parentNode !== s9) { s9.appendChild(last); last.style.transform = ""; layers[7].box.style.left = "599px"; layers[7].c.style.opacity = 1; }
   for (const p of PLAY) { const b = beat - START[p.n], on = b >= -p.early && b < LEN[p.n] + p.late; p.els.forEach(e => { e.style.display = on ? "block" : "none"; }); if (on) p.f(b); }
 }
 const ready = (async () => {
   await Promise.all([document.fonts.load("500 100px Rasa"), document.fonts.load("700 50px 'Hind Vadodara'")]); await document.fonts.ready;
-  const time = (n, b) => (START[n] + b) * BEAT;
+  const time = (n, b) => when(START[n] + b);
   seek(time("panel", 10.8)); tickBox = rect(rows[10].e.querySelector(".tk"));
   seek(time("grid", 6.7)); grid.first = rect(chips[0]); grid.second = rect(chips[1]);
   seek(time("map", 3.24)); card.pill = rect(terms[0]);
   seek(time("katha", 2.7)); kirtan.bars = bars.map(rect);
-  seek(0); return { fps: FPS, frames: FRAMES, seconds: DURATION, bpm: BPM, cues: CUES, scenes: SCENES.map(([n]) => [n, START[n] * BEAT, (START[n] + LEN[n]) * BEAT]) };
+  seek(0); return { fps: FPS, frames: FRAMES, seconds: DURATION, bpm: BPM, cues: CUES, scenes: SCENES.map(([n]) => [n, when(START[n]), when(START[n] + LEN[n])]) };
 })();
 if (new URLSearchParams(location.search).has("play")) ready.then(() => { const t0 = performance.now(); const f = () => { seek((performance.now() - t0) / 1000 % DURATION); requestAnimationFrame(f); }; f(); }); // for looking only
 </script>

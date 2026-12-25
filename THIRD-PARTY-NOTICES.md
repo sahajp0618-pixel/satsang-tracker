@@ -23,6 +23,8 @@ The photos are © BAPS Swaminarayan Sanstha. All were cropped or resized. Images
 
 The opening photo on the website (Mahant Swami Maharaj seated, one hand raised) is © BAPS Swaminarayan Sanstha, used with permission. Its plain blue backdrop was extended to the left.
 
+The film on the website plays part of the kirtan “Sant Param Hitakari”, from a recording of a kirtan aradhana in Clifton. The recording belongs to its owners and may not be reused without asking them.
+
 ## Animations
 
 **Quick panel motion**, modeled on [beUI Dynamic Island](https://21st.dev/@starc007/components/be-ui-dynamic-island) ([source](https://github.com/starc007/ui-components)), rewritten in SwiftUI. MIT License, Copyright (c) 2026 Saurabh Chauhan.

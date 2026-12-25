@@ -9,7 +9,7 @@ film="$(cd "$(dirname "$0")/.." && pwd)/site/film.mp4"
 [ -f "$film" ] || { echo "Render the film first: node film/render.mjs"; exit 1; }
 
 long=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 "$film" | tr -d ,)
-fade="aresample=48000,apad,atrim=0:$long,afade=t=in:d=0.4,afade=t=out:st=$(echo "$long - 2.5" | bc):d=2.5"
+fade="aresample=48000,apad,atrim=0:$long,afade=t=in:d=0.4,afade=t=out:st=$(echo "$long - 4" | bc):d=4"
 level="loudnorm=I=-16:TP=-1.5:LRA=11"
 
 # Measure first, then set the level exactly.

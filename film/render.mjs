@@ -9,7 +9,7 @@ import os from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chrome } from "./chrome.mjs";
 
-const POSTER = 10.6; // seconds
+const POSTER = 18.99; // the beat shown before the film plays
 const here = path.dirname(fileURLToPath(import.meta.url)), site = path.join(here, "../site");
 const args = process.argv.slice(2), work = path.resolve(args.find(a => !a.startsWith("--")) || path.join(os.tmpdir(), "antardrashti-film"));
 const stills = args.find(a => a.startsWith("--at="))?.slice(5).split(",").map(Number);
@@ -39,7 +39,7 @@ try {
     }));
     await flush(); enc.stdin.end(); await ended;
     execFileSync("ffmpeg", ["-v", "error", "-y", "-i", master, "-an", "-map_metadata", "-1", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", "20", "-g", "60", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", out]);
-    fs.writeFileSync(path.join(site, "film-poster.webp"), Buffer.from((await (await tabs[0].run(`seek(${POSTER})`), tabs[0].send("Page.captureScreenshot", { format: "webp", quality: 86 }))).data, "base64"));
+    fs.writeFileSync(path.join(site, "film-poster.webp"), Buffer.from((await (await tabs[0].run(`seek(when(${POSTER}))`), tabs[0].send("Page.captureScreenshot", { format: "webp", quality: 86 }))).data, "base64"));
     const clock = s => new Date(s * 1000).toISOString().slice(11, 23);
     fs.writeFileSync(path.join(site, "film.vtt"), "WEBVTT\n\n" + [...film.cues].sort((a, b) => a.from - b.from).map(c => `${clock(c.from)} --> ${clock(Math.min(c.to, film.seconds))}\n${c.text}\n`).join("\n"));
     fs.writeFileSync(path.join(work, "film.json"), JSON.stringify(film, null, 1));
