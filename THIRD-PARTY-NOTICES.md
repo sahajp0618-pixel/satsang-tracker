@@ -21,6 +21,8 @@ The photos are © BAPS Swaminarayan Sanstha. All were cropped or resized. Images
 | Mahant Swami Maharaj holding a violin and bow | Used with permission |
 | [Mahant Swami Maharaj raising his hand as karyakars cheer around him](https://download.baps.org/Data/Sites/1/Media/Otherfiles/Bliss_Sept_Oct__2024.pdf#page=13) | Swaminarayan Bliss, September–October 2024, used with permission |
 
+The opening photo on the website (Mahant Swami Maharaj seated, one hand raised) is © BAPS Swaminarayan Sanstha, used with permission. Its plain blue backdrop was extended to the left.
+
 ## Animations
 
 **Quick panel motion**, modeled on [beUI Dynamic Island](https://21st.dev/@starc007/components/be-ui-dynamic-island) ([source](https://github.com/starc007/ui-components)), rewritten in SwiftUI. MIT License, Copyright (c) 2026 Saurabh Chauhan.

@@ -19,7 +19,12 @@ function draw(){
 }
 draw(); matchMedia("(max-width:560px)").onchange=draw;
 $("#date").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
-lip.onclick=()=>{const open=notch.dataset.state!=="open";notch.dataset.state=open?"open":"shut";lip.setAttribute("aria-expanded",open);};
+const set=open=>{notch.dataset.state=open?"open":"shut";lip.setAttribute("aria-expanded",open);if(!open)kept=false;};
+let kept=false, bye; // a mouse opens it by coming close, like the app; a click keeps it open
+lip.onclick=()=>{const open=notch.dataset.state==="open";if(open&&!kept&&lip.matches(":hover")&&matchMedia("(hover:hover)").matches){kept=true;return;}set(!open);kept=!open;};
+notch.onpointerenter=e=>{if(e.pointerType==="mouse"){clearTimeout(bye);set(true);}};
+notch.onpointerleave=e=>{if(e.pointerType==="mouse"&&!kept)bye=setTimeout(()=>{if(!notch.contains(document.activeElement)||!notch.classList.contains("shutout"))set(false);},260);};
+notch.onkeydown=e=>{if(e.key==="Escape"){set(false);lip.focus();}};
 /* lock it, then any four numbers open it */
 const pin=$("#pin"), inp=$("#pinIn"), boxes=$$("#boxes i"); boxes.forEach((b,i)=>b.style.setProperty("--n",i));
 const marks=()=>boxes.forEach((b,i)=>{b.classList.toggle("on",i<inp.value.length);b.classList.toggle("at",i===inp.value.length);});
