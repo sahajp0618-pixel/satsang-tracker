@@ -151,6 +151,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 let r = UNNotificationRequest(identifier: "test", content: self.content(body), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false))
                 UNUserNotificationCenter.current().add(r) { error in DispatchQueue.main.async { reply(error == nil ? "on" : "error", nil) } }
             }
+        case "icon": // the Dock icon while the app is open; an empty picture goes back to the app's own
+            let png = Data(base64Encoded: body["png"] as? String ?? "") ?? Data()
+            NSApp.applicationIconImage = png.isEmpty ? nil : NSImage(data: png)
+            reply(true, nil)
         case "notifySettings":
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(Bundle.main.bundleIdentifier ?? "")")!)
             reply(true, nil)
@@ -242,6 +246,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             var e: NSError?
             print("canAuthenticate:", LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &e))
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                if let tiff = NSApp.applicationIconImage.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+                    try? png.write(to: dir.appendingPathComponent("dock.png"))
+                }
                 webView.takeSnapshot(with: nil) { image, _ in
                     if let tiff = image?.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
                         try? png.write(to: dir.appendingPathComponent("shot.png"))

@@ -3,7 +3,7 @@
 # Google Chrome (draws the icon) and Python 3. Works on Apple silicon and Intel Macs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-1.3.0}"
+VERSION="${VERSION:-1.4.0}"
 OUT="$PWD/dist"; WORK="$OUT/work"; APP="$WORK/Antardrashti.app"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 rm -rf "$WORK"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$WORK/icon.iconset"
@@ -14,7 +14,7 @@ draw() { # svg, width, height, scale, png
     --force-device-scale-factor="$4" --window-size="$2,$3" --screenshot="$5" "file://${WORK// /%20}/draw.html" 2>/dev/null
 }
 draw icon.svg 1024 1024 1 "$WORK/icon.png"
-draw icon-small.svg 1024 1024 1 "$WORK/icon-small.png" # one letter, so the smallest sizes stay readable
+draw icon-small.svg 1024 1024 1 "$WORK/icon-small.png" # a slightly heavier pen, so the smallest sizes stay readable
 for s in 16 32 128 256 512; do
   art="$WORK/icon.png"; [ $s -le 32 ] && art="$WORK/icon-small.png"
   sips -z $s $s "$art" --out "$WORK/icon.iconset/icon_${s}x${s}.png" >/dev/null

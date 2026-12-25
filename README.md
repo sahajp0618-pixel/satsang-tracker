@@ -13,7 +13,7 @@ An offline tracker for a BAPS satsangi's daily ahnik. It's one HTML file that ru
 - **Mukhpath:** a memorization list with spaced reviews (1, 3, 7, 14, 30, 60 days). Pick from a list of scriptures or add your own; the same list is used for daily reading.
 - **Kirtan:** minutes logged by hand plus an import of Spotify's "Download your data" listening history, filtered by keywords.
 - **Year-end recap:** an animated tap-through story of the year, saved as an image.
-- **Your words, your look:** click the pencil beside any name to rename it. Eight palettes, each in light and dark: maroon and gold (the default, taken from the handwritten note), burnt orange, forest green, ocean blue, purple, pink, royal blue and saffron. Eight font styles. You can also add your own logo and swap the photo in any section.
+- **Your words, your look:** click the pencil beside any name to rename it. Eight palettes, each in light and dark: maroon and gold (the default, taken from the handwritten note), burnt orange, forest green, ocean blue, purple, pink, royal blue and saffron. Eight font styles. The logo is his original handwriting; Settings has three other versions, or you can use your own picture. You can also swap the photo in any section.
 - **Reminders:** pick any times and days in Settings. The Mac app sends notifications even when it's closed. The browser version adds the times to your calendar, or `install.sh` can set up a daily pop-up.
 
 In a browser, data is stored in local storage. Use **Settings → Export backup** regularly.
