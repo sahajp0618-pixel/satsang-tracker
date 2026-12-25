@@ -12,6 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var web: WKWebView!
     lazy var quick = QuickPanel(
         ask: { [weak self] script, then in self?.web.evaluateJavaScript(script) { value, _ in then(value) } },
+        unlock: { [weak self] pin, then in
+            self?.web.callAsyncJavaScript("return await widgetUnlock(pin)", arguments: ["pin": pin], in: nil, in: .page) { then(try? $0.get()) }
+        },
         openApp: { [weak self] in self?.showWindow() })
     var quickOn = false
     let updater = Updater()

@@ -122,13 +122,18 @@ final class QuickModel: ObservableObject {
     var act: (String, Int) -> Void = { _, _ in }
     var openApp: () -> Void = {}
     var lockApp: () -> Void = {}
+    var unlock: () -> Void = {}
+    var keyboard: () -> Void = {}
+    @Published var pin = "" // what's being typed; cleared after every try and whenever the panel closes
+    @Published var wrong = ""
+    @Published var shake: CGFloat = 0
 
     static let row: CGFloat = 46
     var columns: Int { items.count > 4 ? 2 : 1 }
     var perColumn: Int { (items.count + columns - 1) / columns }
     var listHeight: CGFloat { min(CGFloat(perColumn) * Self.row, room) }
     var size: CGSize { // when open
-        CGSize(width: columns == 2 ? 580 : 480, height: bar + 44 + (items.isEmpty ? 34 : listHeight) + 18)
+        CGSize(width: columns == 2 ? 580 : 480, height: bar + 44 + (lock == "on" ? 78 : items.isEmpty ? 34 : listHeight) + 18)
     }
 
     var listWidth: CGFloat { size.width - 32 }
@@ -275,7 +280,7 @@ struct QuickView: View {
                         }.fixedSize()
                     }.buttonStyle(Pill(ink: m.color("ink"), fill: .white.opacity(0.16), side: m.columns == 2 ? 11 : 9)).help("Lock Antardrashti").accessibilityLabel("Lock Antardrashti")
                 }
-                Button(m.lock == "on" ? "Unlock" : m.update ? "Update" : "Open") { m.openApp() }.buttonStyle(Pill(ink: m.color("on"), fill: m.color("accent"))).accessibilityLabel(m.lock == "on" ? "Open Antardrashti to enter your PIN" : m.update ? "Open Antardrashti to update it" : "Open Antardrashti")
+                Button(m.update ? "Update" : "Open") { m.openApp() }.buttonStyle(Pill(ink: m.color(m.lock == "on" ? "ink" : "on"), fill: m.lock == "on" ? .white.opacity(0.16) : m.color("accent"))).accessibilityLabel(m.update ? "Open Antardrashti to update it" : "Open Antardrashti")
             }.padding(.horizontal, 26).frame(height: m.bar).modifier(Arrive(on: m.open, order: 0))
 
             HStack(alignment: .firstTextBaseline) {
@@ -284,7 +289,9 @@ struct QuickView: View {
                 Text([m.day, m.streak].filter { !$0.isEmpty }.joined(separator: " · ")).font(.system(size: 12)).foregroundColor(m.color("muted")).lineLimit(1).fixedSize()
             }.padding(.horizontal, 26).frame(height: 44).modifier(Arrive(on: m.open, order: 1))
 
-            if m.items.isEmpty {
+            if m.lock == "on" {
+                PinBox(m: m).padding(.horizontal, 26).modifier(Arrive(on: m.open, order: 2))
+            } else if m.items.isEmpty {
                 Text(m.note).font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 26).modifier(Arrive(on: m.open, order: 2))
             } else {
                 ScrollView(showsIndicators: false) {
@@ -352,6 +359,29 @@ struct Bubble: View {
         } else {
             s.fill(.white.opacity(0.09)).overlay(s.strokeBorder(.white.opacity(0.14), lineWidth: 1))
         }
+    }
+}
+
+/// Types the PIN right in the panel. Clicking the field is what brings the keyboard here, so just passing over never takes it from another app.
+struct PinBox: View {
+    @ObservedObject var m: QuickModel
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        let s = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 10) {
+                SecureField("", text: $m.pin, prompt: Text("PIN").foregroundColor(m.color("muted"))).textFieldStyle(.plain).font(.system(size: 15, weight: .medium)).focused($typing)
+                    .onSubmit { m.unlock() }.accessibilityLabel("PIN")
+                    .padding(.horizontal, 13).frame(height: 36)
+                    .background(s.fill(.black.opacity(0.28))).overlay(s.strokeBorder(typing ? m.color("accent") : .white.opacity(0.22), lineWidth: typing ? 1.6 : 1))
+                    .contentShape(Rectangle()).onTapGesture { m.keyboard(); typing = true }
+                Button("Unlock") { if m.pin.isEmpty { m.keyboard(); typing = true } else { m.unlock() } }.buttonStyle(Pill(ink: m.color("on"), fill: m.color("accent"), tall: 10))
+            }.offset(x: m.shake)
+            Text(m.wrong.isEmpty ? m.note : m.wrong).font(.system(size: 12)).foregroundColor(m.color(m.wrong.isEmpty ? "muted" : "ink")).lineLimit(1)
+        }.onChange(of: m.open) { if !$0 { typing = false } }
+            .onChange(of: typing) { if $0 { m.keyboard() } }
+            .onChange(of: m.wrong) { if !$0.isEmpty { typing = true } }
     }
 }
 
@@ -435,8 +465,9 @@ struct Squish: ButtonStyle {
 struct Pill: ButtonStyle {
     let ink, fill: Color
     var side: CGFloat = 13
+    var tall: CGFloat = 5
     func makeBody(configuration c: Configuration) -> some View {
-        c.label.font(.system(size: 12, weight: .semibold)).foregroundColor(ink).lineLimit(1).fixedSize().padding(.horizontal, side).padding(.vertical, 5)
+        c.label.font(.system(size: 12, weight: .semibold)).foregroundColor(ink).lineLimit(1).fixedSize().padding(.horizontal, side).padding(.vertical, tall)
             .background(Capsule().fill(fill)).scaleEffect(c.isPressed && !Motion.calm ? 0.93 : 1).animation(Motion.press, value: c.isPressed)
     }
 }
@@ -446,12 +477,20 @@ final class QuickHost: NSHostingView<QuickView> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
+/// Takes the keyboard only while there's a PIN to type.
+final class KeyPanel: NSPanel {
+    var typing: () -> Bool = { false }
+    var escape: () -> Void = {}
+    override var canBecomeKey: Bool { typing() }
+    override func cancelOperation(_ sender: Any?) { escape() }
+}
+
 // MARK: - Panel
 
 final class QuickPanel {
     let model = QuickModel()
     private let ask: (String, @escaping (Any?) -> Void) -> Void
-    private let panel: NSPanel
+    private let panel: KeyPanel
     private let host: QuickHost
     private var timer: Timer?
     private var fast = false
@@ -468,11 +507,11 @@ final class QuickPanel {
 
     private static let everywhere: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
 
-    init(ask: @escaping (String, @escaping (Any?) -> Void) -> Void, openApp: @escaping () -> Void) {
+    init(ask: @escaping (String, @escaping (Any?) -> Void) -> Void, unlock: @escaping (String, @escaping (Any?) -> Void) -> Void, openApp: @escaping () -> Void) {
         self.ask = ask
         host = QuickHost(rootView: QuickView(m: model))
         host.sizingOptions = []
-        panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        panel = KeyPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.contentView = host
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -489,6 +528,27 @@ final class QuickPanel {
         model.openApp = { [weak self] in
             self?.close(); openApp()
             if self?.model.lock == "on" { ask("document.getElementById('pin')?.focus()") { _ in } }
+        }
+        panel.typing = { [weak self] in self?.isOpen == true && self?.model.lock == "on" }
+        panel.escape = { [weak self] in self?.close() }
+        model.keyboard = { [weak self] in self?.panel.makeKey() }
+        model.unlock = { [weak self] in
+            guard let self = self, !self.model.pin.isEmpty else { return }
+            let pin = self.model.pin; self.model.pin = ""; self.model.wrong = ""
+            unlock(pin) { value in
+                guard value is [String: Any] else {
+                    self.model.wrong = value is NSNumber ? "That PIN doesn't match. Try again." : "The PIN couldn't be checked. Press Open and enter it in the app."
+                    NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [.announcement: self.model.wrong, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+                    if Motion.calm { return }
+                    withAnimation(Motion.press) { self.model.shake = 9 }
+                    let t = Timer(timeInterval: 0.07, repeats: false) { _ in withAnimation(.spring(response: 0.22, dampingFraction: 0.28)) { self.model.shake = 0 } }
+                    RunLoop.main.add(t, forMode: .common)
+                    return
+                }
+                NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+                self.giveBack()
+                withAnimation(Motion.calm ? .easeOut(duration: 0.12) : Motion.shell) { self.model.read(value) }
+            }
         }
         model.lockApp = { [weak self] in
             ask("lockNow()") { value in
@@ -574,6 +634,12 @@ final class QuickPanel {
     func tick(_ p: NSPoint, pressed: Bool) {
         if isOpen {
             panel.ignoresMouseEvents = !body.contains(p)
+            if panel.isKeyWindow { // a PIN is being typed: stay, wherever the cursor is, until a click somewhere else
+                if model.loose != 0 { withAnimation(Motion.calm ? nil : Motion.wobble) { model.loose = 0 } }
+                since = nil
+                if pressed, !body.contains(p) { close() }
+                return
+            }
             // Slipping just off the edge loosens the panel; coming back catches it with a wobble.
             let loose: CGFloat = pressed || body.contains(p) ? 0 : 1
             if loose != model.loose { withAnimation(Motion.calm ? nil : loose == 1 ? Motion.mouse : Motion.wobble) { model.loose = loose } }
@@ -665,10 +731,17 @@ final class QuickPanel {
         }
     }
 
+    /// Returns the keyboard to whatever had it before the PIN field.
+    private func giveBack() {
+        guard panel.isKeyWindow else { return }
+        panel.makeFirstResponder(nil); panel.orderOut(nil); panel.orderFrontRegardless()
+    }
+
     func close() {
         opening = false
         guard isOpen else { return }
         isOpen = false; since = nil
+        model.pin = ""; model.wrong = ""; giveBack()
         panel.ignoresMouseEvents = true
         withAnimation(Motion.calm ? .easeOut(duration: 0.1) : Motion.close) { model.open = false; model.bump = 0; model.loose = 0 }
         model.letGo()
@@ -743,8 +816,28 @@ final class QuickPanel {
             model.lockApp(); hold(on, 0.15); shot("l1.png"); hold(on, 0.7); shot("l2.png")
             print("lock:", model.lock, "rows left:", model.items.count, "still open:", isOpen)
             model.act("puja", 0); hold(on, 0.3); print("ticking while locked does nothing:", model.items.isEmpty)
-            hold(away, 1); shot("l3.png"); print("resting shows lock:", model.total == 0 && model.rest)
-            ask("unlocked=true;render();1") { _ in }; hold(away, 0.6); refresh(); hold(away, 0.3); print("after the PIN:", model.lock, model.done, "/", model.total)
+            // Type into the real field with made-up key presses, sent only to this window.
+            func type(_ text: String) {
+                for ch in text { for k in [NSEvent.EventType.keyDown, .keyUp] {
+                    if let e = NSEvent.keyEvent(with: k, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil, characters: String(ch), charactersIgnoringModifiers: String(ch), isARepeat: false, keyCode: ch == "\r" ? 36 : ch == "\u{1b}" ? 53 : 18) { panel.sendEvent(e) }
+                }; hold(on, 0.03) }
+            }
+            func click() {
+                let at = NSPoint(x: panel.frame.width / 2 - 100, y: panel.frame.height - model.bar - 44 - 18)
+                for k in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    if let e = NSEvent.mouseEvent(with: k, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { NSApp.postEvent(e, atStart: false) }
+                }
+                while let e = NSApp.nextEvent(matching: .any, until: Date().addingTimeInterval(0.1), inMode: .default, dequeue: true) { NSApp.sendEvent(e) }
+                hold(on, 0.4)
+            }
+            print("hovering leaves the keyboard alone:", !panel.isKeyWindow)
+            click(); print("clicking the field takes the keyboard:", panel.isKeyWindow)
+            type("12"); print("typed:", model.pin.count, "stays while typing:", { hold(away, 0.8); return isOpen }())
+            shot("l4.png"); hold(on, 0.2)
+            type("\r"); hold(on, 0.5); print("wrong PIN:", model.wrong, model.lock, "cleared:", model.pin.isEmpty); shot("l5.png"); hold(on, 0.3)
+            type("9\u{1b}"); hold(away, 0.6); print("escape closes:", !isOpen, "keyboard returned:", !panel.isKeyWindow, "cleared:", model.pin.isEmpty)
+            hold(on, 1); click(); type("2468\r"); hold(on, 0.8); print("right PIN:", model.lock, "rows:", model.items.count, "open:", isOpen, "keyboard returned:", !panel.isKeyWindow); shot("l6.png")
+            hold(away, 1); print("after the PIN:", model.lock, model.done, "/", model.total)
             hold(on, 1); print("opens with rows:", isOpen, model.items.count)
         }
         hold(NSPoint(x: body.midX, y: body.minY + 20), 0.5); print("stays while inside:", isOpen, "beside it, clicks pass:", { tick(NSPoint(x: body.maxX + 8, y: body.midY), pressed: false); return panel.ignoresMouseEvents }())
