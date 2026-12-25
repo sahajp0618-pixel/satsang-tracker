@@ -1,6 +1,6 @@
 // Antardrashti for Mac: a window around index.html.
 // The page does all the work. This file keeps its data on disk, saves exports,
-// opens files and links, schedules reminders, and asks macOS to confirm the owner for a forgotten PIN.
+// opens files and links, schedules reminders, shows the quick panel (panel.swift), and asks macOS to confirm the owner for a forgotten PIN.
 import Cocoa
 import LocalAuthentication
 import UserNotifications
@@ -9,6 +9,10 @@ import WebKit
 final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply, UNUserNotificationCenterDelegate {
     var window: NSWindow!
     var web: WKWebView!
+    lazy var quick = QuickPanel(
+        ask: { [weak self] script, then in self?.web.evaluateJavaScript(script) { value, _ in then(value) } },
+        openApp: { [weak self] in self?.showWindow() })
+    var quickOn = false
     let page = Bundle.main.url(forResource: "index", withExtension: "html")!
 
     lazy var dataFile: URL = {
@@ -36,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 820),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "Antardrashti"
+        window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 400, height: 520)
         window.contentView = web
         window.center()
@@ -46,7 +51,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         loadPage()
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { !quickOn }
+
+    func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows { showWindow() }
+        return true
+    }
+
+    @objc func showWindow() {
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
 
     // MARK: Data
 
@@ -151,6 +166,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 let r = UNNotificationRequest(identifier: "test", content: self.content(body), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false))
                 UNUserNotificationCenter.current().add(r) { error in DispatchQueue.main.async { reply(error == nil ? "on" : "error", nil) } }
             }
+        case "widget":
+            quickOn = body["on"] as? Bool ?? false
+            quick.watch(quickOn)
+            reply(true, nil)
         case "icon": // the Dock icon while the app is open; an empty picture goes back to the app's own
             let png = Data(base64Encoded: body["png"] as? String ?? "") ?? Data()
             NSApp.applicationIconImage = png.isEmpty ? nil : NSImage(data: png)
@@ -206,8 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        showWindow()
         done()
     }
 
@@ -249,6 +267,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 if let tiff = NSApp.applicationIconImage.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
                     try? png.write(to: dir.appendingPathComponent("dock.png"))
                 }
+                if env["SATSANG_TEST_CLOSED"] != nil { self.window.close(); print("window closed:", !self.window.isVisible) }
+                self.quick.testPicture(to: dir.appendingPathComponent("panel.png"))
                 webView.takeSnapshot(with: nil) { image, _ in
                     if let tiff = image?.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
                         try? png.write(to: dir.appendingPathComponent("shot.png"))
@@ -282,6 +302,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             ("Cut", #selector(NSText.cut(_:)), "x"), ("Copy", #selector(NSText.copy(_:)), "c"),
             ("Paste", #selector(NSText.paste(_:)), "v"), ("Select All", #selector(NSText.selectAll(_:)), "a")])
         NSApp.windowsMenu = menu("Window", [
+            ("Show Antardrashti", #selector(showWindow), "0"),
             ("Close", #selector(NSWindow.performClose(_:)), "w"), ("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"),
             ("Zoom", #selector(NSWindow.performZoom(_:)), "")])
         NSApp.mainMenu = bar

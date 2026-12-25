@@ -12,7 +12,9 @@ An offline tracker for a BAPS satsangi's daily ahnik. It's one HTML file that ru
 - **Manan map and meanings:** when a word in your reading puzzles you, write `#vairagya` or `[[King Janak]]` in your notes and explain it in its own side note. The map draws itself and joins every scripture, katha and vichar that mentions the same word. You can also draw your own maps. It has hands-on walkthroughs and four examples to copy.
 - **Mukhpath:** a memorization list with spaced reviews (1, 3, 7, 14, 30, 60 days). Pick from a list of scriptures or add your own; the same list is used for daily reading.
 - **Kirtan:** minutes logged by hand plus an import of Spotify's "Download your data" listening history, filtered by keywords.
-- **Year-end recap:** an animated tap-through story of the year, saved as an image.
+- **Year-end recap:** an animated tap-through story of the year, with last year beside it, saved as an image. It appears from December 15 through January 1.
+- **Quick panel (Mac app):** move the cursor to the top middle of the screen, over the notch, and today's practices drop down to tick off.
+- **Storage:** Settings shows how little space your records take. Daily records older than last year can be cleared; yearly totals and your notes stay.
 - **Your words, your look:** click the pencil beside any name to rename it. Eight palettes, each in light and dark: maroon and gold (the default, taken from the handwritten note), burnt orange, forest green, ocean blue, purple, pink, royal blue and saffron. Eight font styles. The logo is his original handwriting; Settings has three other versions, or you can use your own picture. You can also swap the photo in any section.
 - **Reminders:** pick any times and days in Settings. The Mac app sends notifications even when it's closed. The browser version adds the times to your calendar, or `install.sh` can set up a daily pop-up.
 
@@ -51,7 +53,7 @@ The installer asks for a word, a browser and optional reminder times. Run it aga
 
 The handwritten line is by Mahant Swami Maharaj, traced from the Brahmavidya no Path 17 card (1 January 2026), © BAPS Swaminarayan Sanstha, used with permission.
 
-The photos inside `index.html` are © BAPS Swaminarayan Sanstha and were resized. Some come from Wikimedia Commons and keep their own licenses. The others come from Swaminarayan Bliss magazine and are used with permission, which does not extend to reuse elsewhere:
+The photos inside `index.html` are © BAPS Swaminarayan Sanstha and were resized. Some come from Wikimedia Commons and keep their own licenses. The others, most of them from Swaminarayan Bliss magazine, are used with permission, which does not extend to reuse elsewhere:
 
 | Photo | License |
 | --- | --- |
@@ -61,7 +63,7 @@ The photos inside `index.html` are © BAPS Swaminarayan Sanstha and were resized
 | [HDH Mahant Swami Maharaj](https://commons.wikimedia.org/wiki/File:Image_1_-_HDH_Mahant_Swami_Maharaj.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [Mahant Swami Maharaj with his hands together in greeting](https://download.baps.org/Data/Sites/1/Media/Otherfiles/05_06_Bliss_July_August_2024.pdf#page=12) | Swaminarayan Bliss, July–August 2024, used with permission |
 | [Mahant Swami Maharaj speaking to an assembly with a book open in his hand](https://download.baps.org/Data/Sites/1/Media/Otherfiles/Bliss_May_June_2025___L.pdf#page=13) | Swaminarayan Bliss, May–June 2025, used with permission |
-| [Youths clapping and offering prayers before Mahant Swami Maharaj in Bochasan](https://download.baps.org/Data/Sites/1/Media/Otherfiles/Bliss_Sept_Oct__2024.pdf#page=51) | Swaminarayan Bliss, September–October 2024, used with permission |
+| Mahant Swami Maharaj holding a violin and bow | Used with permission |
 | [Mahant Swami Maharaj raising his hand as karyakars cheer around him](https://download.baps.org/Data/Sites/1/Media/Otherfiles/Bliss_Sept_Oct__2024.pdf#page=13) | Swaminarayan Bliss, September–October 2024, used with permission |
 
 This is a personal project. It is not made or endorsed by BAPS Swaminarayan Sanstha.
