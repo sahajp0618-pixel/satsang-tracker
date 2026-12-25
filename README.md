@@ -21,6 +21,12 @@ An unofficial, offline tracker for a satsangi's daily ahnik. It's one HTML file 
 
 In a browser, data is stored in local storage. Use **Settings → Export backup** regularly.
 
+## Download
+
+**[Download Antardrashti for Mac](https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest/download/Antardrashti.dmg)** · [Installation guide (PDF)](https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest/download/How-to-install-Antardrashti.pdf)
+
+It's free, with no ads, purchases or donations.
+
 ## Install as a Mac app
 
 1. Download `Antardrashti.dmg` from [Releases](https://github.com/sahajp0618-pixel/satsang-tracker/releases/latest). An illustrated PDF guide is there too. Open the file and drag **Antardrashti** into **Applications**. If you open it without dragging, it offers to move itself there.
