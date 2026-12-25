@@ -1,5 +1,5 @@
 // The quick panel: a small sign of today's progress rests beside the notch. The notch comes
-// alive when the cursor gets close, then opens into today's practices on a sheet of Liquid Glass. The page keeps the data; this only shows it and passes on clicks.
+// alive when the cursor gets close, then opens into today's ahnik on a sheet of Liquid Glass. The page keeps the data; this only shows it and passes on clicks.
 import Cocoa
 import SwiftUI
 
@@ -656,7 +656,7 @@ final class QuickPanel {
     private var hide: Timer?
     private var screen: NSScreen?
     private var opening = false
-    private var ready = false // the page has sent today's practices, so opening needn't wait for it
+    private var ready = false // the page has sent today's ahnik, so opening needn't wait for it
     private var slipped = Date.distantPast // when it closed because the cursor left
     private(set) var isOpen = false
 
@@ -891,7 +891,7 @@ final class QuickPanel {
         }
     }
 
-    /// Plays the boxes' ending, then opens today's practices.
+    /// Plays the boxes' ending, then opens today's ahnik.
     private func celebrate(_ value: Any?) {
         let m = model
         func finish() {

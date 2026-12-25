@@ -45,19 +45,19 @@ How clearly could I explain Akshar and Purushottam to a friend?
 What does it mean to me that Bhagwan is present and not far away?
 What part of our upasana do I repeat without having understood?
 What does it mean to become aksharrup, in my own simple words?
-How does understanding Akshar change the way I offer devotion to Purushottam?
+How does understanding Akshar change the way I offer bhakti to Purushottam?
 What question about our siddhant have I never asked out loud?
 When I say the name Swaminarayan, what do I understand by it?
 How does knowing that Bhagwan has a divine form affect my darshan?
-What is the difference between worshipping with habit and worshipping with understanding?
-How would I describe the relationship between devotee and Bhagwan in our tradition?
+What is the difference between doing puja out of habit and doing puja with understanding?
+How would I describe the relationship between bhakta and Bhagwan in our tradition?
 Which part of our philosophy comforts me the most, and why?
 What does offering bhakti to Purushottam as aksharrup look like on a normal weekday?
 Who could I learn our siddhant from this month?
 Where does my understanding of upasana become shaky when someone questions me?
 What helps me feel that the murti before me is truly Bhagwan?
-How did my idea of God change as I grew in satsang?
-How would my prayers change if I felt I was sitting right in front of Bhagwan?
+How did my understanding of Bhagwan change as I grew in satsang?
+How would my prarthana change if I felt I was sitting right in front of Bhagwan?
 What sacrifices were made so that this upasana could reach me?
 How can I honor those who built mandirs for Akshar and Purushottam?
 What one idea from our siddhant do I want to live today, not just know?
@@ -69,7 +69,7 @@ When have I felt that the guru knew my heart?
 What has the guru asked of us that I have quietly postponed?
 If the guru sat beside me for one hour today, what would I do differently?
 What can I learn from the way the guru listens to people?
-What do the guru's hands folded in prayer teach me?
+What do the guru's folded hands teach me?
 How does the guru treat people who can give nothing back?
 Which small act of the guru has stayed with me for years?
 What would I ask the guru if I had one question?
@@ -104,12 +104,12 @@ How is atmanishtha different from not caring about people?
 What pain could I bear better with the thought "I am the atma"?
 At what point today can I pause and remember my true self?
 # Nishchay: firm conviction
-What is my faith built on: experience, understanding or habit?
+What is my nishtha built on: experience, understanding or habit?
 Which event in my life tested my conviction, and what held me up?
-What would shake my faith, and why does it have that power?
+What would shake my nishtha, and why does it have that power?
 Whose conviction inspires me, and what did it cost them?
 How do I act when I have a doubt: do I ask, hide it or let it grow?
-What makes my faith stronger than it was five years ago?
+What makes my nishtha stronger than it was five years ago?
 Do I trust Bhagwan as much on a bad day as on a good one?
 What would I hold on to if everyone around me stopped believing?
 When did Bhagwan prove Himself to me without my asking?
@@ -117,22 +117,22 @@ Is there a doubt I am carrying that I should take to someone wise?
 How would I explain to a friend why I believe?
 What do I do daily that keeps my conviction alive?
 Does my conviction show in my choices or only in my words?
-When a prayer seems unanswered, what helps me keep trusting Bhagwan?
-Which story of a devotee's unshaken faith do I return to?
-What is the difference between blind faith and settled faith?
-When life is comfortable, does my faith become deeper or sleepier?
+When my prarthana seems unanswered, what helps me keep trusting Bhagwan?
+Which prasang of a bhakta's unshaken nishtha do I return to?
+What is the difference between blind belief and settled nishtha?
+When life is comfortable, does my nishtha become deeper or sleepier?
 What would complete trust look like in one area of my life this week?
 How firm is my conviction that Bhagwan is manifest before me through the guru?
-If my faith were a tree, what would its roots be drinking from?
+If my nishtha were a tree, what would its roots be drinking from?
 # Mahima: knowing the greatness
 What greatness in satsang have I grown so used to that I no longer see it?
 When did I last speak about Bhagwan's greatness with real joy?
-Which devotee's life shows me the mahima of satsang?
-If I met a great devotee in plain clothes today, would I recognize the greatness?
+Which bhakta's life shows me the mahima of satsang?
+If I met a great bhakta in plain clothes today, would I recognize the greatness?
 How does knowing someone's mahima change the way I serve them?
 What would I notice in the mandir if I walked in for the first time?
 Which act of Bhagwan's compassion moves me the most?
-What makes a simple devotee greater than a famous person?
+What makes a simple bhakta greater than a famous person?
 How much of my conversation today was about something truly great?
 What do I know about the sadhus' sacrifices, and how often do I think of them?
 Which prasang can I tell someone this week that shows Bhagwan's glory?
@@ -226,7 +226,7 @@ What good have I seen in someone and never told them?
 If I could borrow one virtue from a friend, which would it be?
 What happens in my mind just before I judge someone?
 How would I describe my most difficult relative using only true and kind words?
-Which devotee do I respect more now than when I first met them, and why?
+Which bhakta do I respect more now than when I first met them, and why?
 What if the person who upset me was having the hardest day of their life?
 Can I end today by listing three virtues I saw in others?
 # Dasbhav: the attitude of a servant
@@ -334,7 +334,7 @@ Who can I share a divine memory with today?
 What picture do I see most often in a day, and could it be Bhagwan's?
 When I am hurt, how long does it take me to remember Bhagwan?
 What memory would I want in my mind at my last breath?
-# Sabha and mandir: the company of devotees
+# Sabha and mandir: the company of bhaktas
 What did I carry home from the last sabha?
 Why do I go to sabha, honestly?
 What do I miss when I miss sabha?
@@ -349,7 +349,7 @@ What did my local mandir cost those who built it?
 How can I help someone else enjoy sabha more?
 Do I sit in sabha as a listener or as a judge?
 What line from a sabha years ago still guides me?
-What happens to my mood after I have been with devotees?
+What happens to my mood after I have been with bhaktas?
 What would I tell a friend who asks why I give up my weekend evening?
 How do I behave in the parking lot right after sabha?
 When did I last go to the mandir with nothing to ask for?
@@ -359,7 +359,7 @@ What seva does my sabha need that I have noticed and not offered?
 When did my family last sit together with every screen off?
 What would I like my family to remember about our home?
 Which value do I talk about at home but not show?
-What did I learn about faith from my parents or grandparents?
+What did I learn about shraddha from my parents or grandparents?
 How do I speak to my family when I am tired?
 Who at home feels unheard, and how can I listen today?
 What is one thing I could thank each family member for?
@@ -376,7 +376,7 @@ What tradition do I want to keep alive in my family?
 How do we handle disagreement at home, and what could be gentler?
 What would our home be like if each of us gave up being right for a week?
 If the guru visited our home this evening, what would he see and hear?
-# Kirtan and bhakti: devotion with love
+# Kirtan and bhakti: singing with love
 Which kirtan says what I cannot say in my own words?
 When I sing, am I listening to my voice or thinking of Bhagwan?
 What line of a kirtan has been in my head, and what does it mean?
@@ -388,36 +388,36 @@ What did the poet of my favorite kirtan understand that I am still learning?
 How does my heart feel different after ten minutes of kirtan?
 What would it mean for my whole day to be an offering?
 What do I love more than I love Bhagwan, on most days?
-When has devotion made me forget the time?
+When has bhakti made me forget the time?
 How can I make cooking, driving or cleaning a form of bhakti?
-Who taught me my first kirtan or prayer, and what do I remember of them?
+Who taught me my first kirtan or shlok, and what do I remember of them?
 What is the difference between liking kirtan and longing for Bhagwan?
 Which kirtan would I like to learn by heart this month?
 What do I listen to by default, and what does it feed in me?
 What does Bhagwan enjoy more: my skill or my sincerity?
 When I clap in sabha, is my mind there too?
-What would one act of pure, unhurried devotion look like today?
-# Katha and scripture: listening and reflecting
+What would one act of pure, unhurried bhakti look like today?
+# Katha and shastra: listening and reflecting
 What is the last thing I read that changed how I acted?
-Which teaching do I know well and practice poorly?
+Which updesh do I know well and live poorly?
 What passage has annoyed me, and could it be meant for me?
 How much of what I read stays with me until evening?
-What question would I like a scripture to answer for me right now?
+What question would I like a shastra to answer for me right now?
 When I read, do I think "this is for him" or "this is for me"?
-Which character in the scriptures am I most like today?
+Which bhakta in the shastras am I most like today?
 What sentence do I want to memorize so that it is there when I need it?
 How would I explain what I last read to a ten-year-old?
-Why did those who recorded the scriptures take such care for people they would never meet?
+Why did those who recorded the shastras take such care for people they would never meet?
 What have I understood this year that I had only heard before?
 What stops me from reading each day, and how long would five minutes really take?
-Which teaching has proved itself true in my life?
+Which updesh has proved itself true in my life?
 How do I listen to a speaker I do not find interesting?
 What could I write down today so that I do not forget it?
-What do I do with a teaching that I do not yet understand?
+What do I do with an updesh that I do not yet understand?
 What would change if I read one page slowly instead of ten quickly?
 Who could I read with?
-Which teaching do I need before my next difficult conversation?
-If I could keep only one page of scripture with me, which would it be?
+Which updesh do I need before my next difficult conversation?
+If I could keep only one page of shastra with me, which would it be?
 # Vairagya: loosening attachment
 What possession would upset me most to lose, and why?
 What did I want badly a year ago that I have now forgotten?
@@ -479,7 +479,7 @@ What if the person who angered me did not mean it?
 How soon after anger do I return to peace, and what helps?
 What am I expecting from others that I have never told them?
 Can I be firm today without being harsh?
-Which daily annoyance could become my practice in patience?
+Which daily annoyance could become my sadhana in patience?
 What would I hear if I listened for one more minute before answering?
 # Ego: letting go of "I" and "mine"
 How many times did I say "I" today, and how many of them were needed?
@@ -496,7 +496,7 @@ How do I feel when someone does better the thing I am known for?
 What have I achieved without anyone's help at all?
 Is there a "thank you" that my ego has been delaying?
 When I give advice, am I helping them or enjoying being wise?
-What am I proud of spiritually, and is that a danger?
+What am I proud of in my satsang, and is that a danger?
 How would I act if no one could ever know what I did today?
 What am I trying to prove, and to whom?
 Whose forgiveness am I too proud to ask for?
@@ -512,7 +512,7 @@ What race am I running that no one asked me to run?
 How does trusting Bhagwan help me stop comparing my path with someone else's?
 What strength of mine do I ignore because others have different ones?
 When have I made someone else feel smaller in order to feel bigger?
-Do I compare my devotion with other people's devotion?
+Do I compare my bhakti with other people's bhakti?
 What would I pursue if I could not tell anyone about it?
 How would it feel to be happy for everyone I meet today?
 What burden might be hidden behind the life I envy?
@@ -550,8 +550,8 @@ Who stood by me in my hardest time, and what did they do?
 What did I discover about Bhagwan when I had nothing else to hold?
 What pain can I be honest about today, with Bhagwan and with someone I trust?
 Which past hardship am I thankful to have come through?
-How did a devotee I admire hold on to Bhagwan through suffering?
-What small prayer can I offer today, even if I have no strength for more?
+How did a bhakta I admire hold on to Bhagwan through suffering?
+What small prarthana can I offer today, even if I have no strength for more?
 Who else is hurting, and what small comfort could I offer?
 What do I tell myself when things fall apart?
 What one thing is still steady right now?
@@ -560,7 +560,7 @@ How can I pray both for relief and for the strength to keep going?
 What part of this can I change, and what part must I accept?
 What would I say to a friend who was in my place?
 Which of my fears have I already survived?
-How does prasad, prayer or kirtan reach me when words cannot?
+How does prasad, prarthana or kirtan reach me when words cannot?
 When I am in pain, what helps me stay close to satsang?
 What do I want to be able to say about how I lived through this time?
 What help do I need, and whom can I ask for it today?
@@ -585,18 +585,18 @@ What would I write in a letter of thanks to Bhagwan tonight?
 How does my mood change when I list what went right?
 What water, food or shelter did I use today without a thought?
 Whose love have I taken for granted?
-If gratitude were my only prayer today, what would I say?
+If gratitude were my only prarthana today, what would I say?
 # Time: the value of this life
 If this were my last year, what would I stop doing at once?
 What did I spend the most time on yesterday, and was it worth a part of my life?
-What do I keep saying I will do "later" in my spiritual life?
+What do I keep saying I will do "later" in my satsang?
 What do I want people to feel when they remember me?
 How many more festivals might I celebrate with my parents or elders?
-Which spiritual goal do I want to give real time to this month?
+Which satsang goal do I want to give real time to this month?
 Why was I given this human life, and what am I using it for?
 Which hour of today can I give entirely to something that lasts?
 What did I waste today, and what will I do with that lesson?
-What would my calendar say I worship?
+What would my calendar say I value most?
 How would I spend a free day if my goal were peace rather than entertainment?
 What is urgent in my life that is not important?
 What is important in my life that never feels urgent?
@@ -612,7 +612,7 @@ Whose company makes me better without them trying?
 Whose company leaves me restless, and why do I return to it?
 What kind of company am I to others?
 Which conversations today lifted my mind, and which lowered it?
-Who can I speak to honestly about my spiritual struggles?
+Who can I speak to honestly about my struggles in satsang?
 What do the five people I talk to most have in common?
 What voices do I listen to through my headphones and my screen?
 When did a good friend stop me from making a mistake?
@@ -643,9 +643,9 @@ If I watched a film of my day, where would I look away?
 What one question about myself am I avoiding?
 Where is there a gap between what I say and what I do?
 What did I judge in someone today that I have also done?
-What is the next single step in my spiritual growth?
+What is the next single step in my sadhana?
 Which virtue do people think I have that I know I do not?
-How honest am I in my prayers?
+How honest am I in my prarthana?
 What would I change first if I could change only what is inside me?
 How do I spend my time when no one is counting on me?
 What would I like to be able to write here one year from today?
@@ -660,7 +660,7 @@ How does it feel to please someone who wants nothing from me?
 When have I sensed that Bhagwan was pleased with me?
 What do I do for applause that I could do for rajipo instead?
 Which habit would the guru be happiest to see me give up?
-What did a great devotee do to earn the guru's joy, and what can I copy?
+What did a great bhakta do to earn the guru's joy, and what can I copy?
 Would I still do the right thing if it pleased only Bhagwan and nobody else?
 How would I treat my rival if I wanted to please the guru?
 What stands between what I want and what the guru wants for me?
@@ -683,8 +683,8 @@ How do I behave when I am under pressure?
 What would I refuse to do even for a great reward?
 How can I use what I am studying or building to serve others?
 When I fail at something, what do I decide about myself?
-Am I balancing effort and prayer, or leaning on only one?
-How do I respond when friends make fun of something sacred to me?
+Am I balancing effort and prarthana, or leaning on only one?
+How do I respond when friends make fun of something in my satsang?
 What boundary would protect my time for satsang?
 How do I spend my first paycheck, bonus or pocket money, and what does it say?
 Which quality learned in satsang helps me most in my work?
@@ -725,7 +725,7 @@ What does becoming free from maya and my swabhavs mean to me?
 What would I want to say to Bhagwan when I meet Him?
 How would I live if moksha were my first priority and not my last?
 Which attachment am I afraid to let go of, and what would help me loosen it?
-Who has shown me how to live and grow old with faith?
+Who has shown me how to live and grow old with shraddha?
 What does it mean to be content here and still long for Akshardham?
 What habit would I not want to carry any further on this journey?
 Why do I need the gunatit guru to become aksharrup and attain moksha?

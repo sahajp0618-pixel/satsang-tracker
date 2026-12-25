@@ -6,7 +6,7 @@ Last updated: December 25, 2026
 
 ## What the app keeps, and where
 
-Your name, daily practices, notes, readings, reminders, settings and any photos you add are saved only on your device:
+Your name, daily ahnik, notes, readings, reminders, settings and any photos you add are saved only on your device:
 
 - **Mac app:** `~/Library/Application Support/Satsang Tracker/tracker.json`. macOS also keeps a few small preferences for the app.
 - **Browser version:** your browser's local storage.
