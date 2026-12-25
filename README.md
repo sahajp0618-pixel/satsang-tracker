@@ -54,7 +54,7 @@ The installer asks for a word, a browser and optional reminder times. Run it aga
 | --- | --- |
 | `index.html` | The whole app |
 | `mac/` | Source and build script for the Mac app |
-| `site/` | The website. Deployed with `vercel deploy --prod` from that folder |
+| `site/` | The website. Vercel publishes this folder whenever `main` changes |
 | `film/` | Source of the short film on the website. `render.mjs` draws it, `add-music.sh` adds a song |
 | `install.sh` | Copies the app to `~/SatsangTracker`, adds the Terminal word to `~/.zshrc`, sets up the reminder LaunchAgent |
 | `uninstall.sh` | Reverses the installer; nothing is permanently deleted |

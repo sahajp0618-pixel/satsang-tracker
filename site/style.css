@@ -137,3 +137,24 @@ footer{background:var(--night);color:#E9D6CF;padding:56px var(--pad) 64px;font-s
 @media(min-width:901px) and (max-height:800px){.note{padding:22px 0 18px}.note img{max-height:17vh}.hero{padding-bottom:32px}.sheet{padding-bottom:14px}.rows li{min-height:46px}}
 @media(max-width:900px){[data-state=shut] .sheet{height:38px;min-height:0!important;padding-block:0;overflow:hidden}}
 @media(max-width:560px){.q{min-height:5.300em}}
+/* every photo sits in a round double frame, like the double gold line around the note in the app */
+.ph,.kath,.viol,.open .ph,.dawn .ph,.night .ph,.close .ph{aspect-ratio:1;width:100%;max-width:600px;max-height:none;margin:0;align-self:center;justify-self:center;border-radius:50%;padding:clamp(7px,.8vw,12px);border:2px solid var(--ring,var(--line));overflow:visible}
+.ph img{border-radius:50%;aspect-ratio:1;object-fit:cover}
+.dawn,.k2{--ring:var(--lead)}
+.dawn .ph img{object-position:26% 50%}.kath img{object-position:12% 50%}.viol img{object-position:58% 50%}.open .ph img{object-position:88% 50%}.night .ph img{object-position:50% 37%}.close .ph img{object-position:50% 50%}
+@media(min-width:901px){
+  .dawn{grid-template-columns:1fr 1fr;padding:var(--gap) var(--pad) 0;row-gap:clamp(48px,6vw,96px)}.dawn .txt{padding:0}.dawn .more{justify-self:start;align-self:center;padding:0 0 calc(var(--gap)*.42)}.dawn .ui{margin:0 0 calc(var(--gap)*-.42)}
+  .open{grid-template-columns:.8fr 1.2fr;gap:clamp(32px,5vw,88px);margin-left:0}.open .ui{margin-left:0}
+  .sound{grid-template-columns:1fr 1fr}.sound>*{margin:0}.kath,.viol{width:calc(100% - var(--pad)*2);margin:clamp(48px,6vw,96px) var(--pad)}.k1{padding-left:0}
+  .night{padding:var(--gap) var(--pad)}.night .txt{padding:0}
+  .close{padding:var(--gap) var(--pad)}.close .txt{padding:0 0 0 clamp(28px,5vw,88px)}
+}
+.sound{grid-template-areas:"kp kt" "vt vp"}.kath{grid-area:kp}.k1{grid-area:kt}.k2{grid-area:vt}.viol{grid-area:vp}
+.sound{background:linear-gradient(var(--paper) 50%,var(--sun) 50%)}.k2{background:none}.viol{--ring:var(--lead)}
+@media(max-width:900px){
+  .ph,.kath,.viol,.open .ph,.dawn .ph,.night .ph,.close .ph{width:calc(100% - var(--pad)*2);max-width:460px;margin:56px auto 0}
+  .night .txt,.close .txt{padding-top:44px}.k1{padding-block:36px 56px}.k2{padding-block:36px 64px}
+  .sound{grid-template-areas:"kp" "kt" "vp" "vt";background:var(--paper)}.viol{margin:0;width:100%;max-width:none;border:0;border-radius:0;padding:56px var(--pad) 0;background:var(--sun);display:grid;justify-items:center;aspect-ratio:auto}.viol img{max-width:460px;border:2px solid var(--lead);padding:8px}.k2{background:var(--sun)}
+  .open .ph{margin:0 auto}.open .ui{margin:32px var(--pad) 0}
+}
+.open{margin-bottom:0}.map{padding-top:var(--gap)}
