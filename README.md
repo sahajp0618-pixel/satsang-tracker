@@ -51,7 +51,7 @@ The installer asks for a word, a browser and optional reminder times. Run it aga
 
 The handwritten line is by Mahant Swami Maharaj, traced from the Brahmavidya no Path 17 card (1 January 2026), © BAPS Swaminarayan Sanstha, used with permission.
 
-The photos inside `index.html` are from Wikimedia Commons, resized, © BAPS Swaminarayan Sanstha. The photos keep their own licenses:
+The photos inside `index.html` are © BAPS Swaminarayan Sanstha and were resized. Some come from Wikimedia Commons and keep their own licenses. The others come from Swaminarayan Bliss magazine and are used with permission, which does not extend to reuse elsewhere:
 
 | Photo | License |
 | --- | --- |
@@ -59,5 +59,9 @@ The photos inside `index.html` are from Wikimedia Commons, resized, © BAPS Swam
 | [Mahant Swami Maharaj performing arti](https://commons.wikimedia.org/wiki/File:Mahant_Swami_Maharaj_performs_the_arti.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Mahant Swami Maharaj discoursing on the Vachanamrut](https://commons.wikimedia.org/wiki/File:Mahant_Swami_Maharaj_discoursing_on_the_Vachanamrut.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [HDH Mahant Swami Maharaj](https://commons.wikimedia.org/wiki/File:Image_1_-_HDH_Mahant_Swami_Maharaj.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Mahant Swami Maharaj with his hands together in greeting](https://download.baps.org/Data/Sites/1/Media/Otherfiles/05_06_Bliss_July_August_2024.pdf#page=12) | Swaminarayan Bliss, July–August 2024, used with permission |
+| [Mahant Swami Maharaj speaking to an assembly with a book open in his hand](https://download.baps.org/Data/Sites/1/Media/Otherfiles/Bliss_May_June_2025___L.pdf#page=13) | Swaminarayan Bliss, May–June 2025, used with permission |
+| [Youths clapping and offering prayers before Mahant Swami Maharaj in Bochasan](https://download.baps.org/Data/Sites/1/Media/Otherfiles/Bliss_Sept_Oct__2024.pdf#page=51) | Swaminarayan Bliss, September–October 2024, used with permission |
+| [Mahant Swami Maharaj raising his hand as karyakars cheer around him](https://download.baps.org/Data/Sites/1/Media/Otherfiles/Bliss_Sept_Oct__2024.pdf#page=13) | Swaminarayan Bliss, September–October 2024, used with permission |
 
 This is a personal project. It is not made or endorsed by BAPS Swaminarayan Sanstha.
