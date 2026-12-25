@@ -2,7 +2,7 @@
 
 > અંતર્દૃષ્ટિ એ જ સત્સંગ છે. Looking within is itself satsang.
 
-An offline tracker for a BAPS satsangi's daily ahnik. It's one HTML file that runs in your browser on a Mac, with no account or server. Your records never leave your computer. The Mac app goes online only to ask GitHub whether there's a newer version, and you can turn that off. Install it as a Mac app, or open it from Terminal with a word you choose.
+An unofficial, offline tracker for a satsangi's daily ahnik. It's one HTML file that runs in your browser on a Mac, with no account or server. Your records never leave your computer. The Mac app goes online only to ask GitHub whether there's a newer version, and you can turn that off. Install it as a Mac app, or open it from Terminal with a word you choose.
 
 - **Today:** puja, mansi puja, malas, dandvats, pradakshinas, reading, kirtan, ghar sabha, darshan, niyams, plus a daily reflection. Every practice is editable.
 - **Looking back:** current and best streak, last 30 days, a full-year calendar, per-practice completion, and a written monthly summary.
@@ -69,4 +69,10 @@ The photos inside `index.html` are © BAPS Swaminarayan Sanstha and were resized
 
 The quick panel's motion is modeled on [BeUI Dynamic Island](https://21st.dev/@starc007/components/be-ui-dynamic-island) by @starc007, rewritten in SwiftUI. The PIN boxes are modeled on [Quarto OTP Input](https://21st.dev/@codeandchill/components/quarto-otp-input) by Code and Chill, rewritten in plain JavaScript and SwiftUI.
 
-This is a personal project. It is not made or endorsed by BAPS Swaminarayan Sanstha.
+## Legal
+
+- [Terms of use and license](LICENSE): free for personal use, provided as is
+- [Privacy](PRIVACY.md): your records never leave your device
+- [Third-party notices](THIRD-PARTY-NOTICES.md): photos, handwriting, animations and trademarks
+
+This is a personal project. It is not made or endorsed by BAPS Swaminarayan Sanstha or Apple.

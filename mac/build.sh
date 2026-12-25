@@ -3,7 +3,7 @@
 # Google Chrome (draws the icon) and Python 3. Works on Apple silicon and Intel Macs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-1.8.0}"
+VERSION="${VERSION:-1.8.1}"
 OUT="$PWD/dist"; WORK="$OUT/work"; APP="$WORK/Antardrashti.app"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 rm -rf "$WORK"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$WORK/icon.iconset"
@@ -24,7 +24,7 @@ iconutil -c icns "$WORK/icon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
 draw dmg-background.svg 640 400 1 "$WORK/bg.png"
 draw dmg-background.svg 640 400 2 "$WORK/bg@2x.png"
 
-cp index.html "$APP/Contents/Resources/"
+cp index.html LICENSE PRIVACY.md THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -39,6 +39,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>13.3</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.lifestyle</string>
+  <key>NSHumanReadableCopyright</key><string>An unofficial personal project, not made or endorsed by BAPS or Apple. Photos and handwriting © BAPS Swaminarayan Sanstha. Privacy, terms and credits are in Settings.</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSFaceIDUsageDescription</key><string>Used to confirm it's you when you reset a forgotten PIN.</string>
 </dict></plist>

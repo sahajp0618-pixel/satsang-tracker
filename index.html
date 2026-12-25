@@ -241,6 +241,7 @@ table.t td.num{font-family:var(--mono);text-align:right}
 @keyframes otpring{from{opacity:.8;transform:scale(.8)}to{opacity:0;transform:scale(var(--to,2.1))}}
 .otp-mote{width:6px!important;height:6px!important;border-radius:50%!important;background:var(--good)}
 .otp.still[data-s=ok] .otp-row{opacity:0}.otp.still .otp-ring{animation:none!important}.otp.still *{transition-duration:.01s!important}
+.fine{font-size:.92rem;margin:0}.fine p{margin:0 0 .7em}.stack>*+.fine{margin-top:18px}summary+.fine{margin-top:8px}
 .lockcard.boxes{text-align:center;justify-items:center}.lockcard.boxes>.icon{margin-inline:auto}.lockcard.boxes .row{justify-content:center}
 .lockcard .row{transition:opacity .25s ease-out}.lockcard.won .row{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.otp-box .otp-win::after{animation:none!important}}
@@ -1901,6 +1902,7 @@ function onboardingHTML(){
     ${newPinHTML("obPin",OBPIN)}
     <small id="pinHelp" class="muted">Keeps casual eyes out on a shared computer. It is not real encryption.</small>
     <p id="obErr" class="err" role="alert"></p>
+    <p class="fine muted">By starting, you accept the terms of use. This is an unofficial personal project.</p>${legalHTML()}
     <div class="row"><button class="btn primary" id="obGo">Start tracking</button>
     <button class="btn ghost" id="obImport">${ic("up")}I have a backup file</button></div>
     <input type="file" id="obFile" accept="application/json,.json" hidden>
@@ -1923,6 +1925,19 @@ function bindOnboarding(){
 }
 const NEWPIN = w=>`New ${w}`;
 let lockText=false; // an older PIN with letters, typed the plain way
+// Short versions of PRIVACY.md and LICENSE, so they can be read without going online.
+const REPO="https://github.com/sahajp0618-pixel/satsang-tracker";
+const legalHTML = ()=>`<details><summary><b>Privacy</b></summary><div class="fine">
+    <p>Your records stay on this device. The maker of this app never receives them. There are no accounts, ads or tracking.</p>
+    ${APP?"<p>The app goes online by itself only to ask GitHub whether there's a new version, and to download it if you agree. Nothing about you or your records is sent, but GitHub can see your internet (IP) address, as any website can. You can turn this off under Updates.</p>":""}
+    <p>Links you click open in your browser, where that website's own policy applies.</p>
+    <p>A PIN or password keeps casual eyes out. It doesn't encrypt your records or the backups you export.</p>
+    <p><a href="${REPO}/blob/main/PRIVACY.md" target="_blank" rel="noopener">Full privacy policy</a></p></div></details>
+  <details><summary><b>Terms of use</b></summary><div class="fine">
+    <p>The app is free for your own personal use. Please ask before publishing copies, changing and sharing it, or using it commercially.</p>
+    <p>It isn't made or endorsed by BAPS Swaminarayan Sanstha or Apple. Its questions and prompts are for personal reflection, may contain mistakes, and aren't official teaching.</p>
+    <p>It's provided as is, without any warranty. To the fullest extent the law allows, the maker isn't liable for lost data or other damage from using it. Your records can't be recovered for you, so export a backup regularly.</p>
+    <p><a href="${REPO}/blob/main/LICENSE" target="_blank" rel="noopener">Full terms</a></p></div></details>`;
 function lockHTML(){
   const box=(title,body,cls="")=>`<div class="center"><div class="panel card-narrow stack lockcard ${cls}">${ic("lock")}<h1>${title}</h1>${body}</div></div>`;
   const err='<p id="pinErr" role="alert" class="err" style="margin-bottom:0"></p>';
@@ -2880,9 +2895,16 @@ function settingsHTML(){
         ${newPinHTML("np",SETPIN)}
         <div class="row"><button class="btn" id="saveProf">Save profile</button>${S.settings.pinHash?`<button class="btn ghost" id="rmPin">Remove ${pinWord()}</button>`:""}</div>
         ${S.settings.pinHash?`<div><p class="muted" style="margin:0 0 8px;font-size:.92rem">${S.settings.recoveryHash?`You have a recovery code for a forgotten ${pinWord()}. Making a new one replaces it.`:`You don't have a recovery code yet, so a forgotten ${pinWord()} `+(APP?"can only be reset with your Mac's password.":"would lock you out.")}</p><button class="btn sm" id="newCode">${S.settings.recoveryHash?"Make a new recovery code":"Make a recovery code"}</button></div>`:""}</div>
-      <details class="panel"><summary><b>Credits</b></summary><div style="font-size:.92rem;margin-top:8px"><p>The handwritten line is by Mahant Swami Maharaj, from the Brahmavidya no Path 17 card (1 January 2026), © BAPS Swaminarayan Sanstha, used with permission. This app is a personal project and isn't made or endorsed by BAPS.</p>
+      <div class="panel stack" id="legal"><h2>Privacy, terms and credits</h2>${legalHTML()}
+      <details><summary><b>Credits</b></summary><div class="fine"><p>The handwritten line is by Mahant Swami Maharaj, from the Brahmavidya no Path 17 card (1 January 2026), © BAPS Swaminarayan Sanstha, used with permission. This app is a personal project and isn't made or endorsed by BAPS.</p>
         <p>Most photos come from Swaminarayan Bliss magazine and Wikimedia Commons. All were resized.</p>${Object.values(PHOTOS).map(p=>`<p>${p.url?`<a href="${p.url}" target="_blank" rel="noopener">${esc(p.alt)}</a>`:esc(p.alt)}. © BAPS Swaminarayan Sanstha, ${p.lic?`<a href="https://creativecommons.org/licenses/by-sa/${p.lic}/" target="_blank" rel="noopener">CC BY-SA ${p.lic}</a>`:`${p.from?`from ${p.from}, `:""}used with permission`}.</p>`).join("")}
-        <p class="muted" style="margin:0">This is a personal tracker. It is not made or endorsed by BAPS Swaminarayan Sanstha.</p></div></details>
+        <p>The quick panel's motion is modeled on <a href="https://github.com/starc007/ui-components" target="_blank" rel="noopener">beUI Dynamic Island</a>, MIT License, Copyright (c) 2026 Saurabh Chauhan. The PIN boxes are modeled on <a href="https://21st.dev/@codeandchill/components/quarto-otp-input" target="_blank" rel="noopener">Quarto OTP Input</a>, MIT License, Copyright (c) Code and Chill.</p>
+        <details><summary>MIT License</summary><p style="white-space:pre-line">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p></details>
+        <p>Mac, macOS and Touch ID are trademarks of Apple Inc., registered in the U.S. and other countries and regions. Other names belong to their owners.</p></div></details></div>
     </div></div></div>`;
 }
 function bindSettings(){
