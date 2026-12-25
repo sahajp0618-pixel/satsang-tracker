@@ -6,15 +6,15 @@ An offline tracker for a BAPS satsangi's daily ahnik. It's one HTML file that ru
 
 - **Today:** puja, mansi puja, malas, dandvats, pradakshinas, reading, kirtan, ghar sabha, darshan, niyams, plus a daily reflection. Every practice is editable.
 - **Looking back:** current and best streak, last 30 days, a full-year calendar, per-practice completion, and a written monthly summary.
-- **Vanchan:** a reading log for any scripture, with summaries and notes. The Vachanamrut has its own grid: the 262 main discourses plus the 11 additional ones, counted separately.
+- **Vanchan:** a reading log for any scripture, with summaries and notes. The Vachanamrut has its own grid: 273 in all: the 262 main discourses plus the 11 additional ones from the Ahmedabad edition, counted separately.
 - **Katha:** save a YouTube or any other link with the speaker, a summary, key lessons and notes, all searchable.
 - **Praptino Vichar:** a question a day from 700 across 35 topics, a journal, and a streak. You can add your own questions. The full list is in `content/vichar-questions.txt`.
 - **Manan map and meanings:** when a word in your reading puzzles you, write `#vairagya` or `[[King Janak]]` in your notes and explain it in its own side note. The map draws itself and joins every scripture, katha and vichar that mentions the same word. You can also draw your own maps. It has hands-on walkthroughs and four examples to copy.
 - **Mukhpath:** a memorization list with spaced reviews (1, 3, 7, 14, 30, 60 days). Pick from a list of scriptures or add your own; the same list is used for daily reading.
 - **Kirtan:** minutes logged by hand plus an import of Spotify's "Download your data" listening history, filtered by keywords.
 - **Year-end recap:** an animated tap-through story of the year, saved as an image.
-- **Your words, your look:** click the pencil beside any name to rename it. Eight palettes, each in light and dark: maroon and gold (the default, taken from the handwritten note), burnt orange, forest green, ocean blue, purple, pink, royal blue and saffron. You can also add your own logo and swap the photo in any section.
-- **Reminders:** pick any times and days in Settings. The Mac app sends notifications even when it's closed, and stays quiet on days you've finished. The browser version adds the times to your calendar, or `install.sh` can set up a daily pop-up.
+- **Your words, your look:** click the pencil beside any name to rename it. Eight palettes, each in light and dark: maroon and gold (the default, taken from the handwritten note), burnt orange, forest green, ocean blue, purple, pink, royal blue and saffron. Eight font styles. You can also add your own logo and swap the photo in any section.
+- **Reminders:** pick any times and days in Settings. The Mac app sends notifications even when it's closed. The browser version adds the times to your calendar, or `install.sh` can set up a daily pop-up.
 
 In a browser, data is stored in local storage. Use **Settings → Export backup** regularly.
 

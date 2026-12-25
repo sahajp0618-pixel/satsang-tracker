@@ -129,15 +129,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             #else
             notificationState(ask: body["ask"] as? Bool == true && !requests.isEmpty) { state in
                 let center = UNUserNotificationCenter.current()
-                center.removeAllPendingNotificationRequests()
-                guard state == "on" else { return reply(state, nil) }
-                var failed = false
-                let group = DispatchGroup()
-                for r in requests {
-                    group.enter()
-                    center.add(r) { error in DispatchQueue.main.async { if error != nil { failed = true }; group.leave() } }
+                center.getPendingNotificationRequests { pending in
+                    DispatchQueue.main.async {
+                        // Clear the old schedule, but not a test that is about to appear.
+                        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0 != "test" })
+                        guard state == "on" else { return reply(state, nil) }
+                        var failed = false
+                        let group = DispatchGroup()
+                        for r in requests {
+                            group.enter()
+                            center.add(r) { error in DispatchQueue.main.async { if error != nil { failed = true }; group.leave() } }
+                        }
+                        group.notify(queue: .main) { reply(failed ? "error" : "on", nil) }
+                    }
                 }
-                group.notify(queue: .main) { reply(failed ? "error" : "on", nil) }
             }
             #endif
         case "notifyTest":

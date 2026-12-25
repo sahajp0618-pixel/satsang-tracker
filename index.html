@@ -51,7 +51,7 @@ main{padding:28px 16px 96px;max-width:1120px;margin:0 auto}
 }
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r2);border:1px solid var(--field);background:var(--card);cursor:pointer;font-weight:600;transition:background .15s ease-out,transform .15s ease-out}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:5px 16px;line-height:1.3;border-radius:var(--r2);border:1px solid var(--field);background:var(--card);cursor:pointer;font-weight:600;transition:background .15s ease-out,transform .15s ease-out}
 .btn:hover{background:var(--hover)}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.55;cursor:default}
@@ -60,7 +60,8 @@ main{padding:28px 16px 96px;max-width:1120px;margin:0 auto}
 .btn.primary:disabled:hover{background:var(--accent)}
 .btn.ghost{border-color:transparent;background:transparent}
 .btn.ghost:hover{background:var(--hover)}
-.btn.sm{min-height:38px;padding:0 13px;font-size:.92rem}
+a.btn{color:inherit;text-decoration:none}
+.btn.sm{min-height:38px;padding:4px 13px;font-size:.92rem}
 .btn svg{width:18px;height:18px}
 @media(pointer:coarse){.btn.sm{min-height:44px}}
 
@@ -119,7 +120,7 @@ label.f,.f{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
 .stat .v{font-family:var(--serif);font-size:2.1rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat .l{color:var(--muted);font-size:.9rem;line-height:1.35;margin-top:4px}
 .chart svg{width:100%;height:auto;display:block}
-.chart .wide{overflow-x:auto}.chart .wide svg{min-width:680px}
+.chart .wide{overflow-x:auto}.chart .wide svg{min-width:680px}.chart .wide.mid svg{min-width:0}
 .chart text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
 .hbar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 48px;gap:10px;align-items:center;padding:5px 0;overflow-wrap:anywhere}
 .hbar .track{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
@@ -142,7 +143,7 @@ label.f,.f{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
 .chip[aria-expanded=true]{outline:2px solid var(--ink);outline-offset:2px}
 .chip .n{position:absolute;top:-7px;right:-6px;background:var(--ink);color:var(--card);border-radius:9px;font-size:.68rem;min-width:18px;height:18px;line-height:18px;padding:0 4px}
 .chip.noted::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:2px;margin-left:-7px;border-radius:1px;background:currentColor}
-.key{display:inline-flex;align-items:center;gap:7px;margin-right:16px}
+.key{display:inline-flex;vertical-align:middle;align-items:center;gap:7px;margin-right:16px}
 .key i{width:16px;height:16px;border-radius:4px}
 .vdetail{margin-top:16px;padding:20px;border-radius:var(--r2);background:var(--bg);border:1px solid var(--line);scroll-margin:120px 0 24px}
 .two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
@@ -156,15 +157,22 @@ label.f,.f{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
 .vichar textarea{min-height:190px;font-size:1.05rem}
 
 /* appearance */
-.pals{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(114px,1fr))}
-.pal{padding:0;border:1px solid var(--field);border-radius:14px;overflow:hidden;background:var(--card);cursor:pointer;text-align:left;font-weight:600;font-size:.95rem;transition:transform .15s ease-out}
+.pals{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pal{position:relative;display:flex;flex-direction:column;padding:0;border:1px solid var(--field);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left;transition:transform .15s ease-out}
 .pal:hover{transform:translateY(-2px)}
 .pal[aria-pressed=true]{outline:2.5px solid var(--accent);outline-offset:2px}
-.pal .sw{display:grid;grid-template-columns:1fr 1fr;height:78px}
-.pal .sw>span{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px}
+.pal .sw{display:grid;grid-template-columns:1fr 1fr;height:84px;border-radius:13px 13px 0 0;overflow:hidden}
+.pal .sw>span{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:12px}
 .pal .sw i{display:block;height:7px;border-radius:4px}
-.pal .nm{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:0 11px;border-top:1px solid var(--line)}
-.pal .nm .icon{width:17px;height:17px;color:var(--accent);stroke-width:2.5}
+.pal .nm{flex:1;display:flex;align-items:center;min-height:48px;padding:10px 14px;border-top:1px solid var(--line);font:600 1rem/1.25 var(--sans);white-space:nowrap}
+.pal>.icon{position:absolute;top:-11px;right:-11px;width:26px;height:26px;padding:6px;border-radius:50%;background:var(--accent);color:var(--on);stroke-width:3;box-shadow:0 0 0 2.5px var(--card)}
+.pal.font{justify-content:center;min-height:84px;padding:14px;gap:5px}
+.pal.font b{font-weight:700;font-size:1.45rem;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}.pal.font span{font-size:.95rem;line-height:1.35;color:var(--muted);white-space:nowrap}
+/* names stay on one line: the type steps down with the cards, and once more for the widest font */
+@media(max-width:1240px){.pals{gap:14px}.pal .nm,.pal.font{padding-left:12px;padding-right:12px}.pal .nm{font-size:.92rem}.pals.wide .nm{font-size:.82rem}.pal.font b{font-size:1.2rem}.pal.font span{font-size:.86rem}}
+@media(min-width:960px) and (max-width:1060px),(max-width:700px){.pals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:701px) and (max-width:820px){.pals{gap:12px}.pal .nm{font-size:.88rem}.pals.wide .nm{font-size:.78rem}.pal.font b{font-size:1.1rem}.pal.font span{font-size:.8rem}}
+@media(max-width:420px){.pals{gap:14px 12px}.pal .nm{font-size:.88rem}.pals.wide .nm{font-size:.76rem}.pal.font b{font-size:1.1rem}.pal.font span{font-size:.8rem}}
 
 /* lists */
 .item{padding:14px 0;border-top:1px solid var(--line)}
@@ -227,7 +235,7 @@ table.t td.num{font-family:var(--mono);text-align:right}
 html:has(#recap .slide){overflow:hidden}
 .slide .rbars{height:min(9em,26vh)}
 @media(min-aspect-ratio:11/10){
-  .slide .in{max-width:46em}
+  .slide .in{max-width:52em}
   .slide .in.duo{max-width:52em;gap:3.4em;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center}
   .slide .duo .rmain{order:-1}
   .slide .rpic{max-height:62vh;margin:0 auto}
@@ -256,7 +264,7 @@ html:has(#recap .slide){overflow:hidden}
 .rbars span{position:absolute;bottom:-1.9em;left:0;right:0;text-align:center;font-family:var(--mono);font-size:.75rem}
 .rlist{font-size:1.05em}
 .rlist div{display:flex;gap:14px;padding:8px 0;border-top:1px solid color-mix(in oklab,currentColor 25%,transparent)}
-.rlist div b{font-family:var(--mono);width:1.6em}
+.rlist div b{flex:none;font-family:var(--mono);width:1.6em}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.2em 1.4em}
 .rgrid .v{font-family:var(--serif);font-size:2.7em;font-weight:700;line-height:1}
 .rgrid .l{font-size:1em}
@@ -283,7 +291,6 @@ label:has(input.sr:focus-visible){outline:3px solid var(--accent);outline-offset
 input[type=date]{border:1px solid var(--field);border-radius:var(--r1);padding:10px 12px;background:var(--card);min-height:44px;width:100%}
 /* the note */
 .brandrow .brand{font-size:1.16rem;overflow-wrap:break-word;hyphens:manual}
-.daynav+.quote{margin-top:10px}
 .quote{position:relative;margin:0;padding:24px 28px 20px;text-align:center;background:var(--card);border-radius:var(--r3);box-shadow:inset 0 0 0 1px var(--gold),inset 0 0 0 5px var(--card),inset 0 0 0 6px var(--gold)}
 .quote svg{display:block;width:min(100%,560px);height:auto;margin:0 auto;color:var(--ink)}
 .quote>i{display:block;position:relative;width:min(56%,220px);height:1px;margin:16px auto 12px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
@@ -363,6 +370,35 @@ input[type=date]{border:1px solid var(--field);border-radius:var(--r1);padding:1
 .tourhi{position:fixed;z-index:40;border-radius:14px;box-shadow:0 0 0 3px var(--accent),0 0 0 200vmax rgb(0 0 0/.34);pointer-events:none;transition:all .2s ease-out}
 .tourbox{position:fixed;z-index:41;width:min(350px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 50px -12px rgb(0 0 0/.5)}
 .tourbox p{margin:8px 0 12px;font-size:.96rem}.tourbox .task{padding:10px 12px;border-radius:var(--r1);background:var(--soft);color:var(--softink)}
+
+/* layout polish */
+.stack>*+.quote{margin-top:18px}
+table.t td.num,table.t th:last-child{white-space:nowrap;width:1%}
+.practice .ed,.practice .edt,.item .ed,.item .edt{display:inline}.practice .edt,.item .edt{overflow-wrap:break-word}
+/* the room for the pencil belongs to the last word, so the pencil never lands on a line of its own */
+.practice .edt,.item .edt{padding-right:34px}.practice .pen,.item .pen{display:inline-grid;vertical-align:middle;margin:-6px 0 -6px -32px}
+@media(pointer:coarse){.practice .edt,.item .edt{padding-right:46px}.practice .pen,.item .pen{margin-left:-44px}}
+.brandrow .brand .edt{overflow-wrap:break-word}
+@media(min-width:960px){.brandrow{gap:8px}.brandrow .brand{font-size:1.02rem;padding-right:0}.brandrow .pen{width:26px}}
+.entry>.row+.pre,.entry>.row+.lessons,.topicbar+.thought{margin-top:10px}
+.ringwrap h3{margin-bottom:4px}.slide .title+.big{margin-top:.14em}
+.acts{gap:4px}.acts .btn{padding-left:10px;padding-right:10px}
+.prac>.pn{flex:1 1 0;min-width:0}.prac>.pt{flex:0 0 198px}.prac>.pt.goal{flex-basis:118px}.prac>.pg{flex:0 0 68px}
+.stack>.rem+.rem{margin-top:0}.rem .row{flex-wrap:nowrap;gap:6px}.rem input[type=time]{width:144px}
+@media(max-width:1180px){.rem input[type=text]{flex:1 1 calc(100% - 156px)}.rem>.row{margin-left:auto}}
+@media(max-width:1180px){.acts .btn{padding-left:9px;padding-right:9px;font-size:.86rem}}
+@media(max-width:480px),(min-width:960px) and (max-width:1080px){.acts{flex:1 1 100%}.acts .btn{flex:1 1 auto}.acts .btn:first-child{flex-basis:100%}.prac>.pn{flex-basis:100%}.prac>.pt,.prac>.pt.goal{flex:1 1 0}.prac>.pg{flex-basis:84px}}
+@media(max-width:480px){
+  .rem input[type=text]{order:1;flex-basis:100%}.rem .remdays{order:2}
+  input[type=search]{max-width:none!important}
+  .daynav.past h1{font-size:1.55rem}
+  .stepper button{width:40px}.stepper input[type=number]{width:44px}
+}
+@media(max-width:380px){.brandrow{gap:7px}.brandrow .brand{font-size:.98rem}.brandrow .pen{width:26px}.pal .nm{font-size:.82rem}.pals.wide .nm{font-size:.7rem}.pal.font b{font-size:1rem}.pal.font span{font-size:.75rem}}
+#mPick,#mAdd,.mapstage,#mSide,#plist,.termbar,#vNotes,.glos{scroll-margin-top:24px}
+@media(max-width:600px){.daynav.past h1{order:-1;flex:1 0 100%}.chart .wide.mid svg{min-width:540px}}
+@media(max-width:959px){#mPick,#mAdd,.mapstage,#mSide,#plist,.termbar,#vNotes,.glos{scroll-margin-top:130px}}
+@media(min-width:600px) and (max-aspect-ratio:11/10){.slide .in.tallpic{grid-template-columns:auto minmax(0,1fr);gap:2.4em;align-items:center}.slide .tallpic .rpic{max-height:46vh}}
 </style>
 </head>
 <body>
@@ -454,7 +490,7 @@ Who or what do I secretly believe controls my future?
 What did I receive today that no effort of mine produced?
 How would I speak about my success if I remembered the all-doer?
 What decision do I need to pray about before I make it?
-If this difficulty was allowed for my growth, what is it growing in me?
+How can I lean on Bhagwan in a difficulty I do not understand?
 # Akshar-Purushottam: upasana and understanding
 How clearly could I explain Akshar and Purushottam to a friend?
 What does it mean to me that Bhagwan is present and not far away?
@@ -467,7 +503,7 @@ How does knowing that Bhagwan has a divine form affect my darshan?
 What is the difference between worshipping with habit and worshipping with understanding?
 How would I describe the relationship between devotee and Bhagwan in our tradition?
 Which part of our philosophy comforts me the most, and why?
-What does serving Purushottam as an akshar-minded devotee look like on a normal weekday?
+What does offering bhakti to Purushottam as aksharrup look like on a normal weekday?
 Who could I learn our siddhant from this month?
 Where does my understanding of upasana become shaky when someone questions me?
 What helps me feel that the murti before me is truly Bhagwan?
@@ -510,9 +546,9 @@ Which label have I worn for so long that I forgot it is only a label?
 How would I treat my body if I saw it as a means to serve Bhagwan?
 What do I share with every person I meet today, beneath the surface?
 How does thinking of myself as the atma make seva easier?
-Which fear would lose its power if I remembered that the atma does not die?
+How does knowing that the atma is eternal steady me when I am afraid?
 Do I look at others as bodies or as atmas?
-What does it feel like to sit still and not be anyone in particular?
+What changes in me when I think of my atma as one with Aksharbrahman?
 When my mood falls, can I notice that I am not my mood?
 What would I stop buying if I stopped trying to decorate who I am?
 How is atmanishtha different from not caring about people?
@@ -532,12 +568,12 @@ Is there a doubt I am carrying that I should take to someone wise?
 How would I explain to a friend why I believe?
 What do I do daily that keeps my conviction alive?
 Does my conviction show in my choices or only in my words?
-What prayer went unanswered, and what happened to my faith?
+When a prayer seems unanswered, what helps me keep trusting Bhagwan?
 Which story of a devotee's unshaken faith do I return to?
 What is the difference between blind faith and settled faith?
 When life is comfortable, does my faith become deeper or sleepier?
 What would complete trust look like in one area of my life this week?
-What in my life makes no sense except through faith?
+How firm is my conviction that Bhagwan is manifest before me through the guru?
 If my faith were a tree, what would its roots be drinking from?
 # Mahima: knowing the greatness
 What greatness in satsang have I grown so used to that I no longer see it?
@@ -718,13 +754,13 @@ How is my day different when puja is done with attention?
 What do I feel when I look at the murtis at the start of the day?
 Do I finish puja and leave Bhagwan there, or do I take Him with me?
 What would I say if I spoke to Bhagwan in my own words tomorrow?
-What does applying the tilak and chandlo remind me of?
+What does applying the tilak-chandlo or chandlo remind me of?
 How would I do puja if I knew it were my last?
 Which distraction could I remove from the place where I do puja?
 What is the first thing I reach for when I wake up?
 What have I learned from watching someone else do puja?
 How many of my malas were turned by my fingers and how many by my heart?
-What does a dandvat teach my body and my mind?
+What does bowing in dandvat or panchang pranam teach my body and my mind?
 On days when I do not feel like it, what makes me sit down anyway?
 What small thing can I offer Bhagwan tomorrow with extra love?
 If Bhagwan spoke at the end of my puja, what might He gently point out?
@@ -732,7 +768,7 @@ If Bhagwan spoke at the end of my puja, what might He gently point out?
 What memory of darshan can I return to in ten seconds?
 When I closed my eyes in mansi today, what did I offer?
 Which time of the day do I most easily remember Bhagwan?
-Which time of the day do I most easily forget Him?
+What could remind me of Bhagwan at the hour I usually forget Him?
 What sound, place or smell brings a divine memory back to me?
 What detail of the guru's darshan can I picture clearly right now?
 What would I serve Bhagwan in mansi if He came at this very moment?
@@ -903,7 +939,7 @@ Why does it bother me when I am not mentioned?
 What do I exaggerate when I tell a story about myself?
 What would I do if my best work were credited to someone else?
 Where did my talents come from?
-Which correction am I still resisting because of who gave it?
+Which correction did I need but not want to hear?
 When did my pride last spoil something good?
 What do I hide because it would make me look small?
 Do I listen in order to learn or in order to reply?
@@ -924,7 +960,7 @@ Whose success stung a little, and what does that show me?
 What does scrolling through other people's lives do to my gratitude?
 Can I sincerely pray for someone who has what I want?
 What race am I running that no one asked me to run?
-If Bhagwan gives each of us what we need, what has He chosen for me?
+How does trusting Bhagwan help me stop comparing my path with someone else's?
 What strength of mine do I ignore because others have different ones?
 When have I made someone else feel smaller in order to feel bigger?
 Do I compare my devotion with other people's devotion?
@@ -939,7 +975,7 @@ When someone praises another person in front of me, what do I feel first?
 Which gift of mine could help someone I am jealous of?
 What would contentment look like in my home this week?
 # Kshama: forgiving and being forgiven
-Whom have I not forgiven, and what am I waiting for?
+Whom am I finding it hard to forgive, and what would help me begin?
 What did I need the last time someone forgave me?
 What does carrying this hurt do to me each day?
 Who may be waiting for an apology from me?
@@ -951,35 +987,35 @@ What would I say if I wrote a letter to the one who hurt me?
 Do I forgive but keep reminding them?
 What do I know about the pain of the person who caused me pain?
 When did forgiveness change the course of a relationship I know?
-What would the guru do in this very situation?
+Which example of forgiveness in the guru's life do I want to follow?
 How do I apologize: fully, or with the word "but" in it?
-What good came out of something I once could not forgive?
+What has helped me slowly let go of a hurt I once carried?
 Which small offense can I let go of before I sleep tonight?
-What does my unwillingness to forgive protect?
-If today were my last meeting with that person, what would I want to say?
+What boundary may I still need even after I forgive someone?
+What would I want to say to someone I have hurt?
 How do I treat people after they have admitted a mistake to me?
 What would a heart with no grudges in it feel like?
 # Dukh: finding strength in hardship
-What is this difficulty teaching me that comfort never could?
+What has helped me get through a difficult day before?
 Who stood by me in my hardest time, and what did they do?
 What did I discover about Bhagwan when I had nothing else to hold?
-Is my pain coming from the event or from my resistance to it?
-Which hardship of the past am I now thankful for?
-How did a devotee I admire keep smiling through suffering?
-What can I still offer today, even in this condition?
-Who is going through something harder than I am, and how can I help?
+What pain can I be honest about today, with Bhagwan and with someone I trust?
+Which past hardship am I thankful to have come through?
+How did a devotee I admire hold on to Bhagwan through suffering?
+What small prayer can I offer today, even if I have no strength for more?
+Who else is hurting, and what small comfort could I offer?
 What do I tell myself when things fall apart?
 What one thing is still steady right now?
 How would I face this if I were certain that Bhagwan was beside me?
-Do I pray for the problem to go or for the strength to grow?
+How can I pray both for relief and for the strength to keep going?
 What part of this can I change, and what part must I accept?
 What would I say to a friend who was in my place?
 Which of my fears have I already survived?
 How does prasad, prayer or kirtan reach me when words cannot?
-When I am in pain, do I come closer to satsang or drift away?
+When I am in pain, what helps me stay close to satsang?
 What do I want to be able to say about how I lived through this time?
-What help am I refusing to ask for?
-If this passes in a year, what do I want to have learned?
+What help do I need, and whom can I ask for it today?
+What would give me a little hope for the days ahead?
 # Gratitude: noticing the gifts
 What three things did I receive today without asking?
 Who made my morning possible, from the farmer to the person who cooked?
@@ -988,11 +1024,11 @@ Which teacher or guide shaped me, and do they know?
 What part of my body worked perfectly today without my noticing?
 Who made a sacrifice so that I could live the life I have?
 What ordinary moment today was secretly beautiful?
-What prayer has already been answered that I forgot to acknowledge?
+What kindness from Bhagwan did I notice only after the moment had passed?
 How do I say thank you: with my words, my time or my behavior?
-What problem do I have that others would be glad to have?
+Who helped me with a problem recently, and have I thanked them?
 What did I enjoy today that my grandparents never had?
-Which closed door am I now glad about?
+What did I learn today that I am thankful to know?
 When did I last thank Bhagwan in the middle of the day?
 What do I complain about that is actually a blessing?
 Which volunteer has never heard a thank you from me?
@@ -1007,7 +1043,7 @@ What did I spend the most time on yesterday, and was it worth a part of my life?
 What do I keep saying I will do "later" in my spiritual life?
 What do I want people to feel when they remember me?
 How many more festivals might I celebrate with my parents or elders?
-What would I regret not having done if today were my final day?
+Which spiritual goal do I want to give real time to this month?
 Why was I given this human life, and what am I using it for?
 Which hour of today can I give entirely to something that lasts?
 What did I waste today, and what will I do with that lesson?
@@ -1045,7 +1081,7 @@ Who first brought me into satsang, or kept me in it?
 How can I be a safe and good friend to someone younger in satsang?
 # Antardrashti: looking within
 What did I do today that I would not want the guru to see?
-What did I do today that I would be happy for the guru to see?
+Which good choice did I make today, and what helped me make it?
 What fault have I been explaining instead of changing?
 Am I growing, standing still or slipping back, and how do I know?
 What do people who love me gently keep telling me?
@@ -1118,32 +1154,32 @@ What do I say about others that I would not say in front of them?
 How often do I interrupt, and what am I afraid of missing?
 What promise did I make lightly?
 How would it be to go one whole day without complaining?
-When is my silence kind, and when is it cowardly?
+When is my silence kind, and when do I need to speak up?
 What do I say to myself that I would never say to a friend?
 Which truth do I need to tell, and how can I tell it gently?
 What words do I want the children around me to remember?
 How do I speak to people who serve me in shops and restaurants?
 What piece of gossip can end with me today?
 Do my jokes ever leave someone hurt?
-How would my speech change if Bhagwan were in the room?
+How would my speech change if I remembered that Bhagwan is always with me?
 Which three words does someone in my life need to hear from me?
 # Akshardham and moksha: the goal of life
 What do I really believe is the goal of my life?
 Do my daily choices point toward that goal or away from it?
 What does Akshardham mean to me beyond a place I will go?
-Can I experience a little of that peace while living here today?
+How can I experience a little of the peace of Akshardham while living here today?
 What would I still be missing if I had everything the world offers?
 If I am a traveler in this world, what am I carrying that I do not need?
 What ties me to this world the most tightly?
 How does thinking about the end of life change how I live its middle?
-What does being freed from my own nature mean to me?
+What does becoming free from maya and my swabhavs mean to me?
 What would I want to say to Bhagwan when I meet Him?
 How would I live if moksha were my first priority and not my last?
-Which part of me is afraid of letting go, and what would comfort it?
-Who has shown me how to leave this world with faith?
+Which attachment am I afraid to let go of, and what would help me loosen it?
+Who has shown me how to live and grow old with faith?
 What does it mean to be content here and still long for Akshardham?
 What habit would I not want to carry any further on this journey?
-How does the guru make the path simpler than walking it alone?
+Why do I need the gunatit guru to become aksharrup and attain moksha?
 What do I do daily whose value will not end with this life?
 What does freedom mean to me: doing what I want, or not being ruled by what I want?
 Am I preparing for my future with as much care for the atma as for my savings?
@@ -1196,36 +1232,77 @@ const DEFAULT_SCRIPTURES = [
 function blankState(){
   return {version:1,profile:null,practices:DEFAULT_PRACTICES.map(p=>({...p,active:true})),days:{},vach:{},mukhpath:[],
     kirtan:{keywords:["BAPS","Swaminarayan","Akshar"],plays:[],importedAt:null,files:0},
-    names:{},vachNotes:{},prapti:{},praptiOwn:[],praptiTopic:"",praptiPick:null,terms:{},reminders:[],readings:[],katha:[],maps:[],photosOwn:{},logo:null,scriptures:DEFAULT_SCRIPTURES.map(x=>({...x})),
+    names:{},vachNotes:{},prapti:{},praptiOwn:[],praptiTopic:"",praptiPick:null,terms:Object.create(null),reminders:[],readings:[],katha:[],maps:[],photosOwn:{},logo:null,scriptures:DEFAULT_SCRIPTURES.map(x=>({...x})),
     settings:{lastBackup:null,pinHash:null,recoveryHash:null,palette:"patra",themed:true,mode:"system",photos:true}};
 }
 // Fills in whatever data or a backup saved by an earlier version doesn't have yet.
 const MAX_REM = 8; // macOS keeps at most 64 waiting per app: 8 reminders on 7 days is 56
 function migrate(d){
-  const b=blankState();
+  const b=blankState(), obj=x=>!!x&&typeof x==="object"&&!Array.isArray(x), rid=()=>Math.random().toString(36).slice(2,10);
+  const day=k=>typeof k==="string"&&/^\d{4}-\d\d-\d\d$/.test(k)&&keyOf(parseKey(k))===k, toDay=v=>day(String(typeof v==="string"?v:"").slice(0,10))?v.slice(0,10):todayKey();
+  const str=(o,...ks)=>ks.forEach(k=>{ if(typeof o[k]!=="string") o[k]=typeof o[k]==="number"?String(o[k]):""; });
+  const cut=(t,n)=>[...t].slice(0,n).join(""); // never through the middle of an emoji
+  if(!Array.isArray(d.practices)||(d.days&&!obj(d.days))) throw new Error("not a tracker"); // the caller keeps the original
   ["scriptures","terms","reminders","praptiOwn","readings","katha","maps","photosOwn","names","vachNotes","prapti","mukhpath","vach","kirtan"].forEach(k=>{ if(!d[k]) d[k]=b[k]; });
-  d.settings={...b.settings,...d.settings};
+  // Records the screens can't show are repaired, or dropped when nothing in them can be used. Good ones, and fields we don't know, stay as they are.
+  ["scriptures","reminders","praptiOwn","readings","katha","maps","mukhpath"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=b[k]; });
+  ["terms","photosOwn","names","vachNotes","prapti","vach","kirtan"].forEach(k=>{ if(!obj(d[k])) d[k]=b[k]; });
+  if(!d.days) d.days={};
+  d.profile=obj(d.profile)?d.profile:null; if(d.profile) str(d.profile,"name");
+  d.settings={...b.settings,...(obj(d.settings)?d.settings:{})};
+  d.settings.photos=!!d.settings.photos;
+  if(d.settings.lastBackup!==null&&!day(d.settings.lastBackup)) d.settings.lastBackup=null;
+  ["pinHash","recoveryHash"].forEach(k=>{ if(typeof d.settings[k]!=="string") d.settings[k]=null; });
+  Object.keys(d.days).forEach(k=>{ const v=d.days[k]; if(!day(k)||!obj(v)){ delete d.days[k]; return; }
+    if("read" in v){ v.read=Array.isArray(v.read)?v.read.filter(x=>typeof x==="string"):[]; if(!v.read.length) delete v.read; } if("note" in v) str(v,"note"); });
+  d.practices=d.practices.filter(obj); d.practices.forEach(p=>{ const was=String(typeof p.id==="string"||typeof p.id==="number"?p.id:""); str(p,"name");
+    p.id=/^[\w-]+$/.test(was)&&!["read","note","__proto__"].includes(was)?was:"p"+rid();
+    Object.values(d.days).forEach(v=>{ if(p.id!==was&&was&&!["read","note","__proto__"].includes(was)&&was in v){ v[p.id]=v[was]; delete v[was]; } if(v[p.id]&&typeof v[p.id]==="object") delete v[p.id]; });
+    if(!["check","count","minutes"].includes(p.type)) p.type="count";
+    if("target" in p&&!Number.isFinite(p.target)){ const n=typeof p.target==="string"?Number(p.target):0; if(n>0&&n<1e9) p.target=n; else delete p.target; }
+    if("since" in p&&!day(p.since)) delete p.since; });
+  Object.keys(d.vach).forEach(k=>{ if(!Object.prototype.hasOwnProperty.call(VACH_BY_ID,k)||!Array.isArray(d.vach[k])) delete d.vach[k]; else d.vach[k]=d.vach[k].filter(day); });
+  Object.keys(d.vachNotes).forEach(k=>{ const n=d.vachNotes[k]; if(!obj(n)){ delete d.vachNotes[k]; return; } str(n,"summary","notes"); if(!day(n.updated)) n.updated=toDay(n.updated); });
+  Object.keys(d.prapti).forEach(k=>{ const e=d.prapti[k]; if(!day(k)||!obj(e)) delete d.prapti[k]; else str(e,"text","prompt"); });
+  Object.keys(d.names).forEach(k=>{ if(typeof d.names[k]!=="string") delete d.names[k]; });
+  d.praptiOwn=d.praptiOwn.filter(q=>typeof q==="string"&&q); if(d.praptiPrompts&&!Array.isArray(d.praptiPrompts)) delete d.praptiPrompts; if(d.praptiPrompts) d.praptiPrompts=d.praptiPrompts.filter(q=>typeof q==="string"&&q);
+  if(d.praptiTopic&&typeof d.praptiTopic!=="string") d.praptiTopic=""; if(d.praptiPick&&(!day(d.praptiPick.day)||typeof d.praptiPick.q!=="string")) d.praptiPick=null;
+  d.scriptures=d.scriptures.filter(x=>obj(x)&&typeof x.id==="string"&&x.id&&typeof x.name==="string");
+  d.readings=d.readings.filter(obj); d.readings.forEach(e=>{ str(e,"scripture","part","summary","notes"); if(!day(e.date)) e.date=toDay(e.date); });
+  d.katha=d.katha.filter(obj); d.katha.forEach(e=>{ str(e,"title","speaker","url","summary","lessons","notes"); if(!day(e.date)) e.date=toDay(e.date); });
+  if("mukhpath_archived" in d&&!Array.isArray(d.mukhpath_archived)) delete d.mukhpath_archived;
+  ["mukhpath","mukhpath_archived"].forEach(l=>{ if(!d[l]) return; d[l]=d[l].filter(obj); d[l].forEach(m=>{ str(m,"title","source","text"); if("scripture" in m) str(m,"scripture");
+    m.id=(typeof m.id==="string"||typeof m.id==="number")&&/^[\w-]+$/.test(m.id)?String(m.id):rid(); m.reviews=Array.isArray(m.reviews)?m.reviews.filter(day):[]; if(!day(m.added)) m.added=toDay(m.added); if(m.memorizedOn&&!day(m.memorizedOn)) m.memorizedOn=null; }); });
+  const K=d.kirtan; if(!Array.isArray(K.keywords)) K.keywords=b.kirtan.keywords; K.keywords=K.keywords.filter(x=>typeof x==="string");
+  K.plays=(Array.isArray(K.plays)?K.plays:[]).filter(p=>obj(p)&&typeof p.ts==="string"&&/^\d{4}-(0[1-9]|1[0-2])/.test(p.ts)); K.plays.forEach(p=>{ str(p,"track","artist"); if(!Number.isFinite(p.ms)) p.ms=0; });
+  if(K.importedAt&&!day(K.importedAt)) K.importedAt=null; if(!Number.isFinite(K.files)) K.files=0;
+  d.maps=d.maps.filter(obj); d.maps.forEach(m=>{ str(m,"name"); m.nodes=(Array.isArray(m.nodes)?m.nodes:[]).filter(obj);
+    m.nodes.forEach((n,i)=>{ str(n,"text","note"); str(n,"id"); if(!n.id) n.id=rid(); if(!Number.isFinite(n.x)) n.x=i%8*90; if(!Number.isFinite(n.y)) n.y=Math.floor(i/8)*70; if("color" in n&&![0,1,2,3].includes(n.color)) n.color=0; });
+    const ids=new Set(m.nodes.map(n=>n.id)); m.links=(Array.isArray(m.links)?m.links:[]).filter(obj); m.links.forEach(l=>str(l,"a","b")); m.links=m.links.filter(l=>ids.has(l.a)&&ids.has(l.b)); });
   if(!d.practices.some(p=>p.id==="prapti")){
     const i=d.practices.findIndex(p=>p.id==="mansi");
     // "since" keeps days before this practice existed from losing their score.
     d.practices.splice(i<0?d.practices.length:i+1,0,{id:"prapti",name:"Praptino vichar",type:"check",active:true,since:todayKey()});
   }
   if(d.praptiPrompts){ const have=new Set(QUESTIONS.map(x=>x.q)); d.praptiOwn=[...new Set([...d.praptiOwn,...d.praptiPrompts.filter(q=>!have.has(q))])]; } delete d.praptiPrompts;
-  const T={}; Object.entries(d.terms).forEach(([k,t])=>{ if(t&&typeof t.name==="string") T[k]={name:t.name.slice(0,60),kind:["idea","person","place","text"].includes(t.kind)?t.kind:"idea",meaning:String(t.meaning||"")}; }); d.terms=T;
-  d.reminders=(Array.isArray(d.reminders)?d.reminders:[]).filter(r=>r&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)).slice(0,MAX_REM).map(r=>({id:/^[a-z0-9]+$/i.test(r.id)?r.id:Math.random().toString(36).slice(2,10),time:r.time,text:String(r.text||"").slice(0,80),on:r.on!==false,days:Array.isArray(r.days)?[0,1,2,3,4,5,6].filter(x=>r.days.includes(x)):[0,1,2,3,4,5,6]}));
-  Object.keys(d.photosOwn).forEach(k=>{ if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.photosOwn[k])) delete d.photosOwn[k]; });
-  d.katha.concat(d.readings,d.maps).forEach(e=>{ if(!/^[a-z0-9]+$/i.test(e.id)) e.id=Math.random().toString(36).slice(2,10); });
+  const T=Object.create(null); Object.entries(d.terms).forEach(([k,t])=>{ if(t&&typeof t.name==="string") T[k]={name:cut(t.name,60),kind:["idea","person","place","text"].includes(t.kind)?t.kind:"idea",meaning:typeof t.meaning==="string"?t.meaning:""}; }); d.terms=T;
+  d.reminders=d.reminders.filter(r=>obj(r)&&typeof r.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)).slice(0,MAX_REM).map(r=>({id:typeof r.id==="string"&&/^[a-z0-9]+$/i.test(r.id)?r.id:Math.random().toString(36).slice(2,10),time:r.time,text:cut(typeof r.text==="string"?r.text:"",80),on:r.on!==false,days:Array.isArray(r.days)&&[0,1,2,3,4,5,6].some(x=>r.days.includes(x))?[0,1,2,3,4,5,6].filter(x=>r.days.includes(x)):[0,1,2,3,4,5,6]}));
+  Object.keys(d.photosOwn).forEach(k=>{ if(typeof d.photosOwn[k]!=="string"||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.photosOwn[k])) delete d.photosOwn[k]; });
+  d.katha.concat(d.readings,d.maps).forEach(e=>{ if(typeof e.id==="number") e.id=String(e.id); if(typeof e.id!=="string"||!/^[a-z0-9]+$/i.test(e.id)) e.id=Math.random().toString(36).slice(2,10); });
   if(!d.settings.themed){ if(!d.settings.palette||d.settings.palette==="ember") d.settings.palette="patra"; d.settings.themed=true; } // once: move the old default to the new one
   if(typeof d.logo!=="string"||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.logo)) d.logo=null;
   return d;
 }
 let S;
-let storageOK = true;
-function save(){
+let storageOK = true, saveMissed = false; // saveMissed: a save just failed, so nothing in the same step may claim success
+const SAVE_FAIL = "Couldn't save — browser storage is full or blocked. Export a backup now.";
+function save(){ // false if the browser refused; the Mac app reports a failure later, on its own
   syncReminders();
-  if(APP){ APP("save",{json:JSON.stringify(S)}).then(()=>{storageOK=true;},()=>{storageOK=false;toast("Couldn't save to this Mac's disk. Export a backup now.");}); return; }
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; }
-  catch(e){ storageOK = false; toast("Couldn't save — browser storage is full or blocked. Export a backup now."); }
+  if(APP){ // half an emoji would make macOS refuse the whole file
+    const json=JSON.stringify(S).replace(/\\(?:(ud[89a-f][0-9a-f]{2})|[^])/g,(m,half)=>half?"\ufffd":m);
+    APP("save",{json}).then(()=>{storageOK=true;},()=>{storageOK=false;toast("Couldn't save to this Mac's disk. Export a backup now.");}); return true; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; saveMissed = false; return true; }
+  catch(e){ storageOK = false; toast(SAVE_FAIL); saveMissed = true; setTimeout(()=>{saveMissed=false;},0); return false; }
 }
 
 /* ---------- date helpers ---------- */
@@ -1243,7 +1320,8 @@ const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":
 const uid = ()=>Math.random().toString(36).slice(2,10);
 const ic = (id,cls="icon")=>`<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
-try{ S = migrate(JSON.parse(readSaved()) || blankState()); }catch(e){ S = blankState(); S.unread = String(readSaved()); } // never lose entries that couldn't be opened
+let saved=null; try{ saved = readSaved()??null; }catch(e){ storageOK = false; } // storage can be blocked altogether
+try{ S = migrate(JSON.parse(saved) || blankState()); }catch(e){ S = migrate(blankState()); S.unread = String(saved); } // never lose entries that couldn't be opened
 
 /* ---------- appearance ----------
    Ids are internal; people see the plain color names. The middle six use color values from T3 Code's built-in themes.
@@ -1258,7 +1336,7 @@ const PALETTES = [
     dark:["oklch(0.246 0.019 42.044)","oklch(0.293 0.03 46.882)","oklch(0.99 0.008 325.64)","oklch(0.654 0.01 13.287)","oklch(0.441 0.04 48.807)","oklch(0.762 0.124 52.082)","oklch(0.222 0.035 328.979)","oklch(0.416 0.055 50.484)","oklch(0.427 0.058 50.618)","oklch(0.841 0.08 53.521)","oklch(0.748 0.136 29.432)","oklch(0.222 0.035 328.979)","oklch(0.339 0.056 66.911)","oklch(0.829 0.171 81.038)","oklch(0.702 0.189 22.228)"]},
   {id:"grove",name:"Forest green",
     light:["oklch(0.936 0.015 163.554)","oklch(0.972 0.005 157.15)","oklch(0.222 0.035 328.979)","oklch(0.54 0.015 326.176)","oklch(0.865 0.013 167.255)","oklch(0.523 0.112 158.089)","oklch(0.99 0.008 325.64)","oklch(0.909 0.022 164.612)","oklch(0.9 0.024 164.795)","oklch(0.388 0.08 158.768)","oklch(0.535 0.106 77.549)","oklch(0.99 0.008 325.64)","oklch(0.953 0.02 93.379)","oklch(0.545 0.155 45.359)","oklch(0.509 0.209 28.513)"],
-    dark:["oklch(0.261 0.022 162.75)","oklch(0.31 0.033 160.944)","oklch(0.99 0.008 325.64)","oklch(0.667 0.004 187.292)","oklch(0.457 0.044 160.971)","oklch(0.796 0.133 157.319)","oklch(0.222 0.035 328.979)","oklch(0.437 0.06 158.962)","oklch(0.448 0.063 158.86)","oklch(0.863 0.089 159.704)","oklch(0.792 0.13 83.299)","oklch(0.222 0.035 328.979)","oklch(0.346 0.047 99.736)","oklch(0.829 0.171 81.038)","oklch(0.704 0.188 22.228)"]},
+    dark:["oklch(0.261 0.022 162.75)","oklch(0.31 0.033 160.944)","oklch(0.99 0.008 325.64)","oklch(0.667 0.004 187.292)","oklch(0.457 0.044 160.971)","oklch(0.796 0.133 157.319)","oklch(0.222 0.035 328.979)","oklch(0.437 0.06 158.962)","oklch(0.448 0.063 158.86)","oklch(0.863 0.089 159.704)","oklch(0.792 0.13 83.299)","oklch(0.222 0.035 328.979)","oklch(0.346 0.047 99.736)","oklch(0.829 0.171 81.038)","oklch(0.72 0.178 22.228)"]},
   {id:"ocean",name:"Ocean blue",
     light:["oklch(0.939 0.012 241.729)","oklch(0.974 0.003 241.597)","oklch(0.222 0.035 328.979)","oklch(0.542 0.017 323.531)","oklch(0.868 0.013 252.362)","oklch(0.537 0.12 247.01)","oklch(0.99 0.008 325.64)","oklch(0.913 0.019 241.836)","oklch(0.904 0.021 241.874)","oklch(0.397 0.085 246.523)","oklch(0.494 0.082 201.584)","oklch(0.99 0.008 325.64)","oklch(0.955 0.016 81.731)","oklch(0.547 0.156 45.359)","oklch(0.509 0.209 28.513)"],
     dark:["oklch(0.243 0.024 250.573)","oklch(0.29 0.032 247.274)","oklch(0.99 0.008 325.64)","oklch(0.652 0.011 273.31)","oklch(0.439 0.039 245.44)","oklch(0.759 0.106 241.548)","oklch(0.222 0.035 328.979)","oklch(0.413 0.052 243.855)","oklch(0.424 0.054 243.695)","oklch(0.841 0.069 240.151)","oklch(0.793 0.105 199.893)","oklch(0.222 0.035 328.979)","oklch(0.329 0.029 84.495)","oklch(0.829 0.171 81.038)","oklch(0.702 0.189 22.228)"]},
@@ -1275,6 +1353,18 @@ const PALETTES = [
     light:["#FAFAF9","#FFFFFF","#2B1A12","#6E5E55","#E6E1DC","#A04012","#FFFFFF","#FFF7ED","#FFEBD3","#803416","#2F6B4F","#FFFFFF","#FFF7ED","#803416","#B3261E"],
     dark:["#1B110B","#26180F","#FFF3E6","#BCA797","#43301F","#F68D35","#2B1A12","#3A2618","#4A2C16","#FED3A5","#7DBE9A","#102419","#3D2A10","#FFCB6B","#FF8A7A"]}
 ];
+// Fonts that come with macOS, so nothing is downloaded. Each falls back to a similar one elsewhere.
+const FONTS = [
+  {id:"classic",name:"Classic",head:'"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif',body:'"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif'},
+  {id:"clean",name:"Clean",head:'system-ui,-apple-system,"Segoe UI",sans-serif',body:'system-ui,-apple-system,"Segoe UI",sans-serif'},
+  {id:"rounded",name:"Rounded",head:'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif',body:'ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif'},
+  {id:"book",name:"Book",head:'ui-serif,"New York",Charter,Georgia,serif',body:'Charter,ui-serif,"New York",Georgia,serif'},
+  {id:"elegant",name:"Elegant",head:'Baskerville,"Libre Baskerville","Book Antiqua",serif',body:'"Gill Sans","Gill Sans MT",Calibri,sans-serif'},
+  {id:"graceful",name:"Graceful",head:'Optima,Candara,"Segoe UI",sans-serif',body:'Optima,Candara,"Segoe UI",sans-serif'},
+  {id:"modern",name:"Modern",head:'Futura,"Century Gothic","Trebuchet MS",sans-serif',body:'"Helvetica Neue",Helvetica,Arial,sans-serif'},
+  {id:"easy",name:"Easy to read",head:'Verdana,"DejaVu Sans",sans-serif',body:'Verdana,"DejaVu Sans",sans-serif'}
+];
+const fontOf = ()=>FONTS.find(f=>f.id===S.settings.font)||FONTS[0];
 const paletteOf = ()=>PALETTES.find(p=>p.id===S.settings.palette)||PALETTES[0];
 const darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
 function isDark(){
@@ -1285,7 +1375,7 @@ function isDark(){
 }
 function applyTheme(){
   const p=paletteOf(), dark=isDark(), st=document.documentElement.style;
-  st.setProperty("--gold",dark?"#A97F3C":"#C99A45");
+  st.setProperty("--serif",fontOf().head); st.setProperty("--sans",fontOf().body); st.setProperty("--gold",dark?"#A97F3C":"#C99A45");
   PAL_VARS.forEach((v,i)=>st.setProperty("--"+v,(dark?p.dark:p.light)[i]));
   // Muted text is a little faint on tinted pages at this app's sizes, so nudge it toward the text color.
   st.setProperty("--muted",`color-mix(in oklab,${(dark?p.dark:p.light)[3]},${(dark?p.dark:p.light)[2]} 12%)`);
@@ -1419,11 +1509,13 @@ function yearStats(y){
 
 /* ---------- toast ---------- */
 let toastT;
+function hideToast(){ const b=document.getElementById("toastBtn"); clearTimeout(toastT); document.getElementById("toast").classList.remove("on"); b.hidden=true; b.onclick=null; } // an Undo that has faded can't be pressed
 function toast(msg,actionLabel,action){
+  if(saveMissed) msg=SAVE_FAIL;
   const t=document.getElementById("toast"),b=document.getElementById("toastBtn");
   document.getElementById("toastMsg").textContent=msg;
-  if(actionLabel){b.hidden=false;b.textContent=actionLabel;b.onclick=()=>{action();t.classList.remove("on");};} else b.hidden=true;
-  t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),actionLabel?6000:3200);
+  if(actionLabel){b.hidden=false;b.textContent=actionLabel;b.onclick=()=>{hideToast();action();};} else{b.hidden=true;b.onclick=null;}
+  t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(hideToast,actionLabel?6000:3200);
 }
 
 /* ---------- PIN (local only) ---------- */
@@ -1454,17 +1546,25 @@ const TABS = ["today","vanchan","katha","prapti","mukhpath","kirtan","map","insi
 const hashOf = t=>"#"+(t==="settings"?"preferences":t);
 const tabOf = h=>{const t=({"#preferences":"settings","#vach":"vanchan"})[h]||h.slice(1);return TABS.includes(t)?t:null;};
 let tab = tabOf(location.hash)||"today";
-function go(t){ tab=t; praptiDay=null; history.replaceState(null,"",hashOf(t)); render(); window.scrollTo(0,0); }
-const SLOTS = {welcome:["Welcome","portrait"],today:["Today","arti"],vanchan:["Vanchan","discourse"],katha:["Katha","portrait"],prapti:["Praptino Vichar","prayer"],kirtan:["Kirtan",null],recap:["Recap","portrait"],splash:["Loading screen","prayer"]};
+function go(t){ newDay(); tab=t; praptiDay=null; history.replaceState(null,"",hashOf(t)); render(); window.scrollTo(0,0); }
+// Each photo appears once. Sections without one that truly fits invite the person to add their own.
+const SLOTS = {welcome:["Welcome",null],today:["Today","arti"],vanchan:["Vanchan","discourse"],katha:["Katha",null],prapti:["Praptino Vichar","prayer"],kirtan:["Kirtan",null],recap:["Recap",null],splash:["Loading screen","portrait"]};
 const photoOf = k=>S.photosOwn[k]?{src:S.photosOwn[k],alt:""}:PHOTOS[SLOTS[k][1]]||null;
 const pic = (k,cls="")=>{const p=S.settings.photos&&photoOf(k); return p?`<figure class="pic ${cls}"><img src="${p.src}" alt="${esc(p.alt)}" ${p.w?`width="${p.w}" height="${p.h}"`:""}></figure>`:"";};
+const addPhoto = (k,text)=>S.settings.photos?`<div class="addpic"><span style="flex:1 1 260px">${text}</span><label class="btn sm">Add a photo<input type="file" class="sr" accept="image/*" data-photo="${k}"></label></div>`:"";
 // His words, in his own hand. The whole app is built around this line.
-const quote = (cls="")=>`<figure class="quote ${cls}"><svg viewBox="7 6 861 136" role="img" aria-label="અંતર્દૃષ્ટિ એ જ સત્સંગ છે"><use href="#i-note"/></svg><i aria-hidden="true"></i><figcaption>“Looking within is itself satsang.”<small>Mahant Swami Maharaj, Brahmavidya no Path 17</small></figcaption></figure>`;
+const quote = (cls="")=>`<figure class="quote ${cls}"><svg viewBox="7 6 861 136" role="img" aria-label="અંતર્દૃષ્ટિ એ જ સત્સંગ છે"><use href="#i-note"/></svg><i aria-hidden="true"></i><figcaption>“Looking within is itself satsang.”<small>Mahant Swami Maharaj, <span class="nb">Brahmavidya no Path 17</span></small></figcaption></figure>`;
 const mark = `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mark"/></svg>`;
 let viewDay = todayKey();
 let openVach = null;
 
+// What's typed in a form but not saved yet outlives a redraw.
+const drafts={}, draftBoxes=f=>document.querySelectorAll("#kForm [id],#rForm [id],#mform [id],#pEdit").forEach(e=>{ if(e.matches("input,textarea,select")) f(e,(e.form&&e.form.dataset.k||"")+e.id); });
+const keepDrafts=()=>draftBoxes((e,k)=>{ if(e.value!==(e.tagName==="SELECT"?"":e.defaultValue)&&e.value!=="+") drafts[k]=e.value; else delete drafts[k]; });
+const fillDrafts=()=>draftBoxes((e,k)=>{ if(k in drafts){ e.value=drafts[k]; const box=e.closest("details"); if(box) box.open=true; } });
+
 function render(){
+  keepDrafts();
   const app=document.getElementById("app");
   if(!S.profile){ app.innerHTML = onboardingHTML(); bindOnboarding(); return; }
   if(newCode){ app.innerHTML = codeHTML(); bindCode(); return; }
@@ -1482,7 +1582,9 @@ function render(){
   document.getElementById("openRecap").onclick=()=>openRecap(y); document.getElementById("howto").onclick=appTour;
   const nav=app.querySelector("nav.tabs"), cur=nav.querySelector("[aria-current]"); nav.scrollLeft=navX;
   if(cur.offsetLeft<nav.scrollLeft||cur.offsetLeft+cur.offsetWidth>nav.scrollLeft+nav.clientWidth) nav.scrollLeft=cur.offsetLeft-24;
+  app.querySelectorAll(".chart .wide").forEach(w=>w.scrollLeft=w.dataset.end?w.scrollWidth:w.scrollWidth*(new Date().getMonth()+1.3)/12-w.clientWidth); // narrow windows open on the current month
   ({today:bindToday,insights:()=>{},vanchan:bindVanchan,katha:bindKatha,map:bindMap,prapti:bindPrapti,mukhpath:bindMukh,kirtan:bindKirtan,settings:bindSettings})[tab]();
+  fillDrafts();
 }
 
 /* ---------- onboarding / lock ---------- */
@@ -1597,7 +1699,7 @@ function todayHTML(){
   const d=S.days[viewDay]||{}, ps=activeOn(viewDay), score=dayScore(viewDay), isToday=viewDay===todayKey();
   const st=streaks();
   return `<div class="stack">
-  <div class="daynav">
+  <div class="daynav ${isToday?"":"past"}">
     <button class="btn sm" id="prevDay" aria-label="Previous day">${ic("left")}</button>
     ${isToday?h1("today"):`<h1>${esc(fmtLong(viewDay))}</h1>`}
     <button class="btn sm" id="nextDay" aria-label="Next day" ${isToday?"disabled":""}>${ic("right")}</button>
@@ -1715,7 +1817,7 @@ function insightsHTML(){
     You have read ${vTotal} Vachanamrut${vTotal===1?"":"s"} so far${ys.vReads.length?`, ${ys.vReads.length} reading${ys.vReads.length===1?"":"s"} this year`:""}.${Object.keys(S.vachNotes).length?` You have written notes on ${Object.keys(S.vachNotes).length}.`:""}${S.katha.length?` You have saved ${S.katha.length} katha.`:""}</p>`
     :`<p class="muted">Log a few days on the Today tab and your summary will appear here.</p>`}
   </div>
-  <div class="panel chart"><h2 style="margin-bottom:10px">Last 30 days</h2>${last30SVG()}</div>
+  <div class="panel chart"><h2 style="margin-bottom:10px">Last 30 days</h2><div class="wide mid" data-end="1">${last30SVG()}</div></div>
   <div class="panel chart"><h2 style="margin-bottom:10px">${y} at a glance</h2><div class="wide" tabindex="0" role="group" aria-label="Year heatmap, scrolls sideways">${heatmapSVG(y)}</div>
     <p class="muted" style="margin-top:8px;font-size:.88rem">Stronger color means more of your day's practices were done.</p></div>
   ${(()=>{const c={};ys.keys.forEach(k=>((S.days[k]||{}).read||[]).forEach(id=>c[id]=(c[id]||0)+1));const l=Object.entries(c).sort((a,b)=>b[1]-a[1]);
@@ -1804,7 +1906,7 @@ let openEntry=null;
 const lessonLines = e=>(e.lessons||"").split("\n").map(x=>x.replace(/^[-•*]\s*/,"").trim()).filter(Boolean);
 function entryCard(kind,e){
   const k=ENTRY[kind], open=openEntry===e.id, url=safeUrl(e.url), les=lessonLines(e);
-  return `<div class="item entry"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1 1 240px;min-width:0"><b>${esc(k.title(e))}</b><div class="muted" style="font-size:.9rem">${esc(k.meta(e))}</div></div>
+  return `<div class="item entry"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1 1 200px;min-width:0"><b>${esc(k.title(e))}</b><div class="muted" style="font-size:.9rem">${esc(k.meta(e))}</div></div>
     <div class="row">${url?`<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic("play")}Open link</a>`:""}<button class="btn ghost sm" data-eopen="${e.id}" aria-expanded="${open}">${open?"Close":"Edit"}</button></div></div>
     ${open?`<div class="entrybody" data-terms data-kind="${kind}" data-eid="${e.id}">${k.fields.map(([f,l,t])=>`<div class="${t}"><label class="f" for="e-${f}">${l}</label>${t==="area"?`<textarea id="e-${f}" data-ef="${f}">${esc(e[f]||"")}</textarea>`:`<input type="text" id="e-${f}" data-ef="${f}" value="${esc(e[f]||"")}">`}</div>`).join("")}
       <div class="wideRow">${termBar([e.summary,e.lessons,e.notes].join("\n"))}</div><div class="row wideRow"><span class="muted" style="flex:1;font-size:.9rem">Saves as you type.</span><button class="btn ghost sm" data-edel="${e.id}">Delete</button></div></div>`
@@ -1819,7 +1921,7 @@ function bindEntries(kind,box){
     if(d){ const l=k.list(), i=l.findIndex(x=>x.id===d.dataset.edel), [gone]=l.splice(i,1); openEntry=null; save(); render(); toast("Deleted","Undo",()=>{l.splice(i,0,gone);save();render();}); }
   });
 }
-const byDate = l=>[...l].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+const byDate = l=>[...l].reverse().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
 const entryText = e=>Object.values(e).filter(v=>typeof v==="string").join(" ").toLowerCase();
 
 /* ---------- VANCHAN: everything you read ---------- */
@@ -1833,8 +1935,8 @@ function vanchanHTML(){
   const tabs=S.scriptures.filter(x=>!x.hidden||x.id===readTab);
   return `<div class="stack"><div>${h1("vanchan")}<p class="muted" style="margin:6px 0 0">Everything you read, in one place. Pick a scripture to log a reading, write a summary and keep notes.</p></div>
   <div class="panel split">${pic("vanchan")}<div class="ringwrap">${ringSVG(a/main.length,96,9,"var(--accent)","var(--soft)",`${a} of ${main.length} Vachanamruts read`)}
-    <div><h3>${a} of ${main.length} Vachanamruts read</h3><p class="muted" style="margin:4px 0 0">Plus ${bx} of the ${b} additional ones. ${n} reading${n===1?"":"s"} of any scripture in ${y}.</p>
-    ${next?`<button class="btn sm" style="margin-top:10px" id="vNext">Open next unread: ${esc(next.label)}</button>`:""}</div></div></div>
+    <div><h3>${a} of ${main.length} Vachanamruts read</h3><p class="muted" style="margin:4px 0 0">Plus ${bx} of the ${b} additional ones, ${main.length+b} in all. ${n} reading${n===1?"":"s"} of any scripture in ${y}.</p>
+    ${next?`<button class="btn sm" style="margin-top:10px" id="vNext"><span>Next unread: <span class="nb">${esc(next.label)}</span></span></button>`:""}</div></div></div>
   <div class="picktabs" role="group" aria-label="Scripture">${tabs.map(x=>`<button data-rs="${esc(x.id)}" aria-pressed="${x.id===readTab}">${esc(x.name)}</button>`).join("")}<button id="rsNew">Add your own…</button>
     <form id="rsForm" class="row" hidden><input type="text" id="rsName" maxlength="60" placeholder="Name of the scripture" aria-label="Name of the scripture"><button class="btn sm">Add</button></form></div>
   ${readTab==="vachanamrut"?vachHTML():readingsHTML(readTab)}</div>`;
@@ -1847,7 +1949,7 @@ function readingsHTML(id){
     <div><label class="f" for="rDate">Date</label><input type="date" id="rDate" value="${todayKey()}" max="${todayKey()}"></div>
     <div><label class="f" for="rSum">Summary in your own words (optional)</label><textarea id="rSum"></textarea></div>
     <div><label class="f" for="rNote">Your notes (optional)</label><textarea id="rNote"></textarea></div>
-    <p class="muted" style="margin:0;font-size:.9rem">Don't understand a word? Type <b>#</b> before it and add its meaning after you save.</p>
+    <p class="muted" style="margin:12px 0 0;font-size:.9rem">Don't understand a word? Type <b>#</b> before it and add its meaning after you save.</p>
     <button class="btn primary">Log reading</button></form></div>`;
 }
 function bindVanchan(){
@@ -1855,8 +1957,9 @@ function bindVanchan(){
   if(readTab==="vachanamrut") bindVach();
   else{
     bindEntries("reading",$("rList"));
+    $("rForm").dataset.k=readTab+":";
     $("rForm").onsubmit=e=>{e.preventDefault(); const day=$("rDate").value&&$("rDate").value<=todayKey()?$("rDate").value:todayKey();
-      S.readings.push({id:uid(),scripture:readTab,part:$("rPart").value.trim(),date:day,summary:$("rSum").value,notes:$("rNote").value}); markRead(day,readTab); save(); render(); toast("Reading logged. It shows on Today too.");};
+      S.readings.push({id:uid(),scripture:readTab,part:$("rPart").value.trim(),date:day,summary:$("rSum").value,notes:$("rNote").value}); markRead(day,readTab); save(); e.target.reset(); render(); toast("Reading logged. It shows on Today too.");};
   }
   document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=e=>{e.stopPropagation();readTab=b.dataset.rs;openEntry=null;render();refocus(`[data-rs="${CSS.escape(readTab)}"]`);});
   if($("vNext")) $("vNext").onclick=e=>{e.stopPropagation();openVachanamrut(VACH_LIST.find(v=>!(S.vach[v.id]||[]).length).id);refocus("#vSum");};
@@ -1873,7 +1976,7 @@ function kathaList(){
 function kathaHTML(){
   const y=todayKey().slice(0,4), t=S.katha, les=t.reduce((a,e)=>a+lessonLines(e).length,0);
   return `<div class="stack"><div>${h1("katha")}<p class="muted" style="margin:6px 0 0">Save a link to any katha or pravachan, then write what you took from it.</p></div>
-  <div class="panel split">${pic("katha")}<div class="trio"><div><div class="v">${t.length}</div><div class="l muted">Katha saved</div></div><div><div class="v">${t.filter(e=>e.date.startsWith(y)).length}</div><div class="l muted">In ${y}</div></div><div><div class="v">${les}</div><div class="l muted">Key lessons</div></div></div></div>
+  <div class="panel split">${pic("katha")}<div class="stack" style="flex:1 1 280px"><div class="trio"><div><div class="v">${t.length}</div><div class="l muted">Katha saved</div></div><div><div class="v">${t.filter(e=>e.date.startsWith(y)).length}</div><div class="l muted">In ${y}</div></div><div><div class="v">${les}</div><div class="l muted">Key lessons</div></div></div>${S.settings.photos&&photoOf("katha")?"":addPhoto("katha","Add a photo from a katha you remember.")}</div></div>
   <div class="grid2"><div class="panel"><div class="row" style="justify-content:space-between"><h2>Your katha</h2><input type="search" id="kQ" value="${esc(kQ)}" placeholder="Search" aria-label="Search your katha" style="max-width:220px"></div><div id="kList">${kathaList()}</div></div>
   <form class="panel stack" id="kForm" novalidate><h2>Add a katha</h2>
     <div><label class="f" for="kUrl">Link</label><input type="text" id="kUrl" inputmode="url" placeholder="YouTube or any other link"></div>
@@ -1890,7 +1993,7 @@ function bindKatha(){
   $("kForm").onsubmit=e=>{e.preventDefault(); const raw=$("kUrl").value.trim(), url=safeUrl(raw), title=$("kTitle").value.trim();
     if(raw&&!url){$("kErr").textContent="That link doesn't look right. Copy it again from your browser's address bar.";$("kUrl").focus();return;}
     if(!raw&&!title){$("kErr").textContent="Add a link or a title.";$("kUrl").focus();return;}
-    S.katha.push({id:uid(),url:url||"",title,speaker:$("kSp").value.trim(),date:todayKey(),summary:$("kSum").value,lessons:$("kLes").value,notes:$("kNote").value}); kQ=""; save(); render(); toast("Katha saved");};
+    S.katha.push({id:uid(),url:url||"",title,speaker:$("kSp").value.trim(),date:todayKey(),summary:$("kSum").value,lessons:$("kLes").value,notes:$("kNote").value}); kQ=""; save(); e.target.reset(); render(); toast("Katha saved");};
 }
 
 /* ---------- MEANINGS ----------
@@ -1904,7 +2007,7 @@ function termsIn(text){ // [{key,name}] in the order they appear, once each
   const out=new Map(); for(const m of (text||"").matchAll(TERM_RE)){ const name=(m[2]?m[2].replace(/_/g," "):m[3]).trim(), key=termKey(name); if(key&&!out.has(key)) out.set(key,{key,name}); }
   return [...out.values()];
 }
-const linkTo = key=>{ const v=VACH_BY_NAME.get(key), s=!v&&S.scriptures.find(x=>termKey(x.name)===key); return v?{v}:s?{s:s.id}:null; }; // a name the app already has a page for
+const linkTo = key=>{ const v=VACH_BY_NAME.get(key), s=!v&&!meaningOf(key)&&S.scriptures.find(x=>termKey(x.name)===key); return v?{v}:s?{s:s.id}:null; }; // a name the app already has a page for
 const meaningOf = key=>(S.terms[key]&&S.terms[key].meaning||"").trim();
 function writings(){ // everything the person has written, in one shape
   const out=[];
@@ -1928,7 +2031,7 @@ const termBar = text=>`<div class="termbar"><div class="row"><button type="butto
 function openTerm(key,name){
   const l=linkTo(key); if(l){ closeTerm(); if(l.v) openVachanamrut(l.v); else{ readTab=l.s; go("vanchan"); } return; }
   const d=document.getElementById("termBox"), all=allTerms().get(key), T=S.terms[key]||{name:(all&&all.name)||name||key,kind:"idea",meaning:""}, seen=(all&&all.in)||[];
-  const near=t=>{ const line=t.split(/\n|(?<=[.?!])\s+/).find(x=>termsIn(x).some(y=>y.key===key))||""; return line.trim().replace(/^[-•*]\s*/,"").slice(0,170); };
+  const near=t=>{ const line=t.replace(/([.?!])\s+/g,"$1\n").split("\n").find(x=>termsIn(x).some(y=>y.key===key))||""; return line.trim().replace(/^[-•*]\s*/,"").slice(0,170); };
   const again=d.open; d.dataset.key=key;
   d.innerHTML=`<form method="dialog" class="stack"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>${esc(T.name)}</h2><button class="btn ghost sm" aria-label="Close">${ic("x")}</button></div>
     <div><label class="f" for="tMean">What does it mean?</label><textarea id="tMean" placeholder="Write it the way you'd explain it to a friend. You can link to other words here too.">${esc(T.meaning)}</textarea><div data-chips>${chips(T.meaning)}</div></div>
@@ -1953,11 +2056,14 @@ document.addEventListener("click",e=>{
   const a=lastArea&&w.closest("[data-terms]").contains(lastArea)?lastArea:null, raw=a?a.value.slice(a.selectionStart,a.selectionEnd):"", name=raw.replace(/[\[\]\n#]+/g," ").replace(/\s+/g," ").trim().replace(/[.,;:?!]+$/,"");
   if(!name){ toast("Select a word or phrase in your notes first."); return; }
   if(name.length>60){ toast("Pick a shorter phrase, up to 60 characters."); return; }
+  const from=a.selectionStart+raw.indexOf(raw.trim()), to=from+raw.trim().length;
+  const hit=[...a.value.matchAll(TERM_RE)].find(m=>m.index+(m[1]||"").length<to&&m.index+m[0].length>from); // already part of a link: open that one
+  if(hit){ const x=termsIn(hit[0])[0]; if(x) openTerm(x.key,x.name); return; }
   const key=termKey(name);
-  if(!termsIn(a.value).some(x=>x.key===key)){ const i=a.selectionStart+raw.indexOf(raw.trim()), j=i+raw.trim().length, tail=raw.trim().match(/[.,;:?!]*$/)[0]; a.setRangeText(`[[${name}]]${tail}`,i,j,"end"); a.dispatchEvent(new Event("input",{bubbles:true})); }
+  if(!termsIn(a.value).some(x=>x.key===key)){ const tail=raw.trim().match(/[.,;:?!]*$/)[0]; a.setRangeText(`[[${name}]]${tail}`,from,to,"end"); a.dispatchEvent(new Event("input",{bubbles:true})); }
   openTerm(key,name);
 },true);
-document.getElementById("termBox").addEventListener("close",()=>{ if(tab==="map") render(); else document.querySelectorAll("[data-terms]").forEach(refreshChips); });
+document.getElementById("termBox").addEventListener("close",()=>{ if(tab==="map") render(); else{ document.querySelectorAll("[data-terms]").forEach(refreshChips); document.querySelectorAll("#app .entry .term,#vList .term").forEach(b=>{ if(!b.closest("[data-terms]")) b.outerHTML=chip({key:b.dataset.term,name:b.dataset.name}); }); } });
 function meaningsHTML(){
   const l=[...allTerms().values()].filter(t=>!linkTo(t.key)).sort((a,b)=>!!meaningOf(a.key)-!!meaningOf(b.key)||a.name.localeCompare(b.name)), todo=l.filter(t=>!meaningOf(t.key)).length;
   return `<div class="panel"><div class="row" style="justify-content:space-between"><h2>Meanings</h2>${l.length?`<span class="muted">${l.length-todo} explained, ${todo} to go</span>`:""}</div>
@@ -1972,14 +2078,14 @@ const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 const remText = r=>r.text.trim()||"A few minutes for your satsang. Open to catch up.";
 let remSig="", remTimer, remState="";
 function reminderItems(){
-  const d=new Date(), now=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"), done=dayScore(todayKey())===1;
-  // Nothing left to do today: leave out what's still to come today. It returns the next time the app opens.
-  return S.reminders.filter(r=>r.on).map(r=>({id:r.id,title:nm("greeting"),body:remText(r),time:r.time,days:r.days.filter(x=>!(done&&x===d.getDay()&&r.time>now))})).filter(r=>r.days.length);
+  // These repeat every week, so leaving one out on a finished day would silence it next week too unless the app was opened first.
+  return S.reminders.filter(r=>r.on).map(r=>({id:r.id,title:nm("greeting"),body:remText(r),time:r.time,days:r.days}));
 }
 function syncReminders(ask){
   if(!APP) return; clearTimeout(remTimer);
   remTimer=setTimeout(async()=>{
-    const items=reminderItems(), sig=todayKey()+JSON.stringify(items); if(sig===remSig&&!ask&&(remState==="on"||!items.length)) return; // keep checking until macOS allows them remSig=sig;
+    const items=reminderItems(), sig=todayKey()+JSON.stringify(items); if(sig===remSig&&!ask&&(remState==="on"||!items.length)) return; // keep checking until macOS allows them
+    remSig=sig;
     try{ remState=await APP("remind",{items,ask:!!ask}); }catch(_){ remState="error"; remSig=""; }
     showRemState();
   },ask?0:500);
@@ -1991,7 +2097,7 @@ function showRemState(){
 }
 function remindersHTML(){
   return `<div class="panel stack" id="remPanel"><h2>Reminders</h2>
-    <p style="margin:0">${APP?"Choose when you'd like a nudge to catch up on your satsang. They arrive even when the app is closed, and stop for the day once you've finished everything.":"Choose your times, then add them to your calendar, which will remind you even when this page is closed. The Mac app can send notifications itself."}</p>
+    <p style="margin:8px 0 0">${APP?"Choose when you'd like a nudge to catch up on your satsang. They arrive even when the app is closed.":"Choose your times, then add them to your calendar, which will remind you even when this page is closed. The Mac app can send notifications itself."}</p>
     ${S.reminders.map(r=>`<div class="rem ${r.on?"":"off"}" data-rem="${r.id}"><input type="time" value="${r.time}" data-rt aria-label="Time" required><input type="text" value="${esc(r.text)}" data-rx maxlength="80" placeholder="What should it say? (optional)" aria-label="Message">
       <div class="remdays" role="group" aria-label="Days">${DAY_NAMES.map((n,i)=>`<button type="button" data-rd="${i}" aria-pressed="${r.days.includes(i)}" aria-label="${n}">${n[0]}</button>`).join("")}</div>
       <div class="row"><button class="btn sm" data-ro aria-pressed="${r.on}">${r.on?"On":"Off"}</button><button class="btn ghost sm" data-rdel aria-label="Delete the ${r.time} reminder">${ic("x")}</button></div></div>`).join("")}
@@ -2007,7 +2113,7 @@ function bindReminders(){
     row.querySelector("[data-rt]").onchange=e=>{ const r=of(e); if(e.target.value){r.time=e.target.value.slice(0,5);save();} else e.target.value=r.time; };
     row.querySelector("[data-rx]").oninput=e=>{of(e).text=e.target.value;save();};
     row.querySelector("[data-ro]").onclick=e=>{const r=of(e);r.on=!r.on;again(`[data-rem="${r.id}"] [data-ro]`);if(r.on)syncReminders(true);};
-    row.querySelector("[data-rdel]").onclick=e=>{const r=of(e),i=S.reminders.indexOf(r);S.reminders.splice(i,1);again("#remAdd");toast("Reminder deleted","Undo",()=>{S.reminders.splice(i,0,r);save();render();});};
+    row.querySelector("[data-rdel]").onclick=e=>{const r=of(e),i=S.reminders.indexOf(r);S.reminders.splice(i,1);again("#remAdd");toast("Reminder deleted","Undo",()=>{if(S.reminders.length>=MAX_REM){toast(`There is only room for ${MAX_REM} reminders.`);return;}S.reminders.splice(i,0,r);save();render();});};
     row.querySelectorAll("[data-rd]").forEach(b=>b.onclick=e=>{ const r=of(e), d=Number(b.dataset.rd), on=r.days.includes(d); if(on&&r.days.length===1){toast("Keep at least one day, or turn the reminder off.");return;}
       r.days=on?r.days.filter(x=>x!==d):[...r.days,d].sort(); b.setAttribute("aria-pressed",!on); save(); });
   });
@@ -2019,7 +2125,7 @@ function remindersICS(){
   const text=t=>t.replace(/[\\;,]/g,"\\$&").replace(/\r?\n/g,"\\n"), enc=new TextEncoder(), fmt=d=>keyOf(d).replaceAll("-","");
   const fold=l=>{ let out="",n=0; for(const c of l){ const b=enc.encode(c).length; if(n+b>72){out+="\r\n ";n=1;} out+=c;n+=b; } return out; };
   const stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,""), L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Antardrashti//Reminders//EN"];
-  S.reminders.filter(r=>r.on).forEach(r=>{ const d=new Date(); while(!r.days.includes(d.getDay())) d.setDate(d.getDate()+1);
+  S.reminders.filter(r=>r.on&&r.days.length).forEach(r=>{ const d=new Date(); while(!r.days.includes(d.getDay())) d.setDate(d.getDate()+1);
     L.push("BEGIN:VEVENT",`UID:${r.id}@antardrashti`,`DTSTAMP:${stamp}`,`DTSTART:${fmt(d)}T${r.time.replace(":","")}00`,"DURATION:PT10M",`RRULE:FREQ=WEEKLY;BYDAY=${r.days.map(x=>DAY_NAMES[x].slice(0,2).toUpperCase()).join(",")}`,`SUMMARY:${text(remText(r))}`,"TRANSP:TRANSPARENT","BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${text(remText(r))}`,"TRIGGER:PT0M","END:VALARM","END:VEVENT"); });
   return [...L,"END:VCALENDAR",""].map(fold).join("\r\n");
 }
@@ -2083,13 +2189,13 @@ function bindMap(){
   if(!own) seedPos(G,pos);
   if(fresh) for(let i=0;i<(still?300:120);i++) tick(G,pos,1-i/320);
   const el={}, deg={}; G.links.forEach(l=>{deg[l.a]=(deg[l.a]||0)+1;deg[l.b]=(deg[l.b]||0)+1;});
-  const short=t=>{t=(t||"").trim()||"New dot";return t.length>34?t.slice(0,32)+"…":t;};
+  const short=(t,m=34)=>{t=(t||"").trim()||"New dot";return t.length>m?t.slice(0,m-2).trimEnd()+"…":t;}, tag=t=>short(t,svg.clientWidth<520?20:34), lab=k=>Math.min(24,Math.max(13,12/k));
   const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e;};
   let lines=[];
   function draw(){
     $("mL").replaceChildren(); $("mN").replaceChildren(); lines=G.links.map(l=>({l,e:mk("line",{},$("mL"))}));
     G.nodes.forEach(n=>{ const g=mk("g",{class:`dot ${n.kind||"c"+(n.color||0)}${n.todo?" todo":""}`,tabindex:0,role:"button","data-n":n.id},$("mN"));
-      const r=n.kind==="root"?17:n.kind==="hub"?13:Math.min(15,8+(deg[n.id]||0)); mk("circle",{r:24,class:"hit"},g); mk("circle",{r,class:"c"},g); const t=mk("text",{y:r+17,"text-anchor":"middle"},g); t.textContent=short(n.text); el[n.id]=g; });
+      const r=n.kind==="root"?17:n.kind==="hub"?13:Math.min(15,8+(deg[n.id]||0)); mk("circle",{r:24,class:"hit"},g); mk("circle",{r,class:"c"},g); const t=mk("text",{y:r+17,"text-anchor":"middle"},g); t.textContent=tag(n.text); el[n.id]=g; });
     mark(); place();
   }
   function place(){ G.nodes.forEach(n=>el[n.id].setAttribute("transform",`translate(${pos[n.id].x.toFixed(1)} ${pos[n.id].y.toFixed(1)})`));
@@ -2097,18 +2203,20 @@ function bindMap(){
   function mark(){ const near=new Set(G.links.flatMap(l=>l.a===mSel?[l.b]:l.b===mSel?[l.a]:[]));
     G.nodes.forEach(n=>{const g=el[n.id];g.classList.toggle("sel",n.id===mSel);g.classList.toggle("from",n.id===mFrom);g.classList.toggle("dim",!!mSel&&!own&&n.id!==mSel&&!near.has(n.id));g.setAttribute("aria-label",`${n.text||"New dot"}, ${deg[n.id]||0} links`);});
     lines.forEach(({l,e})=>e.classList.toggle("hot",l.a===mSel||l.b===mSel)); }
-  const cam=()=>{ $("mG").setAttribute("transform",`translate(${mView.x} ${mView.y}) scale(${mView.k})`); svg.style.setProperty("--lab",Math.min(22,Math.max(13,12/mView.k))+"px"); };
+  const cam=()=>{ $("mG").setAttribute("transform",`translate(${mView.x} ${mView.y}) scale(${mView.k})`); svg.style.setProperty("--lab",lab(mView.k)+"px"); };
   function fit(){ const w=svg.clientWidth,h=svg.clientHeight,P=G.nodes.map(n=>pos[n.id]); if(!w) return; if(!P.length){mView={key,x:w/2,y:h/2,k:1};cam();return;}
-    const x0=Math.min(...P.map(p=>p.x))-90,x1=Math.max(...P.map(p=>p.x))+90,y0=Math.min(...P.map(p=>p.y))-40,y1=Math.max(...P.map(p=>p.y))+55, top=56, k=Math.min(1.5,w/(x1-x0),(h-top-52)/(y1-y0));
+    const y0=Math.min(...P.map(p=>p.y))-40,y1=Math.max(...P.map(p=>p.y))+55, top=56; let x0,x1,k=.2;
+    const half=G.nodes.map(n=>{const t=el[n.id].querySelector("text");return t.getComputedTextLength()/(parseFloat(getComputedStyle(t).fontSize)||13)/2;}); // label half-widths, in ems
+    for(let i=0;i<14;i++){ const e=j=>Math.max(28,half[j]*lab(k)+10/k); x0=Math.min(...P.map((p,j)=>p.x-e(j))); x1=Math.max(...P.map((p,j)=>p.x+e(j))); k=Math.min(1.5,w/(x1-x0),(h-top-52)/(y1-y0)); }
     mView={key,k,x:w/2-k*(x0+x1)/2,y:top+(h-top-52)/2-k*(y0+y1)/2}; cam(); }
   const world=e=>{const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left-mView.x)/mView.k,y:(e.clientY-r.top-mView.y)/mView.k};};
   function zoom(f,cx=svg.clientWidth/2,cy=svg.clientHeight/2){ const k=Math.min(3,Math.max(.15,mView.k*f)), q=k/mView.k; mView={key,k,x:cx-(cx-mView.x)*q,y:cy-(cy-mView.y)*q}; cam(); }
-  function settle(n,held){ const run=++mRun; if(still){ for(let i=0;i<n;i++) tick(G,pos,1-i/n,held&&held()); place(); return; }
+  function settle(n,held){ const run=++mRun; if(still){ for(let i=0;i<n;i++) tick(G,pos,1-i/n,held&&held()); place(); if(own) save(); return; }
     let i=0; const f=()=>{ if(run!==mRun||!svg.isConnected) return; for(let j=0;j<3;j++) tick(G,pos,Math.max(.12,1-i/n),held&&held()); place(); if((i+=3)<n||held&&held()) requestAnimationFrame(f); else if(own) save(); }; requestAnimationFrame(f); }
   function redraw(){ Object.keys(deg).forEach(k=>delete deg[k]); G.links.forEach(l=>{deg[l.a]=(deg[l.a]||0)+1;deg[l.b]=(deg[l.b]||0)+1;}); if(own) own.nodes.forEach(n=>pos[n.id]=n); draw(); side(); }
-  function change(f,undo){ const before=JSON.stringify({nodes:own.nodes,links:own.links}); f(); save(); redraw(); if(undo) toast(undo,"Undo",()=>{Object.assign(own,JSON.parse(before));mSel=null;save();render();}); }
+  function change(f,undo,back){ f(); save(); redraw(); if(undo) toast(undo,"Undo",()=>{back();mSel=null;save();render();}); }
   function addDot(p){ const n={id:uid(),text:"",note:"",color:0,x:Math.round(p.x),y:Math.round(p.y)}, from=mSel; change(()=>{own.nodes.push(n); if(from&&own.nodes.some(q=>q.id===from)&&p.link) own.links.push({a:from,b:n.id}); mSel=n.id;}); $("nText").focus(); }
-  function connect(a,b){ const i=own.links.findIndex(l=>l.a===a&&l.b===b||l.a===b&&l.b===a); if(i<0) change(()=>own.links.push({a,b})); else change(()=>own.links.splice(i,1),"Link removed"); }
+  function connect(a,b){ const i=own.links.findIndex(l=>l.a===a&&l.b===b||l.a===b&&l.b===a); if(i<0) change(()=>own.links.push({a,b})); else{ const l=own.links[i]; change(()=>own.links.splice(i,1),"Link removed",()=>{ if(!own.links.some(x=>x.a===a&&x.b===b||x.a===b&&x.b===a)) own.links.push(l); }); } }
   function setFrom(v){ mFrom=v; const c=$("mConn"); if(c){ c.setAttribute("aria-pressed",mFrom!==null); c.textContent=mFrom===null?"Connect":mFrom===""?"Pick the first dot":"Now the second"; } mark(); }
   function pick(id){ if(own&&mFrom!==null){ if(mFrom===""){ setFrom(id); return; } if(mFrom!==id){ const a=mFrom; setFrom(null); mSel=id; connect(a,id); return; } setFrom(null); } mSel=id; mark(); side(); }
   function side(){ const n=G.nodes.find(x=>x.id===mSel), box=$("mSide");
@@ -2120,13 +2228,13 @@ function bindMap(){
       <div class="row"><button class="btn sm" id="nBranch">Add linked dot</button><button class="btn sm" id="nConn">Connect to…</button><button class="btn ghost sm" id="nDel">Delete</button></div>`
       :`<h3>${esc(n.text)}</h3>${n.note||n.term&&meaningOf(n.term)?`<p class="pre" style="margin:0">${esc(n.note||meaningOf(n.term))}</p>`:""}${n.go?`<button class="btn primary sm" id="nGo">${n.term?(n.todo?"Add a meaning":"Edit meaning"):"Open"}</button>`:""}`)+
       `<div><div class="f">${ls.length?"Linked to":"No links yet"}</div>${ls.map(x=>`<div class="row lk"><button class="btn ghost sm" data-to="${esc(x.id)}">${esc(short(x.text))}</button>${own?`<button class="btn ghost sm" data-un="${esc(x.id)}" aria-label="Remove link to ${esc(short(x.text))}">${ic("x")}</button>`:""}</div>`).join("")}</div>`;
-    if(own){ $("nText").oninput=e=>{n.text=e.target.value;el[n.id].querySelector("text").textContent=short(n.text);save();}; $("nText").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)el[n.id].focus();};
+    if(own){ $("nText").oninput=e=>{n.text=e.target.value;el[n.id].querySelector("text").textContent=tag(n.text);save();}; $("nText").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)el[n.id].focus();};
       $("nNote").oninput=e=>{n.note=e.target.value;save();}; $("nDel").onclick=()=>del(n.id); $("nConn").onclick=()=>setFrom(n.id);
       $("nBranch").onclick=()=>{const t=own.links.filter(l=>l.a===n.id||l.b===n.id).length*1.1; addDot({x:n.x+125*Math.cos(t),y:n.y+100*Math.sin(t),link:true});};
       box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{change(()=>n.color=Number(b.dataset.c));refocus(`#mSide [data-c="${n.color}"]`);}); box.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>connect(n.id,b.dataset.un)); }
     else if($("nGo")) $("nGo").onclick=()=>n.go();
     box.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{mSel=b.dataset.to;mark();side();el[mSel].focus({preventScroll:true});}); }
-  function del(id){ change(()=>{own.nodes=own.nodes.filter(x=>x.id!==id);own.links=own.links.filter(l=>l.a!==id&&l.b!==id);G.nodes=own.nodes;G.links=own.links;mSel=null;},"Dot deleted"); }
+  function del(id){ const i=own.nodes.findIndex(x=>x.id===id), n=own.nodes[i], ls=own.links.filter(l=>l.a===id||l.b===id); if(mFrom===id) setFrom(null); change(()=>{own.nodes=own.nodes.filter(x=>x.id!==id);own.links=own.links.filter(l=>l.a!==id&&l.b!==id);G.nodes=own.nodes;G.links=own.links;mSel=null;},"Dot deleted",()=>{ own.nodes.splice(i,0,n); own.links.push(...ls.filter(l=>[l.a,l.b].every(e=>own.nodes.some(x=>x.id===e)))); }); }
 
   const ptr=new Map(); let drag=null, pinch=0;
   svg.onpointerdown=e=>{ if(e.button) return; ptr.set(e.pointerId,e); svg.setPointerCapture(e.pointerId); if(ptr.size===2){ drag=null; const [a,b]=[...ptr.values()]; pinch=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY); return; }
@@ -2138,7 +2246,7 @@ function bindMap(){
     if(drag.id){ const w=world(e); pos[drag.id].x=w.x; pos[drag.id].y=w.y; place(); } else { mView.x=drag.vx+e.clientX-drag.sx; mView.y=drag.vy+e.clientY-drag.sy; cam(); } };
   svg.onpointerup=svg.onpointercancel=e=>{ ptr.delete(e.pointerId); pinch=0; const d=drag; drag=null; if(!d||e.type!=="pointerup") return;
     if(d.moved){ if(d.id&&own) save(); return; } if(d.id){ pick(d.id); el[d.id]?.focus({preventScroll:true}); } else { mSel=null; if(mFrom!==null) setFrom(null); mark(); side(); } };
-  svg.ondblclick=e=>{ if(own&&!e.target.closest(".dot")) addDot(world(e)); };
+  svg.ondblclick=e=>{ const at=document.elementFromPoint(e.clientX,e.clientY); if(own&&!(at&&at.closest(".dot"))) addDot(world(e)); };
   svg.addEventListener("wheel",e=>{e.preventDefault(); const r=svg.getBoundingClientRect(); zoom(Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.006),e.clientX-r.left,e.clientY-r.top);},{passive:false});
   svg.onkeydown=e=>{ const d=e.target.closest(".dot"); if(!d) return; const id=d.dataset.n, mv={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
     if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(id);} else if(mv){e.preventDefault();pos[id].x+=mv[0];pos[id].y+=mv[1];place();if(own)save();} else if(own&&(e.key==="Delete"||e.key==="Backspace")){e.preventDefault();del(id);} };
@@ -2164,12 +2272,17 @@ function tour(steps){
   const hi=document.createElement("div"), box=document.createElement("div"); hi.className="tourhi"; box.className="tourbox"; box.setAttribute("role","dialog"); box.setAttribute("aria-label","Walkthrough"); document.body.append(hi,box);
   let i=-1, timer;
   const stop=()=>{clearInterval(timer);hi.remove();box.remove();tourStop=null;}; tourStop=stop;
-  const where=()=>{ const s=steps[i], t=s.at&&document.querySelector(s.at), r=t&&t.getBoundingClientRect(); hi.hidden=!r||!r.width;
-    if(!hi.hidden) Object.assign(hi.style,{left:r.left-6+"px",top:r.top-6+"px",width:r.width+12+"px",height:r.height+12+"px"});
-    const bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight; let x=(W-bw)/2,y=H-bh-20;
-    if(!hi.hidden&&r.height<H*.5){ if(r.right+bw+30<W&&r.width<W*.4){x=r.right+18;y=r.top;} else if(r.bottom+bh+30<H){x=r.left;y=r.bottom+16;} else if(r.top-bh-16>0){x=r.left;y=r.top-bh-16;} }
+  const find=s=>s.at?s.at.split(",").reduce((f,q)=>f||document.querySelector(q),null):null;
+  const where=()=>{ const s=steps[i], t=find(s), q=t&&t.getBoundingClientRect(), bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight; hi.hidden=!q||!q.width;
+    let x=(W-bw)/2,y=H-bh-20;
+    if(!hi.hidden){ const head=W<960&&!t.closest(".side")?document.querySelector(".side").getBoundingClientRect().bottom+4:-6; // the bar on top covers whatever scrolls under it
+      const L=q.left-6,R=q.right+6,T=Math.max(head,q.top-6),B=Math.max(T,q.bottom+6); Object.assign(hi.style,{left:L+"px",top:T+"px",width:R-L+"px",height:B-T+"px"});
+      const over=(x,y,l,t,r,b)=>Math.max(0,Math.min(x+bw,r)-Math.max(x,l))*Math.max(0,Math.min(y+bh,b)-Math.max(y,t)), keep=s.keep?[...document.querySelectorAll(s.keep)].map(e=>e.getBoundingClientRect()):[];
+      let best=Infinity; // take the first spot that hides least, above all of what the step asks for
+      [[R+12,q.top],[L,B+10],[L,T-bh-10],[L-bw-12,q.top],[x,y],[W,H],[0,H],[W,0],[0,0]].forEach(([a,b])=>{ a=Math.max(12,Math.min(W-bw-12,a)); b=Math.max(12,Math.min(H-bh-12,b));
+        const c=over(a,b,L,T,R,Math.min(B,H))+50*keep.reduce((n,k)=>n+over(a,b,k.left-8,k.top-8,k.right+8,k.bottom+8),0); if(c<best-1){best=c;x=a;y=b;} }); }
     box.style.left=Math.max(12,Math.min(W-bw-12,x))+"px"; box.style.top=Math.max(12,Math.min(H-bh-12,y))+"px"; };
-  const show=n=>{ i=n; const s=steps[i]; if(s.before) s.before(); let done=false; const t=s.at&&document.querySelector(s.at); if(t) t.scrollIntoView({block:"nearest",inline:"center"});
+  const show=n=>{ i=n; const s=steps[i]; if(s.before) s.before(); let done=false; const t=find(s); if(t) t.scrollIntoView({block:"nearest",inline:"center"});
     box.innerHTML=`<h3>${s.title}</h3><p>${s.text}</p>${s.task?`<p class="task"><b>Try it:</b> ${s.task}</p>`:""}<div class="row"><span class="muted" style="flex:1">${i+1} of ${steps.length}</span><button class="btn ghost sm" data-x>${i===steps.length-1?"":"Skip"}</button><button class="btn primary sm" data-nx>${i===steps.length-1?"Finish":"Next"}</button></div>`;
     if(i===steps.length-1) box.querySelector("[data-x]").remove(); else box.querySelector("[data-x]").onclick=stop;
     box.querySelector("[data-nx]").onclick=()=>i===steps.length-1?stop():show(i+1);
@@ -2179,7 +2292,7 @@ function tour(steps){
 function readTour(){ // the main lesson: from a word you don't know to a map across scriptures
   const ex=()=>{ if(tab!=="map"||mapId!=="x0"){mapId="x0";mSel=mFrom=mView=null;tab==="map"?render():go("map");} }, area=()=>[...document.querySelectorAll("#vDetail textarea")].map(t=>t.value).join("\n");
   tour([
-    {title:"One word, many scriptures",text:"This reader didn't know the word <b>vairagya</b> in Gadhada I-2, so they wrote down what it means. Later the same word came up in the Bhagavad Gita, and the two readings joined.",task:"click the <b>Vairagya</b> dot.",at:".mapstage",before:ex,done:()=>mSel==="n0"},
+    {title:"One word, many scriptures",text:"This reader didn't know the word <b>vairagya</b> in Gadhada I-2, so they wrote down what it means. Later the same word came up in the Bhagavad Gita, and the two readings joined.",task:"click the <b>Vairagya</b> dot.",at:".mapstage",keep:'[data-n="n0"],#mSide',before:ex,done:()=>mSel==="n0"},
     {title:"Mark what you don't understand",text:"Here is Gadhada I-2. When a word or phrase puzzles you while reading, put it in your notes.",task:"type <b>#vairagya</b> here. For a longer phrase, write it, select it and press <b>Explain a phrase</b>.",at:"#vNotes",before:()=>{closeTerm();if(openVach!=="G1-2"||tab!=="vanchan")openVachanamrut("G1-2");},done:()=>termsIn(area()).length>0},
     {title:"Write its meaning",text:"Every word you mark appears under your notes. Click one to open its side note, look the word up or ask someone, and write the meaning in your own words.",task:"open a word and write its meaning, then press Done.",at:".termbar",before:()=>{if(openVach!=="G1-2"||tab!=="vanchan")openVachanamrut("G1-2");},done:()=>!document.getElementById("termBox").open&&termsIn(area()).some(t=>meaningOf(t.key))},
     {title:"See it connect",text:"Your map draws itself. A word used in the Vachanamrut, the Swamini Vato and a katha becomes one dot joined to all three. Hollow dots still need a meaning.",at:".mapstage",before:()=>{closeTerm();mapId="auto";mSel=mView=null;go("map");}},
@@ -2202,12 +2315,12 @@ function drawTour(){
 function appTour(){
   S.settings.toured=true; save(); go("today"); const at=t=>`[data-tab="${t}"]`;
   tour([
-    {title:"Today",text:"Tick off your practices here each day. Click the pencil beside any name to call it what you call it.",at:"#plist"},
+    {title:"Today",text:"Tick off your practices here each day. Click the pencil beside any name to call it what you call it.",at:"#plist",keep:"#plist .practice:first-child"},
     {title:esc(nm("vanchan")),text:"Log what you read in any scripture, with your own summary and notes.",at:at("vanchan"),before:()=>go("vanchan")},
     {title:esc(nm("katha")),text:"Paste a link to a katha, then write the key lessons you want to keep.",at:at("katha"),before:()=>go("katha")},
     {title:esc(nm("prapti")),text:"One question a day to sit with. There are 700, and you can choose a topic.",at:at("prapti"),before:()=>go("prapti")},
     {title:esc(nm("map")),text:"Don't know a word you read? Tag it, explain it, and see every scripture that uses it. Press <b>Show me how</b> there for a hands-on lesson.",at:at("map"),before:()=>go("map")},
-    {title:"Make it yours",text:"Reminders, colors, names, photos and backups are in Settings. Export a backup now and then, because your entries are kept only here.",at:at("settings"),before:()=>go("settings")}
+    {title:"Make it yours",text:"Reminders, colors, fonts, names, photos and backups are in Settings. Export a backup now and then, because your entries are kept only here.",at:at("settings"),before:()=>go("settings")}
   ]);
 }
 
@@ -2290,7 +2403,7 @@ function bindPrapti(){
   const pt=$("pToday"); if(pt) pt.onclick=()=>{praptiDay=null;render();};
   $("pQ").oninput=e=>{praptiQ=e.target.value;$("pList").innerHTML=praptiList();};
   $("pList").onclick=e=>{const b=e.target.closest("[data-pday]"); if(b){praptiDay=b.dataset.pday===todayKey()?null:b.dataset.pday;render();window.scrollTo(0,0);refocus("#pText");}};
-  $("pSave").onclick=()=>{ S.praptiOwn=[...new Set($("pEdit").value.split("\n").map(s=>s.trim()).filter(Boolean))]; if(!S.praptiOwn.length&&S.praptiTopic===OWN) S.praptiTopic=""; save(); render(); toast("Questions saved"); };
+  $("pSave").onclick=()=>{ S.praptiOwn=[...new Set($("pEdit").value.split("\n").map(s=>s.trim()).filter(Boolean))]; if(!S.praptiOwn.length&&S.praptiTopic===OWN) S.praptiTopic=""; $("pEdit").value=$("pEdit").defaultValue; save(); render(); toast("Questions saved"); };
 }
 
 /* ---------- MUKHPATH ---------- */
@@ -2305,7 +2418,7 @@ function mukhHTML(){
       <div style="margin-top:4px"><span class="tag ${m.status==="memorized"?"ok":""}">${m.status==="memorized"?"memorized":"learning"}</span>
       <span class="muted" style="font-size:.88rem;margin-left:8px">${m.reviews.length} review${m.reviews.length===1?"":"s"} · next ${isDue(m)?"today":esc(fmtShort(nextDue(m)))}</span></div>
       ${m.text?`<details style="margin-top:8px"><summary>Show text</summary><p style="white-space:pre-wrap;margin-top:6px">${esc(m.text)}</p></details>`:""}</div>
-      <div class="row"><button class="btn sm" data-rev="${m.id}" ${m.reviews.includes(todayKey())?"disabled":""}>${m.reviews.includes(todayKey())?"Reviewed":"Reviewed today"}</button>
+      <div class="row acts"><button class="btn sm" data-rev="${m.id}" ${m.reviews.includes(todayKey())?"disabled":""}>${m.reviews.includes(todayKey())?"Reviewed":"Reviewed today"}</button>
       <button class="btn ghost sm" data-mem="${m.id}">${m.status==="memorized"?"Mark learning":"Mark memorized"}</button>
       <button class="btn ghost sm" data-arch="${m.id}" aria-label="Archive ${esc(itemTitle(m))}">Archive</button></div></div></div>`;
   return `<div class="stack">${h1("mukhpath")}
@@ -2330,14 +2443,14 @@ function bindMukh(){
   document.getElementById("mform").onsubmit=e=>{e.preventDefault();
     const t=document.getElementById("mt").value; if(!t||t==="+"){document.getElementById("mErr").textContent=t?"Finish adding your scripture first.":"Choose a scripture, or add your own.";return;}
     S.mukhpath.push({id:uid(),scripture:t,title:"",source:document.getElementById("ms").value.trim(),text:document.getElementById("mx").value,status:"learning",reviews:[],added:addDays(todayKey(),-1)});
-    save();toast("Added — it's due today");render();};
+    save();e.target.reset();toast("Added — it's due today");render();};
   document.querySelector("main").onclick=e=>{
     const b=e.target.closest("button"); if(!b) return;
     const find=id=>S.mukhpath.find(m=>m.id===id);
     if(b.dataset.rev){const m=find(b.dataset.rev);m.reviews.push(todayKey());save();render();}
     else if(b.dataset.mem){const m=find(b.dataset.mem);m.status=m.status==="memorized"?"learning":"memorized";m.memorizedOn=m.status==="memorized"?todayKey():null;save();render();}
     else if(b.dataset.arch){const i=S.mukhpath.findIndex(m=>m.id===b.dataset.arch);const [m]=S.mukhpath.splice(i,1);(S.mukhpath_archived=S.mukhpath_archived||[]).push(m);save();render();
-      toast("Archived","Undo",()=>{S.mukhpath_archived=S.mukhpath_archived.filter(x=>x.id!==m.id);S.mukhpath.splice(i,0,m);save();render();});}
+      toast("Archived","Undo",()=>{if(S.mukhpath.some(x=>x.id===m.id)) return;S.mukhpath_archived=S.mukhpath_archived.filter(x=>x.id!==m.id);S.mukhpath.splice(i,0,m);save();render();});}
     else if(b.dataset.unarch){const i=S.mukhpath_archived.findIndex(m=>m.id===b.dataset.unarch);const [m]=S.mukhpath_archived.splice(i,1);S.mukhpath.push(m);save();render();}
   };
 }
@@ -2352,14 +2465,14 @@ function kirtanHTML(){
   const byM=Array(12).fill(0); py.forEach(p=>byM[Number(p.ts.slice(5,7))-1]+=p.ms/60000);
   const mx=Math.max(1,...byM), W=600,H=150;
   const mchart=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spotify kirtan minutes per month">${byM.map((v,i)=>{const h=(H-24)*v/mx,x=i*(W/12)+4;return `<rect x="${x}" y="${H-20-h}" width="${W/12-8}" height="${Math.max(h,1)}" rx="3" fill="var(--accent)"><title>${MONTHS[i]}: ${Math.round(v)} min</title></rect><text x="${x}" y="${H-6}">${MONTHS[i]}</text>`;}).join("")}</svg>`;
-  return `<div class="stack">${h1("kirtan")}${pic("kirtan")||(S.settings.photos?`<div class="addpic"><span style="flex:1 1 260px">Add a photo of Mahant Swami Maharaj with kirtan, or any picture that helps you sing.</span><label class="btn sm">Add a photo<input type="file" class="sr" accept="image/*" data-photo="kirtan"></label></div>`:"")}
+  return `<div class="stack">${h1("kirtan")}${pic("kirtan")||addPhoto("kirtan","Add a photo of Mahant Swami Maharaj with kirtan, or any picture that helps you sing.")}}
   <div class="stats"><div class="stat"><div class="v">${nf(mins)}</div><div class="l">Spotify kirtan minutes, ${y}</div></div>
     <div class="stat"><div class="v">${nf(py.length)}</div><div class="l">Spotify plays, ${y}</div></div>
     <div class="stat"><div class="v">${nf(manual)}</div><div class="l">Minutes logged by hand, ${y}</div></div>
     <div class="stat"><div class="v">${nf(mins+manual)}</div><div class="l">Total minutes</div></div></div>
   <div class="grid2">
     <div class="stack">
-      <div class="panel chart"><h2 style="margin-bottom:10px">Spotify kirtan by month</h2>${py.length?mchart:`<p class="muted">No Spotify data imported for ${y} yet.</p>`}</div>
+      <div class="panel chart"><h2 style="margin-bottom:10px">Spotify kirtan by month</h2>${py.length?`<div class="wide mid">${mchart}</div>`:`<p class="muted">No Spotify data imported for ${y} yet.</p>`}</div>
       <div class="panel"><h2 style="margin-bottom:6px">Most played</h2>${topT.length?`<table class="t"><thead><tr><th>Kirtan</th><th style="text-align:right">Plays</th></tr></thead><tbody>${topT.map(([k,v])=>{const [t,a]=k.split("|||");return `<tr><td>${esc(t)}<br><small class="muted">${esc(a)}</small></td><td class="num">${v.n}</td></tr>`;}).join("")}</tbody></table>`:`<p class="muted">Import your Spotify data to see this.</p>`}</div>
       ${topA.length?`<div class="panel"><h2 style="margin-bottom:6px">Top artists</h2><table class="t"><tbody>${topA.map(([a,v])=>`<tr><td>${esc(a)}</td><td class="num">${nf(Math.round(v.ms/60000))} min</td></tr>`).join("")}</tbody></table></div>`:""}
     </div>
@@ -2372,7 +2485,7 @@ function kirtanHTML(){
         <div><label class="f" for="kw">Count a play as kirtan when artist, track or album contains</label>
           <input type="text" id="kw" value="${esc(S.kirtan.keywords.join(", "))}" aria-describedby="kwHelp"><small id="kwHelp" class="muted">Comma-separated. Change these before importing; re-import after changing.</small></div>
         <label class="btn primary" style="cursor:pointer">${ic("up")}Choose Spotify files<input type="file" id="spf" accept=".json,application/json" multiple class="sr"></label>
-        <p class="muted" style="margin:0;font-size:.9rem">${S.kirtan.importedAt?`Last import ${esc(fmtShort(S.kirtan.importedAt))}: ${nf(plays.length)} kirtan plays kept from ${S.kirtan.files} file${S.kirtan.files===1?"":"s"}.`:"Only matching plays are kept; everything else in the files is ignored."}</p>
+        <p class="muted" style="margin:12px 0 0;font-size:.9rem">${S.kirtan.importedAt?`Last import ${esc(fmtShort(S.kirtan.importedAt))}: ${nf(plays.length)} kirtan plays kept from ${S.kirtan.files} file${S.kirtan.files===1?"":"s"}.`:"Only matching plays are kept; everything else in the files is ignored."}</p>
       </div>
       <div class="banner tulsi">${ic("check")}<div>Minutes you log on the ${esc(nm("today"))} tab under "${esc((S.practices.find(p=>p.id==="kirtan")||{name:"Kirtan / bhajan"}).name)}" are counted here too.</div></div>
     </div></div></div>`;
@@ -2382,21 +2495,25 @@ function bindKirtan(){
   kw.onchange=()=>{S.kirtan.keywords=kw.value.split(",").map(s=>s.trim()).filter(Boolean);save();};
   document.getElementById("spf").onchange=async e=>{
     const files=[...e.target.files]; if(!files.length) return;
-    const keys=S.kirtan.keywords.map(k=>k.toLowerCase()); let kept=[], bad=0, seen=0;
+    const keys=S.kirtan.keywords.map(k=>k.toLowerCase()); let kept=[], bad=0, seen=0; const spans=[];
     for(const f of files){
-      try{ const arr=JSON.parse(await f.text()); if(!Array.isArray(arr)) throw 0;
+      try{ const arr=JSON.parse(await f.text()); if(!Array.isArray(arr)) throw 0; const mine=[]; let lo="", hi="";
         arr.forEach(r=>{ seen++;
           const ts=r.ts||(r.endTime?r.endTime.replace(" ","T"):null), ms=Number(r.ms_played??r.msPlayed)||0;
           const artist=r.master_metadata_album_artist_name||r.artistName||"", track=r.master_metadata_track_name||r.trackName||"", album=r.master_metadata_album_album_name||"";
-          if(!ts||!track||ms<30000) return;
+          if(ts){ const t=ts.slice(0,19); if(!lo||t<lo) lo=t; if(t>hi) hi=t; } if(!ts||!track||ms<30000) return;
           const hay=`${artist} ${track} ${album}`.toLowerCase();
-          if(keys.some(k=>hay.includes(k))) kept.push({ts:ts.slice(0,19),artist,track,ms});
+          if(keys.some(k=>hay.includes(k))) mine.push({ts:ts.slice(0,19),artist,track,ms});
         });
+        if(!lo) throw 0; spans.push([lo,hi]); kept=kept.concat(mine);
       }catch(_){bad++;}
     }
-    const uniq=new Map(); kept.forEach(p=>uniq.set(p.ts+p.track,p));
-    S.kirtan.plays=[...uniq.values()].sort((a,b)=>a.ts<b.ts?-1:1); S.kirtan.importedAt=todayKey(); S.kirtan.files=files.length-bad; save(); render();
-    toast(`${nf(S.kirtan.plays.length)} kirtan plays found in ${nf(seen)} listens${bad?` · ${bad} file${bad>1?"s":""} skipped (not Spotify history)`:""}`);
+    const uniq=new Map(), old=S.kirtan; kept.forEach(p=>uniq.set(p.ts+p.track,p)); const found=uniq.size;
+    // These files replace only the stretch of time they cover. Plays from other files stay.
+    old.plays.forEach(p=>{ if(!spans.some(([lo,hi])=>p.ts>=lo&&p.ts<=hi)) uniq.set(p.ts+p.track,p); });
+    if(spans.length){ S.kirtan={...old,plays:[...uniq.values()].sort((a,b)=>a.ts<b.ts?-1:1),importedAt:todayKey(),files:files.length-bad}; if(!save()){ S.kirtan=old; save(); render(); toast(SAVE_FAIL); return; } }
+    render();
+    toast(`${nf(found)} kirtan plays found in ${nf(seen)} listens${bad?` · ${bad} file${bad>1?"s":""} skipped (not Spotify history)`:""}`);
   };
 }
 
@@ -2406,32 +2523,34 @@ function settingsHTML(){
   return `<div class="stack"><h1>Settings</h1>
   <div class="panel stack"><div class="row" style="justify-content:space-between"><h2>Appearance</h2>
       <div class="seg" role="group" aria-label="Light or dark">${[["system","Auto"],["light","Light"],["dark","Dark"]].map(([v,l])=>`<button data-mode="${v}" aria-pressed="${S.settings.mode===v}">${l}</button>`).join("")}</div></div>
-    <div class="pals" role="group" aria-label="Color palette">${PALETTES.map(p=>{const on=p.id===paletteOf().id;return `<button class="pal" data-pal="${p.id}" aria-pressed="${on}"><span class="sw">${sw(p.light)}${sw(p.dark)}</span><span class="nm">${p.name}${on?ic("check"):""}</span></button>`;}).join("")}</div>
+    <div class="pals ${fontOf().id==="easy"?"wide":""}" role="group" aria-label="Color palette">${PALETTES.map(p=>{const on=p.id===paletteOf().id;return `<button class="pal" data-pal="${p.id}" aria-pressed="${on}"><span class="sw">${sw(p.light)}${sw(p.dark)}</span><span class="nm">${p.name}</span>${on?ic("check"):""}</button>`;}).join("")}</div>
+    <div><h3>Font</h3><p class="muted" style="margin:6px 0 0">Changes the headings and text everywhere in the app.</p></div>
+    <div class="pals ${fontOf().id==="easy"?"wide":""}" role="group" aria-label="Font">${FONTS.map(f=>{const on=f.id===fontOf().id;return `<button class="pal font" data-font="${f.id}" aria-pressed="${on}"><b style='font-family:${f.head}'>${f.name}</b><span style='font-family:${f.body}'>Jai Swaminarayan</span>${on?ic("check"):""}</button>`;}).join("")}</div>
     <div class="row"><button class="btn sm" id="photos" aria-pressed="${S.settings.photos}">${S.settings.photos?"Hide photos":"Show photos"}</button>
       ${S.logo?`<img class="logo" src="${S.logo}" alt="Your logo">`:""}<label class="btn sm">${S.logo?"Change logo":"Add a logo"}<input type="file" id="logoF" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr"></label>
       ${S.logo?`<button class="btn ghost sm" id="logoX">Remove logo</button>`:""}<span class="muted" style="font-size:.9rem">Your logo shows beside the app name and stays on this device.</span></div>
     ${S.settings.photos?`<details><summary><b>Change the photos</b></summary><div class="photorow" style="margin-top:12px">${Object.keys(SLOTS).map(k=>{const p=photoOf(k);return `<div><b>${esc(NAMES[k]?nm(k):SLOTS[k][0])}</b><div class="th" ${p?`style="background-image:url('${p.src}')"`:""}>${p?"":"No photo"}</div><div class="row"><label class="btn sm">Change<input type="file" class="sr" accept="image/*" data-photo="${k}" aria-label="Change the ${SLOTS[k][0]} photo"></label>${S.photosOwn[k]?`<button class="btn ghost sm" data-pundo="${k}">Undo</button>`:""}</div></div>`;}).join("")}</div></details>`:""}</div>
-  <div class="panel stack"><div><h2>Names</h2><p class="muted" style="margin:4px 0 0">Call things what you call them. You can also click the pencil beside any name in the app. Clear a box to get the original back.</p></div>
+  <div class="panel stack"><div><h2>Names</h2><p class="muted" style="margin:8px 0 0">Call things what you call them. You can also click the pencil beside any name in the app. Clear a box to get the original back.</p></div>
     <div class="names" id="names">${Object.keys(NAMES).map(k=>`<div><label class="f" for="nm-${k}">${NAME_HINTS[k]}</label><input type="text" id="nm-${k}" data-n="${k}" maxlength="40" value="${esc(nm(k))}" placeholder="${esc(NAMES[k])}"></div>`).join("")}</div>
     ${Object.keys(S.names).length?`<button class="btn ghost sm" id="nmReset">Reset all names</button>`:""}</div>
   ${remindersHTML()}
   <div class="grid2">
     <div class="panel stack"><h2>${esc(nm("routine"))}</h2>
-      <p class="muted" style="margin:0">Rename, set goals, or add practices. Practices marked <b>streak</b> must be done for a day to count toward your streak.</p>
+      <p class="muted" style="margin:8px 0 0">Rename, set goals, or add practices. Practices marked <b>streak</b> must be done for a day to count toward your streak.</p>
       <div id="plEdit">${S.practices.map((p,i)=>`<div class="item" style="${p.active?"":"opacity:.6"}">
-        <div class="row"><div style="flex:2;min-width:160px"><label class="sr" for="pn${i}">Name</label><input type="text" id="pn${i}" data-i="${i}" data-f="name" value="${esc(p.name)}"></div>
-        <div style="flex:1;min-width:120px"><label class="sr" for="pt${i}">Type</label><select id="pt${i}" data-i="${i}" data-f="type">${[["check","Done / not done"],["count","Count"],["minutes","Minutes"]].map(([v,l])=>`<option value="${v}" ${p.type===v?"selected":""}>${l}</option>`).join("")}</select></div>
-        ${p.type!=="check"?`<div style="width:96px"><label class="sr" for="pg${i}">Goal</label><input type="number" min="0" id="pg${i}" data-i="${i}" data-f="target" value="${p.target||""}" placeholder="Goal"></div>`:""}</div>
+        <div class="row prac"><div class="pn"><label class="sr" for="pn${i}">Name</label><input type="text" id="pn${i}" data-i="${i}" data-f="name" value="${esc(p.name)}"></div>
+        <div class="pt ${p.type!=="check"?"goal":""}"><label class="sr" for="pt${i}">Type</label><select id="pt${i}" data-i="${i}" data-f="type">${[["check","Done / not done"],["count","Count"],["minutes","Minutes"]].map(([v,l])=>`<option value="${v}" ${p.type===v?"selected":""}>${l}</option>`).join("")}</select></div>
+        ${p.type!=="check"?`<div class="pg"><label class="sr" for="pg${i}">Goal</label><input type="number" min="0" id="pg${i}" data-i="${i}" data-f="target" value="${p.target||""}" placeholder="Goal"></div>`:""}</div>
         <div class="row" style="margin-top:8px"><button class="btn sm" data-core="${i}" aria-pressed="${!!p.core}">${p.core?"Counts for streak":"Not in streak"}</button>
         <button class="btn ghost sm" data-act="${i}">${p.active?"Hide":"Show again"}</button></div></div>`).join("")}</div>
       <button class="btn" id="addP">Add a practice</button></div>
     <div class="stack">
-      <div class="panel stack"><div><h2>Scriptures</h2><p class="muted" style="margin:4px 0 0">This list appears in ${esc(nm("mukhpath"))} and under ${esc((S.practices.find(p=>p.id==="reading")||{name:"Shastra reading"}).name)}. Rename one and it changes everywhere.</p></div>
+      <div class="panel stack"><div><h2>Scriptures</h2><p class="muted" style="margin:8px 0 0">This list appears in ${esc(nm("mukhpath"))} and under ${esc((S.practices.find(p=>p.id==="reading")||{name:"Shastra reading"}).name)}. Rename one and it changes everywhere.</p></div>
         <div id="scr">${S.scriptures.map((x,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px;${x.hidden?"opacity:.6":""}"><input type="text" maxlength="60" data-s="${i}" value="${esc(x.name)}" aria-label="Scripture name"><button class="btn ghost sm" data-shide="${i}" aria-label="${x.hidden?"Show":"Hide"} ${esc(x.name)}">${x.hidden?"Show":"Hide"}</button></div>`).join("")}</div>
         <form class="row" id="scrAdd" style="flex-wrap:nowrap"><input type="text" id="scrNew" maxlength="60" placeholder="Add your own" aria-label="Add your own scripture"><button class="btn sm">Add</button></form></div>
       <div class="panel stack"><h2>Backup</h2>
-        <p style="margin:0">${APP?"Your data, including your notes, lives only on this Mac. Keep a backup somewhere else in case something happens to it.":"Your data, including your notes, lives only in this browser on this device. Clearing browser data or switching browsers will lose it unless you have a backup."}</p>
-        <p class="muted" style="margin:0">${S.settings.lastBackup?`Last backup: ${esc(fmtLong(S.settings.lastBackup))}`:"No backup yet."}</p>
+        <p style="margin:8px 0 0">${APP?"Your data, including your notes, lives only on this Mac. Keep a backup somewhere else in case something happens to it.":"Your data, including your notes, lives only in this browser on this device. Clearing browser data or switching browsers will lose it unless you have a backup."}</p>
+        <p class="muted" style="margin:6px 0 0">${S.settings.lastBackup?`Last backup: ${esc(fmtLong(S.settings.lastBackup))}`:"No backup yet."}</p>
         <div class="row"><button class="btn primary" id="exp">${ic("down")}Export backup</button>
         <button class="btn" id="imp">${ic("up")}Restore from backup</button><input type="file" id="impf" accept=".json,application/json" hidden></div></div>
       <div class="panel stack"><h2>Profile</h2>
@@ -2447,6 +2566,7 @@ function settingsHTML(){
 function bindSettings(){
   bindReminders();
   const $=id=>document.getElementById(id);
+  document.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{S.settings.font=b.dataset.font;save();applyTheme();render();refocus(`[data-font="${S.settings.font}"]`);});
   document.querySelectorAll("[data-pal]").forEach(b=>b.onclick=()=>{S.settings.palette=b.dataset.pal;save();applyTheme();render();refocus(`[data-pal="${S.settings.palette}"]`);});
   document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.settings.mode=b.dataset.mode;save();applyTheme();render();refocus(`[data-mode="${S.settings.mode}"]`);});
   $("photos").onclick=()=>{S.settings.photos=!S.settings.photos;save();render();refocus("#photos");};
@@ -2482,14 +2602,15 @@ async function exportBackup(){
   const prev=S.settings.lastBackup; S.settings.lastBackup=todayKey();
   const ok=await saveFile(`satsang-tracker-backup-${todayKey()}.json`,new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));
   if(!ok){ S.settings.lastBackup=prev; return; }
-  save(); render(); toast("Backup saved");
+  save(); render(); saveMissed=false; toast("Backup saved");
 }
 async function setPhoto(slot,file){
   const url=URL.createObjectURL(file), img=new Image();
   try{ img.src=url; await img.decode();
     const f=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas"), g=c.getContext("2d");
     c.width=Math.round(img.naturalWidth*f); c.height=Math.round(img.naturalHeight*f); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
-    S.photosOwn[slot]=c.toDataURL("image/jpeg",.78); storageOK=true; save(); render(); if(storageOK) toast("Photo changed");
+    const old=S.photosOwn[slot]; S.photosOwn[slot]=c.toDataURL("image/jpeg",.78);
+    if(save()){ render(); toast("Photo changed"); } else{ if(old) S.photosOwn[slot]=old; else delete S.photosOwn[slot]; save(); render(); toast(SAVE_FAIL); } // a photo that doesn't fit would block every later save
   }catch(_){ toast("That file couldn't be opened as a picture."); }
   URL.revokeObjectURL(url);
 }
@@ -2499,16 +2620,19 @@ async function setLogo(file){ // shrinks the picture so it fits in browser stora
   try{ img.src=url; await img.decode();
     const w=img.naturalWidth||256, h=img.naturalHeight||256, f=Math.min(1,192/Math.max(w,h)), c=document.createElement("canvas");
     c.width=Math.max(1,Math.round(w*f)); c.height=Math.max(1,Math.round(h*f)); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    S.logo=c.toDataURL("image/png"); save(); render(); toast("Logo added");
+    const old=S.logo; S.logo=c.toDataURL("image/png");
+    if(save()){ render(); toast("Logo added"); } else{ S.logo=old; save(); render(); toast(SAVE_FAIL); }
   }catch(_){ toast("That file couldn't be opened as a picture."); }
   URL.revokeObjectURL(url);
 }
 async function importBackup(file){
   if(!file) return;
-  try{ const d=JSON.parse(await file.text()); if(!d||d.version!==1||!d.days||!d.practices) throw 0;
-    const prev=JSON.stringify(S); S=migrate(d); unlocked=true; newCode=null; lockStep="pin"; save(); applyTheme(); render();
-    toast("Backup restored","Undo",()=>{S=JSON.parse(prev);save();applyTheme();render();});
-  }catch(_){ toast("That file isn't an Antardrashti backup."); }
+  let d; try{ d=JSON.parse(await file.text()); if(!d||d.version!==1||!d.days||!d.practices) throw 0; d=migrate(d); }catch(_){ toast("That file isn't an Antardrashti backup."); return; }
+  const old=S, was=[unlocked,newCode,lockStep,storageOK], back=()=>{ S=old; [unlocked,newCode,lockStep,storageOK]=was; applyTheme(); render(); }; // back to the lock screen too, if that's where it started
+  if(old.unread) d.unread=old.unread; // still the only copy
+  try{ S=d; unlocked=true; newCode=null; lockStep="pin"; applyTheme(); render(); }catch(_){ back(); toast("That file isn't an Antardrashti backup."); return; }
+  if(!save()){ back(); toast(SAVE_FAIL); return; } // nothing was replaced
+  toast("Backup restored","Undo",()=>{ back(); save(); });
 }
 
 /* ---------- RECAP ---------- */
@@ -2525,20 +2649,20 @@ function buildSlides(y){
   const bestM=ys.months.indexOf(Math.max(...ys.months)), kMin=ys.spotMin+ys.manualMin;
   const slides=[], big=(n,d=1)=>`<div class="big rise d${d}" data-count="${n}">0</div>`, eye=t=>`<div class="eyebrow rise">${t}</div>`, sub=(t,d=2)=>`<div class="sub rise d${d}">${t}</div>`;
   // Every slide is text plus, where it helps, something beside it (or above it in a narrow window).
-  const add=(cls,main,side="",extra={})=>slides.push({cls,html:`${extra.shape||""}<div class="in ${side?"duo":""}">${side?`<div class="rside rise">${side}</div>`:""}<div class="rmain">${main}</div></div>`,...extra});
-  const photo=k=>S.settings.photos&&photoOf(k)?`<img class="rpic" src="${photoOf(k).src}" alt="${esc(photoOf(k).alt)}">`:"";
+  const add=(cls,main,side="",extra={})=>slides.push({cls,html:`${extra.shape||""}<div class="in ${side?"duo":""}${side.includes("rpic tall")?" tallpic":""}">${side?`<div class="rside rise">${side}</div>`:""}<div class="rmain">${main}</div></div>`,...extra});
+  const photo=k=>S.settings.photos&&photoOf(k)?`<img class="rpic${photoOf(k).h>photoOf(k).w?" tall":""}" src="${photoOf(k).src}" alt="${esc(photoOf(k).alt)}">`:"";
   add("s-a",eye(`${esc(nm("routine"))} recap · ${y}`)+`<div class="title rise d1">${name}, here's your year in satsang.</div>`+sub("Tap to continue."),photo("recap")||quote("bare"),{shape:`<div class="shape spin" style="width:55vmin;height:55vmin;right:-18vmin;top:-20vmin;border-radius:42% 58% 63% 37%/41% 44% 56% 59%"></div>`});
   add("s-b",eye("Days you showed up")+big(ys.logged.length)+sub(`day${ys.logged.length===1?"":"s"} logged. On <b>${ys.full.length}</b> of them you completed every practice.`),"",{shape:`<div class="shape pop" style="width:70vmin;height:70vmin;right:-12vmin;bottom:-22vmin"></div>`});
   const bars=(l,top,lab)=>`<div class="rbars" aria-hidden="true">${l.map((v,i)=>`<div class="grow ${i===top?"top":""}" style="height:${v}%;animation-delay:${i*50}ms">${lab?`<span>${lab[i]}</span>`:""}</div>`).join("")}</div>`;
   add("s-c",eye("Longest streak")+big(ys.bestStreak)+sub("days in a row keeping your core practices."),bars(Array.from({length:14},(_,i)=>18+i*6),13));
   if(topP&&topP.v) add("s-d",eye("Your most devoted practice")+`<div class="title rise d1">${esc(topP.p.name)}</div>`+big(topP.v,2)+sub(`${topP.p.type==="minutes"?"minutes":"in total"} this year.`,3),"",{shape:`<div class="shape spin" style="width:80vmin;height:80vmin;right:-26vmin;bottom:-34vmin;border:4vmin solid color-mix(in oklab,currentColor 12%,transparent);background:none"></div>`});
   const others=S.readings.filter(r=>r.date.startsWith(String(y))).length;
-  add("s-e",eye(esc(nm("vanchan")))+big(ys.vReads.length+others)+sub(`reading${ys.vReads.length+others===1?"":"s"} this year. ${ys.vReads.length?`<b>${ys.vReads.length}</b> from the Vachanamrut, most recently <b class="nb">${esc(VACH_BY_ID[ys.vReads[ys.vReads.length-1].id].label)}</b>.`:"Gadhada I-1 is a good place to begin."}`),photo("vanchan"));
+  add("s-e",eye(esc(nm("vanchan")))+big(ys.vReads.length+others)+sub(`reading${ys.vReads.length+others===1?"":"s"} this year. ${ys.vReads.length?`<b>${ys.vReads.length}</b> from the Vachanamrut, most recently <b class="nb">${esc(VACH_BY_ID[ys.vReads[ys.vReads.length-1].id].label)}</b>.`:"Gadhada I-1 is a good place to begin."}`));
   const kY=S.katha.filter(e=>e.date.startsWith(String(y))), les=kY.reduce((a,e)=>a+lessonLines(e).length,0);
   if(kY.length) add("s-c",eye(esc(nm("katha")))+big(kY.length)+sub(`katha saved, with <b>${les}</b> key lesson${les===1?"":"s"} written down.`));
   add("s-a",eye(esc(nm("kirtan")))+big(kMin)+sub("minutes of kirtan and bhajan."),ys.topK.length?`<div class="rlist">${ys.topK.map(([t,n],i)=>`<div><b>${i+1}</b><span>${esc(t.split(" — ")[0])} <small>· ${n} play${n===1?"":"s"}</small></span></div>`).join("")}</div>`:"");
   const pDays=ys.keys.filter(praptiDone).length;
-  if(pDays) add("s-d",eye(esc(nm("prapti")))+big(pDays)+sub(`day${pDays===1?"":"s"} spent thinking about what you have attained.`),photo("prapti"));
+  if(pDays) add("s-d",eye(esc(nm("prapti")))+big(pDays)+sub(`day${pDays===1?"":"s"} spent thinking about what you have attained.`));
   if(S.mukhpath.length) add("s-c",eye(esc(nm("mukhpath")))+big(ys.memo)+sub(`item${ys.memo===1?"":"s"} memorized this year, out of ${S.mukhpath.length} you're working on.`));
   add("s-b",eye("Best month")+`<div class="title rise d1">${ys.months[bestM]?["January","February","March","April","May","June","July","August","September","October","November","December"][bestM]:"Still to come"}</div>`,bars(ys.months.map(v=>Math.max(3,v*100)),ys.months[bestM]?bestM:-1,MONTHS.map(m=>m[0])));
   add("s-a",eye(`${name} · ${y}`)+`<div class="title rise d1">Your year in satsang</div><div class="rise d2">${quote("bare")}</div><div class="rise d3"><button class="btn" id="rSave">${ic("down")}Save as image</button></div>`,
@@ -2588,22 +2712,25 @@ function saveRecapImage(s){
   g.globalAlpha=.13;g.fillStyle=c1("on");g.beginPath();g.arc(960,160,320,0,7);g.fill();
   g.fillStyle=c1("on");g.beginPath();g.arc(80,1260,200,0,7);g.fill();
   g.globalAlpha=1;g.fillStyle=c1("on");g.font="500 34px Menlo, monospace";g.fillText(`${S.profile.name} · ${y}`,80,200);
-  g.font="700 92px 'Iowan Old Style', Georgia, serif";g.fillText("Your year",80,330);g.fillText("in satsang",80,430);
+  g.font="700 92px "+fontOf().head;g.fillText("Your year",80,330);g.fillText("in satsang",80,430);
   const items=[[ys.logged.length,"days logged"],[ys.bestStreak,"best streak"],[s.reads,"readings"],[s.kMin,"kirtan minutes"]];
-  items.forEach(([v,l],i)=>{const x=80+(i%2)*480,yy=640+Math.floor(i/2)*260;g.font="700 120px 'Iowan Old Style', Georgia, serif";g.fillText(nf(v),x,yy);g.font="500 36px 'Avenir Next', sans-serif";g.fillText(l,x,yy+60);});
+  items.forEach(([v,l],i)=>{const x=80+(i%2)*480,yy=640+Math.floor(i/2)*260;g.font="700 120px "+fontOf().head;g.fillText(nf(v),x,yy);g.font="500 36px "+fontOf().body;g.fillText(l,x,yy+60);});
   g.font="500 30px Menlo, monospace";g.fillText(nm("app"),80,1270);
   c.toBlob(async b=>{ if(b&&await saveFile(`recap-${y}.png`,b)) toast("Recap image saved"); },"image/png");
 }
 
-window.addEventListener("hashchange",()=>{const t=tabOf(location.hash); if(t&&t!==tab){tab=t;render();}});
+window.addEventListener("hashchange",()=>{const t=tabOf(location.hash); if(t&&t!==tab){newDay();tab=t;render();}});
 // Left open overnight: move Today forward when the window is used again.
 let seenDay=todayKey();
-window.addEventListener("focus",()=>{
-  const t=todayKey(); if(t===seenDay) return;
-  if(viewDay===seenDay) viewDay=t;
-  seenDay=t;
-  if(tab==="today"&&S.profile&&(unlocked||!S.settings.pinHash)&&!newCode&&!document.getElementById("recap").classList.contains("on")) render();
-});
+function newDay(){ const t=todayKey(); if(t===seenDay) return; if(viewDay===seenDay) viewDay=t; seenDay=t; }
+function checkDay(wait){ // wait: don't pull the page away while something is being typed
+  if(todayKey()===seenDay||document.getElementById("recap").classList.contains("on")) return;
+  if(wait&&tab==="today"&&document.activeElement&&document.activeElement.matches("input,textarea,select")) return;
+  newDay(); if(tab==="today"&&S.profile&&(unlocked||!S.settings.pinHash)&&!newCode) render();
+}
+window.addEventListener("focus",()=>checkDay()); setInterval(()=>checkDay(true),30000);
+// Open in two tabs: take in what the other one saved, so saving here doesn't undo it.
+window.addEventListener("storage",e=>{ if(APP||e.key!==KEY||!e.newValue) return; let d; try{ d=migrate(JSON.parse(e.newValue)); }catch(_){ return; } hideToast(); S=d; applyTheme(); render(); });
 function splash(){
   const d=document.createElement("div"), p=S.settings.photos&&photoOf("splash"); d.id="splash"; d.setAttribute("aria-hidden","true");
   d.innerHTML=`${p?`<img src="${p.src}" alt="">`:mark}${quote("bare")}<i class="load"></i>`; document.body.append(d);
